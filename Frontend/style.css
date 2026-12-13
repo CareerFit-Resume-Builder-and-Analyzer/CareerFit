@@ -497,3 +497,47 @@ body {
     display: none;
   }
 }
+/* Welcome Message */
+
+#headerRight {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+}
+
+.welcome-message {
+    color: #5319AA;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+}
+
+.welcome-message strong {
+    color: #3E1089;
+    font-weight: 800;
+}
+
+/* Logout Button */
+
+.logout-button {
+    background-color: #5319AA;
+    color: #FFFFFF;
+    border: 1px solid #5319AA;
+    padding: 9px 23px;
+    border-radius: 8px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.logout-button:hover {
+    background-color: #FFFFFF;
+    color: #5319AA;
+    border-color: #5319AA;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(83, 25, 170, 0.18);
+}
