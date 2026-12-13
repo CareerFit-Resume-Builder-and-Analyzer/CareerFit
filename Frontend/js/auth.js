@@ -16,13 +16,16 @@ document.addEventListener("DOMContentLoaded", function() {
     if (loggedInUser && headerRight) {
 
         // Replace Login and Sign Up with Welcome and Logout
+        headerRight.classList.add("logged-in");
         headerRight.innerHTML = `
-            <span id="welcomeMessage">
-                Welcome, ${loggedInUser.fullname}!
-            </span>
+    <span class="welcome-message">
+        Welcome, <strong>${loggedInUser.fullname}!</strong>
+    </span>
 
-            <button id="logoutButton">Logout</button>
-        `;
+    <button id="logoutButton" class="logout-button">
+        Logout
+    </button>
+`;
 
         // Logout functionality
         document.getElementById("logoutButton").addEventListener("click", function() {
