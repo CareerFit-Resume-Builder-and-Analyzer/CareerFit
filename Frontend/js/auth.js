@@ -36,3 +36,28 @@ document.addEventListener("DOMContentLoaded", function() {
         });
 
     }
+
+    // Protect resume feature boxes
+    let features = document.querySelectorAll(".feature-box");
+
+    features.forEach(function(feature) {
+
+        feature.addEventListener("click", function(event) {
+
+            let user = localStorage.getItem("loggedInUser");
+
+            if (!user) {
+
+                event.preventDefault();
+
+                alert("Please Sign Up or Login to continue.");
+
+                window.location.href = "signup.html";
+
+            }
+
+        });
+
+    });
+
+});
