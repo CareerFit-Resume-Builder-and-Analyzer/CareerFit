@@ -1,0 +1,325 @@
+/* ========================================
+   CAREERFIT - AUTHENTICATION STYLES
+   Login and Signup Pages
+======================================== */
+
+
+/* ========================================
+   1. GLOBAL STYLES
+======================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 65px 20px 40px;
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+
+    background: #ffffff;
+    color: #291064;
+}
+
+/* Hide browser-native password reveal/autofill icons so only custom eye shows */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input::-webkit-credentials-auto-fill-button {
+    display: none !important;
+}
+
+
+/* ========================================
+   2. LOGIN CONTAINER
+======================================== */
+
+.login-container {
+    width: 100%;
+    max-width: 480px;
+    padding: 55px 35px 35px;
+
+    background: #ffffff;
+    border: 2px solid #7228c9;
+    border-radius: 28px;
+
+    box-shadow: 0 8px 25px rgba(91, 34, 173, 0.10);
+
+    position: relative;
+}
+
+
+/* ========================================
+   3. LOGIN LOGO AND HEADING
+======================================== */
+
+.logo-section {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+.logo-circle {
+    width: 105px;
+    height: 105px;
+
+    position: absolute;
+    top: -52.5px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+    border: 3px solid #7228c9;
+    border-radius: 50%;
+
+    z-index: 2;
+}
+
+.logo-section h1 {
+    font-size: 43px;
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    color: #291064;
+}
+
+.logo-section h1 span {
+    background: linear-gradient(135deg, #a34be8, #6420bd);
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.logo-section p {
+    margin-top: 5px;
+    font-size: 19px;
+    font-style: italic;
+    color: #351278;
+}
+
+
+/* ========================================
+   4. LOGIN INPUT FIELDS
+======================================== */
+
+.login-container .input-group {
+    width: 100%;
+    position: relative;
+    margin-bottom: 20px;
+}
+
+.login-container .input-group input {
+    width: 100%;
+    height: 62px;
+
+    padding: 0 50px 0 58px;
+
+    font-size: 17px;
+    font-family: inherit;
+
+    color: #291064;
+    background: #ffffff;
+
+    border: 2px solid #b995e4;
+    border-radius: 18px;
+
+    outline: none;
+    transition: 0.3s ease;
+}
+
+.login-container .input-group input::placeholder {
+    color: #9181b3;
+    opacity: 1;
+}
+
+.login-container .input-group input:focus {
+    border-color: #7028c8;
+    box-shadow: 0 0 0 3px rgba(112, 40, 200, 0.12);
+}
+
+.login-container .input-icon {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-size: 25px;
+    color: #6923bf;
+    z-index: 1;
+}
+
+.login-container .toggle-password {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: transparent;
+    border: none;
+
+    font-size: 23px;
+    color: #351278;
+    cursor: pointer;
+    z-index: 2;
+}
+
+
+/* ========================================
+   5. LOGIN BUTTON
+======================================== */
+
+.login-button {
+    width: 100%;
+    height: 65px;
+
+    border: none;
+    border-radius: 25px;
+
+    background: linear-gradient(110deg, #963fe0, #5919b5);
+
+    color: #ffffff;
+    font-size: 23px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.login-button:hover {
+    background: linear-gradient(110deg, #7e2acb, #40118f);
+
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(91, 25, 181, 0.25);
+}
+
+.login-button span {
+    margin-left: 12px;
+    font-size: 27px;
+}
+
+
+/* ========================================
+   6. SIGNUP SECTION & BUTTON ON LOGIN PAGE
+======================================== */
+
+.signup-section {
+    margin-top: 25px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.divider span {
+    flex: 1;
+    height: 2px;
+    background: #b995e4;
+}
+
+.divider h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #291064;
+    white-space: nowrap;
+}
+
+.signup-button {
+    width: 100%;
+    min-height: 55px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    background: #ffffff;
+    border: 2px solid #7228c9;
+    border-radius: 25px;
+
+    color: #4c159e;
+    font-size: 20px;
+    font-weight: 700;
+
+    text-decoration: none;
+    transition: 0.3s ease;
+}
+
+.signup-button:hover {
+    background: #f4ecff;
+    transform: translateY(-2px);
+}
+
+.signup-button span {
+    font-size: 25px;
+}
+
+
+/* ========================================
+   7. SIGNUP CONTAINER
+======================================== */
+
+.signup-container {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 55px 35px 35px;
+
+    background: #ffffff;
+    border: 2px solid #7228c9;
+    border-radius: 28px;
+
+    box-shadow: 0 8px 25px rgba(91, 34, 173, 0.10);
+
+    position: relative;
+}
+
+
+/* ========================================
+   8. SIGNUP LOGO - MATCHING BORDER OVERLAP
+======================================== */
+
+.signup-logo {
+    width: 105px;
+    height: 105px;
+
+    position: absolute;
+    top: -52.5px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #ffffff;
+    border: 3px solid #7228c9;
+    border-radius: 50%;
+
+    z-index: 2;
+}
+
+.signup-logo svg {
+    width: 65px;
+    height: 65px;
+    display: block;
+}
