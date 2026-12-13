@@ -195,9 +195,9 @@
                         onclick="
                             const inp = document.getElementById('password');
                             const slash = document.getElementById('passwordSlash');
-                            const show = inp.type === 'password';
-                            inp.type = show ? 'text' : 'password';
-                            slash.style.display = show ? 'block' : 'none';
+                            const isPasswordVisible = inp.type === 'password';
+                            inp.type = isPasswordVisible? 'text' : 'password';
+                            slash.style.display = isPasswordVisible ? 'block' : 'none';
                         ">
 
                     <svg viewBox="0 0 24 24"
