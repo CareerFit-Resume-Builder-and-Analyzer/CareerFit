@@ -38,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function() {
     }
 
     // Protect resume feature boxes
-    let features = document.querySelectorAll(".feature-box");
+    let features = document.querySelectorAll(".feature-card");
 
     features.forEach(function(feature) {
 
