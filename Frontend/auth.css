@@ -284,3 +284,232 @@ body {
 .terms label {
     cursor: pointer;
 }
+
+/* 8. LOGIN AND SIGNUP MAIN BUTTONS */
+
+.login-button,
+.signup-btn {
+    width: 100%;
+    height: 65px;
+
+    border: none;
+    border-radius: 25px;
+
+    background: linear-gradient(
+        110deg,
+        #963fe0,
+        #5919b5
+    );
+
+    color: #ffffff;
+
+    font-size: 23px;
+    font-weight: 700;
+
+    cursor: pointer;
+
+    transition: all 0.3s ease;
+}
+
+
+/* Button Hover */
+
+.login-button:hover,
+.signup-btn:hover {
+    background: linear-gradient(
+        110deg,
+        #7e2acb,
+        #40118f
+    );
+
+    transform: translateY(-2px);
+
+    box-shadow: 0 6px 15px rgba(91, 25, 181, 0.25);
+}
+
+
+/* Login Arrow */
+
+.login-button span {
+    margin-left: 12px;
+    font-size: 27px;
+}
+
+
+/* 9. LOGIN AND SIGNUP DIVIDER */
+
+.signup-section {
+    margin-top: 25px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.divider span {
+    flex: 1;
+    height: 2px;
+
+    background: #b995e4;
+}
+
+.divider h2 {
+    font-size: 18px;
+    color: #291064;
+    white-space: nowrap;
+}
+
+
+/* 10. LOGIN / SIGNUP NAVIGATION BUTTONS */
+
+.signup-button,
+.login-link a {
+    width: 100%;
+    min-height: 55px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+
+    background: #ffffff;
+
+    border: 2px solid #7228c9;
+    border-radius: 25px;
+
+    color: #4c159e;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    text-decoration: none;
+
+    transition: 0.3s ease;
+}
+
+
+/* Navigation Hover */
+
+.signup-button:hover,
+.login-link a:hover {
+    background: #f4ecff;
+
+    transform: translateY(-2px);
+}
+
+
+/* Signup Icon */
+
+.signup-button span {
+    font-size: 25px;
+}
+
+
+/* 11. SIGNUP PAGE LOGIN LINK */
+
+.login-link {
+    margin-top: 22px;
+
+    text-align: center;
+}
+
+.login-link p {
+    margin-bottom: 12px;
+
+    font-size: 16px;
+    font-weight: 600;
+
+    color: #351278;
+}
+
+
+/* 12. RESPONSIVE DESIGN - TABLETS */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 35px 18px;
+    }
+
+    .login-container,
+    .signup-container {
+        max-width: 430px;
+
+        padding: 40px 25px 30px;
+    }
+
+    .logo-section h1,
+    .signup-header h1 {
+        font-size: 36px;
+    }
+
+    .logo-section p,
+    .signup-header p {
+        font-size: 17px;
+    }
+
+    .login-button,
+    .signup-btn {
+        height: 58px;
+        font-size: 20px;
+    }
+
+}
+
+
+/* 13. RESPONSIVE DESIGN - MOBILE */
+
+@media (max-width: 380px) {
+
+    body {
+        padding: 25px 12px;
+    }
+
+    .login-container,
+    .signup-container {
+        padding: 35px 18px 25px;
+
+        border-radius: 22px;
+    }
+
+    .logo-circle {
+        width: 85px;
+        height: 85px;
+
+        margin-top: -75px;
+    }
+
+    .logo-circle svg {
+        width: 65px;
+        height: 65px;
+    }
+
+    .logo {
+        width: 75px;
+        height: 75px;
+
+        margin-top: -70px;
+
+        font-size: 34px;
+    }
+
+    .logo-section h1,
+    .signup-header h1 {
+        font-size: 32px;
+    }
+
+    .input-group input {
+        height: 52px;
+        font-size: 14px;
+    }
+
+    .login-container .input-group input {
+        height: 55px;
+    }
+
+}
