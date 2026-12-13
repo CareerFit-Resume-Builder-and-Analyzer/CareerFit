@@ -19,12 +19,19 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    padding: 40px 20px;
+    padding: 65px 20px 40px;
 
     font-family: 'Segoe UI', Arial, sans-serif;
 
     background: #ffffff;
     color: #291064;
+}
+
+/* Hide browser-native password reveal/autofill icons so only custom eye shows */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear,
+input::-webkit-credentials-auto-fill-button {
+    display: none !important;
 }
 
 
@@ -35,7 +42,7 @@ body {
 .login-container {
     width: 100%;
     max-width: 480px;
-    padding: 45px 35px 35px;
+    padding: 55px 35px 35px;
 
     background: #ffffff;
     border: 2px solid #7228c9;
@@ -60,7 +67,10 @@ body {
     width: 105px;
     height: 105px;
 
-    margin: -100px auto 10px;
+    position: absolute;
+    top: -52.5px;
+    left: 50%;
+    transform: translateX(-50%);
 
     display: flex;
     justify-content: center;
@@ -69,6 +79,8 @@ body {
     background: #ffffff;
     border: 3px solid #7228c9;
     border-radius: 50%;
+
+    z-index: 2;
 }
 
 .logo-section h1 {
@@ -108,7 +120,7 @@ body {
     width: 100%;
     height: 62px;
 
-    padding: 0 48px 0 58px;
+    padding: 0 50px 0 58px;
 
     font-size: 17px;
     font-family: inherit;
@@ -152,12 +164,17 @@ body {
 
     transform: translateY(-50%);
 
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
     background: transparent;
     border: none;
 
     font-size: 23px;
     color: #351278;
     cursor: pointer;
+    z-index: 2;
 }
 
 
@@ -196,8 +213,34 @@ body {
 
 
 /* ========================================
-   6. SIGNUP NAVIGATION ON LOGIN PAGE
+   6. SIGNUP SECTION & BUTTON ON LOGIN PAGE
 ======================================== */
+
+.signup-section {
+    margin-top: 25px;
+}
+
+.divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    margin-bottom: 20px;
+}
+
+.divider span {
+    flex: 1;
+    height: 2px;
+    background: #b995e4;
+}
+
+.divider h2 {
+    font-size: 16px;
+    font-weight: 600;
+    color: #291064;
+    white-space: nowrap;
+}
 
 .signup-button {
     width: 100%;
@@ -238,7 +281,7 @@ body {
     width: 100%;
     max-width: 480px;
 
-    padding: 45px 35px 35px;
+    padding: 55px 35px 35px;
 
     background: #ffffff;
     border: 2px solid #7228c9;
@@ -251,15 +294,15 @@ body {
 
 
 /* ========================================
-   8. SIGNUP LOGO - UPDATED BRIEFCASE LOGO
+   8. SIGNUP LOGO - MATCHING BORDER OVERLAP
 ======================================== */
 
 .signup-logo {
-    width: 180px;
-    height: 180px;
+    width: 105px;
+    height: 105px;
 
     position: absolute;
-    top: -90px;
+    top: -52.5px;
     left: 50%;
 
     transform: translateX(-50%);
@@ -269,332 +312,14 @@ body {
     justify-content: center;
 
     background: #ffffff;
-    border: 3px solid #7024c9;
+    border: 3px solid #7228c9;
     border-radius: 50%;
 
     z-index: 2;
 }
 
-/* Briefcase SVG */
-
 .signup-logo svg {
-    width: 95px;
-    height: 95px;
-    display: block;
-}
-
-
-/* ========================================
-   9. SIGNUP HEADING
-======================================== */
-
-.signup-header {
-    text-align: center;
-    margin-bottom: 35px;
-}
-
-.signup-header h1 {
-    font-size: 43px;
-    font-weight: 750;
-    letter-spacing: -1.5px;
-    color: #291064;
-}
-
-.signup-header h1 span {
-    background: linear-gradient(135deg, #a34be8, #6420bd);
-
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-.signup-header p {
-    margin-top: 5px;
-    font-size: 19px;
-    font-style: italic;
-    color: #351278;
-}
-
-
-/* ========================================
-   10. SIGNUP INPUT FIELDS
-======================================== */
-
-.signup-field {
-    width: 100%;
-    position: relative;
-    margin-bottom: 20px;
-}
-
-.signup-field input {
-    width: 100%;
-    height: 58px;
-
-    padding: 0 50px 0 55px;
-
-    font-size: 16px;
-    font-family: inherit;
-
-    color: #291064;
-    background: #ffffff;
-
-    border: 2px solid #b995e4;
-    border-radius: 18px;
-
-    outline: none;
-    transition: 0.3s ease;
-}
-
-.signup-field input::placeholder {
-    color: #9181b3;
-    opacity: 1;
-}
-
-.signup-field input:focus {
-    border-color: #7028c8;
-    box-shadow: 0 0 0 3px rgba(112, 40, 200, 0.12);
-}
-
-
-/* Signup Input Icons */
-
-.signup-icon {
-    position: absolute;
-    left: 18px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    width: 23px;
-    height: 23px;
-
-    color: #6923bf;
-    z-index: 1;
-}
-
-
-/* Signup Password Toggle */
-
-.signup-toggle {
-    position: absolute;
-    right: 15px;
-    top: 50%;
-
-    transform: translateY(-50%);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    background: transparent;
-    border: none;
-
-    color: #351278;
-    cursor: pointer;
-}
-
-.signup-toggle svg {
-    width: 22px;
-    height: 22px;
-}
-
-
-/* ========================================
-   11. SIGNUP MAIN BUTTON
-======================================== */
-
-.signup-submit {
-    width: 100%;
+    width: 65px;
     height: 65px;
-
-    border: none;
-    border-radius: 25px;
-
-    background: linear-gradient(110deg, #963fe0, #5919b5);
-
-    color: #ffffff;
-    font-size: 23px;
-    font-weight: 700;
-
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.signup-submit:hover {
-    background: linear-gradient(110deg, #7e2acb, #40118f);
-
-    transform: translateY(-2px);
-    box-shadow: 0 6px 15px rgba(91, 25, 181, 0.25);
-}
-
-
-/* ========================================
-   12. SIGNUP DIVIDER
-======================================== */
-
-.signup-login-section {
-    margin-top: 25px;
-}
-
-.signup-divider {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-
-    margin-bottom: 20px;
-}
-
-.signup-divider span {
-    flex: 1;
-    height: 2px;
-    background: #b995e4;
-}
-
-.signup-divider p {
-    font-size: 16px;
-    font-weight: 600;
-    color: #291064;
-    white-space: nowrap;
-}
-
-
-/* ========================================
-   13. SIGNUP LOGIN BUTTON
-======================================== */
-
-.signup-login-button {
-    width: 100%;
-    min-height: 55px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 12px;
-
-    background: #ffffff;
-
-    border: 2px solid #7228c9;
-    border-radius: 25px;
-
-    color: #4c159e;
-
-    font-size: 20px;
-    font-weight: 700;
-
-    text-decoration: none;
-    transition: 0.3s ease;
-}
-
-.signup-login-button:hover {
-    background: #f4ecff;
-    transform: translateY(-2px);
-}
-
-.login-arrow-icon {
-    width: 21px;
-    height: 21px;
-}
-
-
-/* ========================================
-   14. RESPONSIVE DESIGN - TABLETS
-======================================== */
-
-@media (max-width: 600px) {
-
-    body {
-        padding: 35px 18px;
-    }
-
-    .login-container,
-    .signup-container {
-        max-width: 430px;
-        padding: 40px 25px 30px;
-    }
-
-    .logo-section h1,
-    .signup-header h1 {
-        font-size: 36px;
-    }
-
-    .logo-section p,
-    .signup-header p {
-        font-size: 17px;
-    }
-
-    .login-button,
-    .signup-submit {
-        height: 58px;
-        font-size: 20px;
-    }
-
-    .signup-logo {
-        width: 150px;
-        height: 150px;
-        top: -75px;
-    }
-
-    .signup-logo svg {
-        width: 80px;
-        height: 80px;
-    }
-}
-
-
-/* ========================================
-   15. RESPONSIVE DESIGN - MOBILE
-======================================== */
-
-@media (max-width: 380px) {
-
-    body {
-        padding: 25px 12px;
-    }
-
-    .login-container,
-    .signup-container {
-        padding: 35px 18px 25px;
-        border-radius: 22px;
-    }
-
-    .logo-circle {
-        width: 85px;
-        height: 85px;
-        margin-top: -75px;
-    }
-
-    .logo-circle svg {
-        width: 65px;
-        height: 65px;
-    }
-
-    .logo-section h1,
-    .signup-header h1 {
-        font-size: 32px;
-    }
-
-    .login-container .input-group input {
-        height: 55px;
-    }
-
-    .signup-field input {
-        height: 52px;
-        font-size: 14px;
-    }
-
-    .signup-logo {
-        width: 125px;
-        height: 125px;
-        top: -62.5px;
-    }
-
-    .signup-logo svg {
-        width: 68px;
-        height: 68px;
-    }
-
-    .signup-login-button {
-        font-size: 18px;
-    }
+    display: block;
 }
