@@ -1,0 +1,286 @@
+/* ========================================
+   CAREERFIT - AUTHENTICATION STYLES
+   Common CSS for Login and Signup Pages
+======================================== */
+
+
+/* 1. GLOBAL STYLES */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 40px 20px;
+
+    font-family: 'Segoe UI', Arial, sans-serif;
+
+    background: #ffffff;
+    color: #291064;
+}
+
+
+/* 2. COMMON CONTAINER STYLES */
+
+.login-container,
+.signup-container {
+    width: 100%;
+    max-width: 480px;
+
+    padding: 45px 35px 35px;
+
+    background: #ffffff;
+
+    border: 2px solid #7228c9;
+    border-radius: 28px;
+
+    box-shadow: 0 8px 25px rgba(91, 34, 173, 0.10);
+
+    position: relative;
+}
+
+
+/* 3. LOGO AND HEADING */
+
+.logo-section,
+.signup-header {
+    text-align: center;
+    margin-bottom: 35px;
+}
+
+
+/* Login Logo */
+
+.logo-circle {
+    width: 105px;
+    height: 105px;
+
+    margin: -100px auto 10px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+
+    border: 3px solid #7228c9;
+    border-radius: 50%;
+}
+
+
+/* Signup Logo */
+
+.logo {
+    width: 85px;
+    height: 85px;
+
+    margin: -85px auto 15px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    background: #ffffff;
+
+    border: 3px solid #7228c9;
+    border-radius: 50%;
+
+    font-size: 40px;
+}
+
+
+/* Brand Name */
+
+.logo-section h1,
+.signup-header h1 {
+    font-size: 43px;
+    font-weight: 750;
+    letter-spacing: -1.5px;
+
+    color: #291064;
+}
+
+.logo-section h1 span,
+.signup-header h1 span {
+    background: linear-gradient(
+        135deg,
+        #a34be8,
+        #6420bd
+    );
+
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+
+/* Tagline */
+
+.logo-section p,
+.signup-header p {
+    margin-top: 5px;
+
+    font-size: 19px;
+    font-style: italic;
+
+    color: #351278;
+}
+
+
+/* 4. FORM HEADING */
+
+#signupForm h2 {
+    text-align: center;
+    font-size: 22px;
+
+    margin-bottom: 25px;
+
+    color: #351278;
+}
+
+
+/* 5. INPUT GROUPS */
+
+.input-group {
+    width: 100%;
+
+    position: relative;
+
+    margin-bottom: 20px;
+}
+
+
+/* Signup Labels */
+
+.input-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-size: 15px;
+    font-weight: 600;
+
+    color: #351278;
+}
+
+
+/* Input Fields */
+
+.input-group input {
+    width: 100%;
+    height: 55px;
+
+    padding: 0 18px;
+
+    font-size: 16px;
+    font-family: inherit;
+
+    color: #291064;
+    background: #ffffff;
+
+    border: 2px solid #b995e4;
+    border-radius: 18px;
+
+    outline: none;
+
+    transition: 0.3s ease;
+}
+
+
+/* Login Input Fields with Icons */
+
+.login-container .input-group input {
+    height: 62px;
+
+    padding-left: 58px;
+    padding-right: 48px;
+
+    font-size: 17px;
+}
+
+
+/* Input Placeholder */
+
+.input-group input::placeholder {
+    color: #9181b3;
+    opacity: 1;
+}
+
+
+/* Input Focus Effect */
+
+.input-group input:focus {
+    border-color: #7028c8;
+
+    box-shadow: 0 0 0 3px rgba(112, 40, 200, 0.12);
+}
+
+
+/* 6. LOGIN INPUT ICONS */
+
+.input-icon {
+    position: absolute;
+
+    left: 20px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    font-size: 25px;
+    color: #6923bf;
+
+    z-index: 1;
+}
+
+
+/* Password Visibility Button */
+
+.toggle-password {
+    position: absolute;
+
+    right: 15px;
+    top: 50%;
+
+    transform: translateY(-50%);
+
+    background: transparent;
+    border: none;
+
+    font-size: 23px;
+    color: #351278;
+
+    cursor: pointer;
+}
+
+
+/* 7. TERMS AND CONDITIONS */
+
+.terms {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    margin: 10px 0 22px;
+
+    font-size: 14px;
+    color: #351278;
+}
+
+.terms input {
+    width: 17px;
+    height: 17px;
+
+    accent-color: #7028c8;
+
+    cursor: pointer;
+}
+
+.terms label {
+    cursor: pointer;
+}
