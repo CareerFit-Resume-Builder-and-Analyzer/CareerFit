@@ -3,25 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>CareerFit - Create Your Resume</title>
 
-    <link rel="stylesheet" href="create-resume.css">
+    <link rel="stylesheet" href="create_resume.css">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="create_resume.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
 </head>
 
 <body>
 
-<!-- HEADER -->
 <header class="main-header">
     <a href="index.html" class="brand">
         <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M21 15V10C21 6.7 23.7 4 27 4H37C40.3 4 43 6.7 43 10V15"
-                  fill="none" stroke="currentColor" stroke-width="7"/>
+            <path d="M21 15V10C21 6.7 23.7 4 27 4H37C40.3 4 43 6.7 43 10V15" fill="none" stroke="currentColor" stroke-width="7"/>
             <rect x="5" y="15" width="54" height="43" rx="8" fill="currentColor"/>
             <path d="M5 31H59" stroke="white" stroke-width="5"/>
             <rect x="27" y="27" width="10" height="10" rx="1" fill="white"/>
@@ -30,55 +26,33 @@
     </a>
 
     <nav class="header-nav">
-        <a href="index.html" class="home-link">
-            <span class="home-symbol">⌂</span> Home
-        </a>
-        <a href="login.html" class="logout-button">
-            <span>⇥</span> Logout
-        </a>
+        <a href="index.html" class="home-link"><span class="home-symbol">⌂</span> Home</a>
+        <a href="login.html" class="logout-button"><span>⇥</span> Logout</a>
     </nav>
 </header>
 
-
 <main class="page-container">
 
-    <!-- WELCOME BANNER -->
     <section class="welcome-banner">
-
         <div class="welcome-background-shape"></div>
 
         <div class="welcome-content">
-            <h1>Welcome, <span id="userName"></span>!
-                <span class="welcome-heart">♡</span>
-            </h1>
-
+            <h1>Welcome, <span id="userName"></span>! <span class="welcome-heart">♡</span></h1>
             <h2>Let's create a resume that represents your potential.</h2>
-
             <p>Fill in the details below and build your professional profile.</p>
         </div>
 
-        <!-- PLANT, LAPTOP AND RESUME ILLUSTRATION -->
         <div class="welcome-art" aria-hidden="true">
-
             <svg viewBox="0 0 520 330" class="welcome-illustration">
-
                 <defs>
                     <linearGradient id="laptopScreen" x1="0" y1="0" x2="1" y2="1">
                         <stop offset="0%" stop-color="#C9B5F5"/>
                         <stop offset="100%" stop-color="#7652C8"/>
                     </linearGradient>
-
                     <linearGradient id="laptopBase" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#F9F4FF"/>
                         <stop offset="100%" stop-color="#BCA9D8"/>
                     </linearGradient>
-
-                    <linearGradient id="plantPot" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#D8C6EC"/>
-                        <stop offset="50%" stop-color="#F7EDFF"/>
-                        <stop offset="100%" stop-color="#C5A8E2"/>
-                    </linearGradient>
-
                     <filter id="artShadow" x="-30%" y="-30%" width="160%" height="170%">
                         <feGaussianBlur in="SourceAlpha" stdDeviation="6"/>
                         <feOffset dy="7"/>
@@ -92,156 +66,72 @@
                     </filter>
                 </defs>
 
-                <!-- Decorative sparkles -->
-                <path d="M442 34L448 51L465 57L448 63L442 80L436 63L419 57L436 51Z"
-                      fill="#FFF8FF" opacity=".9"/>
-                <path d="M363 18L367 29L378 33L367 37L363 48L359 37L348 33L359 29Z"
-                      fill="#FFF8FF" opacity=".8"/>
+                <path d="M442 34L448 51L465 57L448 63L442 80L436 63L419 57L436 51Z" fill="#FFF8FF" opacity=".9"/>
+                <path d="M363 18L367 29L378 33L367 37L363 48L359 37L348 33L359 29Z" fill="#FFF8FF" opacity=".8"/>
                 <circle cx="487" cy="110" r="4" fill="white"/>
 
-                <!-- Resume sheet behind laptop -->
                 <g transform="rotate(8 395 145)" filter="url(#artShadow)">
-                    <rect x="325" y="25" width="150" height="220" rx="13"
-                          fill="#FFFFFF"/>
-
+                    <rect x="325" y="25" width="150" height="220" rx="13" fill="#FFFFFF"/>
                     <circle cx="359" cy="68" r="19" fill="#8054CF"/>
-                    <path d="M337 110Q359 85 381 110V117H337Z"
-                          fill="#8054CF"/>
-
-                    <text x="388" y="69" font-size="15" font-weight="700"
-                          fill="#34206F" font-family="Arial">RESUME</text>
-
-                    <rect x="388" y="81" width="65" height="5" rx="3"
-                          fill="#C7B4E9"/>
-
-                    <rect x="343" y="139" width="110" height="7" rx="3"
-                          fill="#C8B8E7"/>
-                    <rect x="343" y="158" width="95" height="7" rx="3"
-                          fill="#DED4EF"/>
-                    <rect x="343" y="177" width="108" height="7" rx="3"
-                          fill="#DED4EF"/>
-                    <rect x="343" y="196" width="80" height="7" rx="3"
-                          fill="#DED4EF"/>
-                    <rect x="343" y="215" width="98" height="7" rx="3"
-                          fill="#DED4EF"/>
+                    <path d="M337 110Q359 85 381 110V117H337Z" fill="#8054CF"/>
+                    <text x="388" y="69" font-size="15" font-weight="700" fill="#34206F" font-family="Arial">RESUME</text>
+                    <rect x="388" y="81" width="65" height="5" rx="3" fill="#C7B4E9"/>
+                    <rect x="343" y="139" width="110" height="7" rx="3" fill="#C8B8E7"/>
+                    <rect x="343" y="158" width="95" height="7" rx="3" fill="#DED4EF"/>
+                    <rect x="343" y="177" width="108" height="7" rx="3" fill="#DED4EF"/>
+                    <rect x="343" y="196" width="80" height="7" rx="3" fill="#DED4EF"/>
+                    <rect x="343" y="215" width="98" height="7" rx="3" fill="#DED4EF"/>
                 </g>
 
-                <!-- Beautiful indoor leafy plant -->
                 <g filter="url(#artShadow)">
-
-                    <!-- Back leaves -->
-                    <path d="M115 215 Q65 170 75 115 Q112 139 115 215"
-                          fill="#75B88A"/>
-                    <path d="M120 210 Q105 130 145 80 Q158 142 120 210"
-                          fill="#4E9B6B"/>
-                    <path d="M125 210 Q145 135 195 120 Q180 175 125 210"
-                          fill="#8BC99A"/>
-                    <path d="M112 215 Q65 195 48 150 Q90 155 112 215"
-                          fill="#9BCFA6"/>
-
-                    <!-- Main leafy branches -->
-                    <path d="M118 225 Q100 155 75 130"
-                          fill="none" stroke="#438C60" stroke-width="3"/>
-                    <path d="M120 225 Q115 145 145 95"
-                          fill="none" stroke="#438C60" stroke-width="3"/>
-                    <path d="M120 225 Q150 155 190 130"
-                          fill="none" stroke="#438C60" stroke-width="3"/>
-                    <path d="M118 225 Q85 180 55 165"
-                          fill="none" stroke="#438C60" stroke-width="3"/>
-
-                    <!-- Front leaves -->
-                    <path d="M115 185 Q65 155 83 115 Q116 139 115 185"
-                          fill="#5BA879"/>
-                    <path d="M125 190 Q105 120 135 92 Q154 143 125 190"
-                          fill="#78BC88"/>
-                    <path d="M130 195 Q150 140 188 142 Q173 181 130 195"
-                          fill="#5DA675"/>
-                    <path d="M108 205 Q60 190 52 160 Q91 167 108 205"
-                          fill="#83C594"/>
-
-                    <!-- Decorative warm ivory ceramic pot -->
-                    <path d="M82 220 L158 220 L149 292 Q120 307 91 292 Z"
-                          fill="#E9DCCB"
-                          stroke="#D5C4B0"
-                          stroke-width="1.5"/>
-
-                    <!-- Cream pot rim -->
-                    <path d="M82 220 Q120 229 158 220 L158 233 Q120 241 82 233 Z"
-                          fill="#F5EBDD"
-                          stroke="#D5C4B0"
-                          stroke-width="1.5"/>
-
-                    <!-- Pot bottom detail -->
-                    <path d="M91 290 Q120 301 149 290"
-                          fill="none"
-                          stroke="#D5C4B0"
-                          stroke-width="2"/>
-
-                    <!-- Soft ceramic highlight -->
-                    <path d="M96 240 L101 280"
-                          stroke="#FFF8EE"
-                          stroke-width="4"
-                          stroke-linecap="round"
-                          opacity=".9"/>
-
+                    <path d="M115 215Q65 170 75 115Q112 139 115 215" fill="#75B88A"/>
+                    <path d="M120 210Q105 130 145 80Q158 142 120 210" fill="#4E9B6B"/>
+                    <path d="M125 210Q145 135 195 120Q180 175 125 210" fill="#8BC99A"/>
+                    <path d="M112 215Q65 195 48 150Q90 155 112 215" fill="#9BCFA6"/>
+                    <path d="M118 225Q100 155 75 130M120 225Q115 145 145 95M120 225Q150 155 190 130M118 225Q85 180 55 165" fill="none" stroke="#438C60" stroke-width="3"/>
+                    <path d="M115 185Q65 155 83 115Q116 139 115 185" fill="#5BA879"/>
+                    <path d="M125 190Q105 120 135 92Q154 143 125 190" fill="#78BC88"/>
+                    <path d="M130 195Q150 140 188 142Q173 181 130 195" fill="#5DA675"/>
+                    <path d="M108 205Q60 190 52 160Q91 167 108 205" fill="#83C594"/>
+                    <path d="M82 220L158 220L149 292Q120 307 91 292Z" fill="#E9DCCB" stroke="#D5C4B0" stroke-width="1.5"/>
+                    <path d="M82 220Q120 229 158 220L158 233Q120 241 82 233Z" fill="#F5EBDD" stroke="#D5C4B0" stroke-width="1.5"/>
+                    <path d="M91 290Q120 301 149 290" fill="none" stroke="#D5C4B0" stroke-width="2"/>
+                    <path d="M96 240L101 280" stroke="#FFF8EE" stroke-width="4" stroke-linecap="round"/>
                 </g>
 
-                <!-- Laptop screen in foreground -->
                 <g filter="url(#artShadow)">
-                    <path d="M166 115Q166 105 178 105H358Q369 105 369 117L356 253H180Z"
-                          fill="#42377F"/>
-
-                    <path d="M179 118H355L344 240H191Z"
-                          fill="url(#laptopScreen)"/>
-
-                    <!-- Simple screen emblem -->
+                    <path d="M166 115Q166 105 178 105H358Q369 105 369 117L356 253H180Z" fill="#42377F"/>
+                    <path d="M179 118H355L344 240H191Z" fill="url(#laptopScreen)"/>
                     <circle cx="267" cy="177" r="18" fill="#F4EDFF"/>
                     <path d="M255 177H279" stroke="#A58BD6" stroke-width="2"/>
-
-                    <!-- Laptop base -->
-                    <path d="M180 253H356L396 274Q402 279 385 283H144Q128 279 137 274Z"
-                          fill="url(#laptopBase)"/>
-
-                    <path d="M180 253H356L370 267H165Z"
-                          fill="#AFA0C9"/>
-
-                    <path d="M241 258H295L289 265H247Z"
-                          fill="#8473A8"/>
+                    <path d="M180 253H356L396 274Q402 279 385 283H144Q128 279 137 274Z" fill="url(#laptopBase)"/>
+                    <path d="M180 253H356L370 267H165Z" fill="#AFA0C9"/>
+                    <path d="M241 258H295L289 265H247Z" fill="#8473A8"/>
                 </g>
-
             </svg>
         </div>
-
     </section>
 
-
-    <!-- PROGRESS BAR -->
     <section class="progress-card">
         <div class="progress-label">
             <span class="progress-icon">◎</span>
             <strong>Your Progress</strong>
         </div>
-
         <div class="progress-track">
             <div class="progress-fill"></div>
         </div>
-
-        <strong class="progress-count">0 / 8 Sections</strong>
+        <strong class="progress-count">0 / 9 Sections</strong>
     </section>
 
-
-    <!-- PERSONAL DETAILS -->
+    <!-- SECTION 1: PERSONAL DETAILS -->
     <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon">
                 <svg viewBox="0 0 48 48">
                     <circle cx="24" cy="15" r="9" fill="currentColor"/>
-                    <path d="M7 42C7 31 14 26 24 26S41 31 41 42Z"
-                          fill="currentColor"/>
+                    <path d="M7 42C7 31 14 26 24 26S41 31 41 42Z" fill="currentColor"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">01</span>
                 <h2>Personal Details</h2>
@@ -250,109 +140,76 @@
         </div>
 
         <div class="section-fields personal-grid">
-
-            <label>
-                Full Name *
-                <input type="text" placeholder="Enter your full name">
+            <label>Full Name *
+                <input type="text" name="fullName" placeholder="Enter your full name" required>
             </label>
-
-            <label>
-                Email Address *
-                <input type="email" placeholder="you@example.com">
+            <label>Email Address *
+                <input type="email" name="email" placeholder="you@example.com" required>
             </label>
-
-            <label>
-                Phone Number *
-                <input type="tel" placeholder="Enter your phone number">
+            <label>Phone Number *
+                <input type="tel" name="phone" placeholder="Enter your phone number" required>
             </label>
-
-            <label>
-                Location *
-                <input type="text" placeholder="City, State, Country">
+            <label>Location *
+                <input type="text" name="location" placeholder="City, State, Country" required>
             </label>
-
-            <label>
-                LinkedIn Profile
-                <input type="url" placeholder="https://linkedin.com/in/yourname">
+            <label>LinkedIn Profile
+                <input type="url" name="linkedin" placeholder="https://linkedin.com/in/yourname">
             </label>
-
-            <label>
-                GitHub Profile
-                <input type="url" placeholder="https://github.com/yourname">
+            <label>GitHub Profile
+                <input type="url" name="github" placeholder="https://github.com/yourname">
             </label>
-
-            <label>
-                Portfolio Website
-                <input type="url" placeholder="https://yourportfolio.com">
+            <label>Portfolio Website
+                <input type="url" name="portfolio" placeholder="https://yourportfolio.com">
             </label>
-
-            <label>
-                Personal Blog (Optional)
-                <input type="url" placeholder="https://yourblog.com">
+            <label>Personal Blog (Optional)
+                <input type="url" name="blog" placeholder="https://yourblog.com">
             </label>
-
-            <label class="photo-upload">
-                Profile Photo (Optional)
-                <input type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+            <label class="photo-upload">Profile Photo (Optional)
+                <input type="file" name="profilePhoto" id="profilePhoto" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
                 <span class="upload-box">
                     <span class="upload-symbol">↑</span>
-                    <strong>Upload a Photo</strong>
+                    <strong>Upload your Photo</strong>
                     <small>JPG, JPEG or PNG</small>
                 </span>
+                <img id="photoPreview" alt="Profile photo preview" hidden>
             </label>
-
         </div>
     </section>
 
-
-    <!-- CAREER OBJECTIVE -->
+    <!-- SECTION 2: CAREER OBJECTIVE -->
     <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon objective-icon">
                 <svg viewBox="0 0 48 48">
-                    <circle cx="22" cy="25" r="17" fill="none"
-                            stroke="currentColor" stroke-width="4"/>
-                    <circle cx="22" cy="25" r="8" fill="none"
-                            stroke="currentColor" stroke-width="4"/>
-                    <path d="M24 23L42 5M32 5H42V15"
-                          fill="none" stroke="currentColor"
-                          stroke-width="4" stroke-linecap="round"/>
+                    <circle cx="22" cy="25" r="17" fill="none" stroke="currentColor" stroke-width="4"/>
+                    <circle cx="22" cy="25" r="8" fill="none" stroke="currentColor" stroke-width="4"/>
+                    <path d="M24 23L42 5M32 5H42V15" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">02</span>
                 <h2>Career Objective / Professional Summary</h2>
                 <p>Describe your career goals and strengths</p>
             </div>
         </div>
-
         <div class="section-fields">
-            <label>
-                Your Objective / Summary
-                <textarea rows="5"
-                    placeholder="Write a short career objective or professional summary..."></textarea>
+            <label>Professional Summary
+                <textarea name="summary" rows="5" placeholder="Write a concise professional summary highlighting your skills, strengths, experience and career goals..."></textarea>
             </label>
         </div>
     </section>
 
-
-    <!-- EDUCATION -->
+    <!-- SECTION 3: EDUCATION -->
     <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon education-icon">
                 <svg viewBox="0 0 48 48">
                     <path d="M3 17L24 7L45 17L24 28Z" fill="currentColor"/>
-                    <path d="M12 22V32Q24 43 36 32V22L24 29Z"
-                          fill="currentColor"/>
-                    <path d="M43 19V33" stroke="currentColor"
-                          stroke-width="3" stroke-linecap="round"/>
+                    <path d="M12 22V32Q24 43 36 32V22L24 29Z" fill="currentColor"/>
+                    <path d="M43 19V33" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
                     <circle cx="43" cy="36" r="3" fill="currentColor"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">03</span>
                 <h2>Education</h2>
@@ -360,15 +217,12 @@
             </div>
         </div>
 
-        <div class="section-fields">
-
+        <div class="section-fields" id="educationEntries">
             <div class="entry-card">
                 <div class="entry-heading">Education Entry 1</div>
-
                 <div class="field-grid">
-                    <label>
-                        Education Level *
-                        <select>
+                    <label>Education Level *
+                        <select name="educationLevel[]" required>
                             <option value="">Select level</option>
                             <option>10th</option>
                             <option>12th</option>
@@ -379,69 +233,44 @@
                             <option>Other</option>
                         </select>
                     </label>
-
-                    <label>
-                        School / College / University *
-                        <input type="text" placeholder="Institution name">
+                    <label>School / College / University *
+                        <input type="text" name="institution[]" placeholder="Institution name" required>
                     </label>
-
-                    <label>
-                        Board / University
-                        <input type="text" placeholder="Board or university name">
+                    <label>Board / University
+                        <input type="text" name="board[]" placeholder="Board or university name">
                     </label>
-
-                    <label>
-                        Course / Degree
-                        <input type="text" placeholder="e.g. B.Tech">
+                    <label>Course / Degree
+                        <input type="text" name="degree[]" placeholder="e.g. B.Tech">
                     </label>
-
-                    <label>
-                        Specialization
-                        <input type="text" placeholder="e.g. Computer Science">
+                    <label>Specialization
+                        <input type="text" name="specialization[]" placeholder="e.g. Computer Science">
                     </label>
-
-                    <label>
-                        Start Year
-                        <input type="text" placeholder="e.g. 2025">
+                    <label>Start Year
+                        <input type="text" name="startYear[]" placeholder="e.g. 2025">
                     </label>
-
-                    <label>
-                        Completion Year
-                        <input type="text" placeholder="e.g. 2029">
+                    <label>End / Completion Year
+                        <input type="text" name="endYear[]" placeholder="e.g. 2029">
                     </label>
-
-                    <label>
-                        Percentage / CGPA
-                        <input type="text" placeholder="e.g. 9.5 CGPA">
+                    <label>CGPA / Percentage
+                        <input type="text" name="grade[]" placeholder="e.g. 9.5 CGPA">
                     </label>
                 </div>
             </div>
-
             <button type="button" class="add-button">＋ Add Another Education</button>
-
         </div>
     </section>
 
-
-    <!-- SKILLS -->
+    <!-- SECTION 4: SKILLS -->
     <section class="form-section" id="skills">
-
         <div class="section-heading">
             <div class="section-icon skills-icon">
                 <svg viewBox="0 0 48 48">
                     <circle cx="24" cy="24" r="4" fill="currentColor"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2.8"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2.8" transform="rotate(60 24 24)"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8"
-                             fill="none" stroke="currentColor"
-                             stroke-width="2.8" transform="rotate(120 24 24)"/>
+                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8"/>
+                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8" transform="rotate(60 24 24)"/>
+                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8" transform="rotate(120 24 24)"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">04</span>
                 <h2>Skills</h2>
@@ -450,28 +279,13 @@
         </div>
 
         <div class="section-fields">
-
-            <!-- Search Skills -->
-            <div class="skills-search">
-                <input
-                    type="text"
-                    id="skillSearch"
-                    placeholder="Search for a skill..."
-                    aria-label="Search for a skill"
-                >
-            </div>
-
-            <!-- Selected Skills -->
+            
             <div id="selectedSkills" class="selected-skills">
-                <p class="skills-placeholder">
-                    Your selected skills will appear here.
-                </p>
+                <p class="skills-placeholder">Choose the skills you want to include in your resume.</p>
             </div>
 
-            <!-- Programming Languages -->
             <div class="skill-category">
                 <h3>Programming Languages</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">C</button>
                     <button type="button" class="skill-chip">C++</button>
@@ -484,10 +298,8 @@
                 </div>
             </div>
 
-            <!-- Web Technologies -->
             <div class="skill-category">
                 <h3>Web Technologies</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">HTML</button>
                     <button type="button" class="skill-chip">CSS</button>
@@ -498,10 +310,8 @@
                 </div>
             </div>
 
-            <!-- Databases -->
             <div class="skill-category">
                 <h3>Databases</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">MySQL</button>
                     <button type="button" class="skill-chip">MongoDB</button>
@@ -511,10 +321,8 @@
                 </div>
             </div>
 
-            <!-- Frameworks and Libraries -->
             <div class="skill-category">
                 <h3>Frameworks &amp; Libraries</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">Spring Boot</button>
                     <button type="button" class="skill-chip">Django</button>
@@ -524,10 +332,8 @@
                 </div>
             </div>
 
-            <!-- Tools and Platforms -->
             <div class="skill-category">
                 <h3>Tools &amp; Platforms</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">Git</button>
                     <button type="button" class="skill-chip">GitHub</button>
@@ -539,10 +345,8 @@
                 </div>
             </div>
 
-            <!-- Soft Skills -->
             <div class="skill-category">
                 <h3>Soft Skills</h3>
-
                 <div class="skill-options">
                     <button type="button" class="skill-chip">Communication</button>
                     <button type="button" class="skill-chip">Teamwork</button>
@@ -554,38 +358,24 @@
                 </div>
             </div>
 
-            <!-- Other Skills and Strengths -->
             <div class="skill-category">
                 <h3>Other Skills / Strengths</h3>
-
                 <div class="custom-skill-input">
-                    <input
-                        type="text"
-                        id="customSkill"
-                        placeholder="Enter another skill or strength"
-                    >
-
+                    <input type="text" id="customSkill" placeholder="Enter another skill or strength">
                     <button type="button" id="addCustomSkill">Add</button>
                 </div>
             </div>
-
         </div>
     </section>
 
-
-    <!-- PROJECTS -->
+    <!-- SECTION 5: PROJECTS -->
     <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon projects-icon">
                 <svg viewBox="0 0 48 48">
-                    <path d="M17 12L5 24L17 36M31 12L43 24L31 36M27 7L21 41"
-                          fill="none" stroke="currentColor"
-                          stroke-width="4" stroke-linecap="round"
-                          stroke-linejoin="round"/>
+                    <path d="M17 12L5 24L17 36M31 12L43 24L31 36M27 7L21 41" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">05</span>
                 <h2>Projects</h2>
@@ -595,225 +385,308 @@
 
         <div class="section-fields">
 
-            <div class="entry-card">
-                <div class="entry-heading">Project Entry 1</div>
-
-                <label>
-                    Project Title *
-                    <input type="text" placeholder="Enter project title">
-                </label>
-
-                <label>
-                    Project Description *
-                    <textarea rows="3" placeholder="Describe your project"></textarea>
-                </label>
-
-                <label>
-                    Technologies Used
-                    <input type="text" placeholder="e.g. Java, HTML, CSS">
-                </label>
-
-                <label>
-                    Project Link (Optional)
-                    <input type="url" placeholder="GitHub or live project link">
-                </label>
+            <div class="subsection-heading">
+                <h3>Projects</h3>
+                <p>Add academic, personal or team projects.</p>
             </div>
 
+            <div id="projectEntries">
+                <div class="entry-card">
+                    <div class="entry-heading">Project Entry 1</div>
+                    <label>Project Name *
+                        <input type="text" name="projectName[]" placeholder="Enter project name">
+                    </label>
+                    <div class="field-grid">
+                        <label>Project Type
+                            <select name="projectType[]">
+                                <option value="">Select type</option>
+                                <option>Personal</option>
+                                <option>Academic</option>
+                                <option>Team</option>
+                            </select>
+                        </label>
+                        <label>Technologies Used
+                            <input type="text" name="projectTechnologies[]" placeholder="e.g. Java, HTML, CSS">
+                        </label>
+                    </div>
+                    <label>Project URL (Optional)
+                        <input type="url" name="projectURL[]" placeholder="GitHub or live project link">
+                    </label>
+                    <label>Project Description
+                        <textarea name="projectDescription[]" rows="3" placeholder="Explain the purpose and functionality of your project"></textarea>
+                    </label>
+                    <label>Role / Individual Contribution
+                        <textarea name="projectRole[]" rows="3" placeholder="Describe your role and what you contributed"></textarea>
+                    </label>
+                    <label>Outcome / Results (Optional)
+                        <textarea name="projectOutcome[]" rows="2" placeholder="Mention the results or impact of the project"></textarea>
+                    </label>
+                </div>
+            </div>
             <button type="button" class="add-button">＋ Add Another Project</button>
 
+            <div class="subsection-divider"></div>
+
+            <div class="subsection-heading">
+                <h3>Open-Source Projects &amp; Contributions</h3>
+                <p>Include your open-source contributions and collaborative work.</p>
+            </div>
+
+            <div id="openSourceEntries">
+                <div class="entry-card">
+                    <div class="entry-heading">Open-Source Contribution 1</div>
+                    <label>Repository / Project Name
+                        <input type="text" name="openSourceName[]" placeholder="Repository or project name">
+                    </label>
+                    <label>Organization
+                        <input type="text" name="openSourceOrganization[]" placeholder="Organization name">
+                    </label>
+                    <label>Project URL
+                        <input type="url" name="openSourceURL[]" placeholder="Repository URL">
+                    </label>
+                    <div class="field-grid">
+                        <label>Contribution Type
+                            <select name="contributionType[]">
+                                <option value="">Select contribution</option>
+                                <option>Bug Fix</option>
+                                <option>Feature Development</option>
+                                <option>Documentation</option>
+                                <option>Testing</option>
+                                <option>Code Improvement</option>
+                                <option>Other</option>
+                            </select>
+                        </label>
+                        <label>Technologies Used
+                            <input type="text" name="openSourceTechnologies[]" placeholder="Technologies used">
+                        </label>
+                    </div>
+                    <label>Description
+                        <textarea name="openSourceDescription[]" rows="3" placeholder="Describe your contribution"></textarea>
+                    </label>
+                    <label>Outcome / Impact
+                        <textarea name="openSourceOutcome[]" rows="2" placeholder="Mention the impact of your contribution"></textarea>
+                    </label>
+                </div>
+            </div>
+            <button type="button" class="add-button">＋ Add Another Contribution</button>
         </div>
     </section>
 
-
-    <!-- EXPERIENCE -->
+    <!-- SECTION 6: EXPERIENCE -->
     <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon experience-icon">
                 <svg viewBox="0 0 48 48">
-                    <rect x="5" y="15" width="38" height="27" rx="4"
-                          fill="currentColor"/>
-                    <path d="M17 15V11Q17 7 21 7H27Q31 7 31 11V15"
-                          fill="none" stroke="currentColor" stroke-width="4"/>
-                    <path d="M5 25H43M20 24V30H28V24"
-                          fill="none" stroke="white" stroke-width="3"/>
+                    <rect x="5" y="15" width="38" height="27" rx="4" fill="currentColor"/>
+                    <path d="M17 15V11Q17 7 21 7H27Q31 7 31 11V15" fill="none" stroke="currentColor" stroke-width="4"/>
+                    <path d="M5 25H43M20 24V30H28V24" fill="none" stroke="white" stroke-width="3"/>
                 </svg>
             </div>
-
             <div class="section-title">
                 <span class="section-number">06</span>
-                <h2>Experience</h2>
-                <p>Add internships and work experience (if any)</p>
+                <h2>Professional / Internship Experience</h2>
+                <p>Add your internships and work experience</p>
             </div>
         </div>
 
-        <div class="section-fields">
-
+        <div class="section-fields" id="experienceEntries">
             <div class="entry-card">
                 <div class="entry-heading">Experience Entry 1</div>
-
-                <label>
-                    Company / Organization
-                    <input type="text" placeholder="Company name">
+                <label>Company / Organization
+                    <input type="text" name="company[]" placeholder="Company or organization name">
                 </label>
-
-                <label>
-                    Position / Job Title
-                    <input type="text" placeholder="Your role">
+                <label>Position / Job Title
+                    <input type="text" name="jobTitle[]" placeholder="Your position or role">
                 </label>
-
                 <div class="field-grid">
-                    <label>
-                        Start Date
-                        <input type="month">
+                    <label>Employment Type
+                        <select name="employmentType[]">
+                            <option value="">Select employment type</option>
+                            <option>Job</option>
+                            <option>Internship</option>
+                        </select>
                     </label>
-
-                    <label>
-                        End Date
-                        <input type="month">
+                    <label>Start Date
+                        <input type="month" name="experienceStart[]">
+                    </label>
+                    <label>End Date
+                        <input type="month" name="experienceEnd[]">
                     </label>
                 </div>
-
-                <label>
-                    Responsibilities / Achievements
-                    <textarea rows="4" placeholder="Describe your work and contributions"></textarea>
+                <label>Responsibilities &amp; Achievements
+                    <textarea name="experienceDescription[]" rows="4" placeholder="Describe your responsibilities, actions and achievements"></textarea>
                 </label>
+                <p class="helper-text">
+                    Describe your professional responsibilities and achievements in complete sentences. Explain the situation or challenge you faced, what you were expected to accomplish, the actions you took, and the results you achieved. Focus on your individual contributions and include measurable outcomes wherever possible. (STAR Method: Situation, Task, Action, Result)
+                </p>
             </div>
-
             <button type="button" class="add-button">＋ Add Another Experience</button>
-
         </div>
     </section>
 
-
-    <!-- CERTIFICATIONS -->
+    <!-- SECTION 7: POSITIONS OF RESPONSIBILITY -->
     <section class="form-section">
-
-        <div class="section-heading">
-            <div class="section-icon certification-icon">
-                <svg viewBox="0 0 48 48">
-                    <circle cx="24" cy="18" r="13"
-                            fill="none" stroke="currentColor" stroke-width="4"/>
-                    <path d="M17 29L15 44L24 39L33 44L31 29"
-                          fill="currentColor"/>
-                    <path d="M24 9L27 15L34 16L29 21L30 28L24 24L18 28L19 21L14 16L21 15Z"
-                          fill="currentColor"/>
-                </svg>
-            </div>
-
-            <div class="section-title">
-                <span class="section-number">07</span>
-                <h2>Certifications &amp; Achievements</h2>
-                <p>Include certificates, awards, scholarships and accomplishments</p>
-            </div>
-        </div>
-
-        <div class="section-fields">
-
-            <div class="entry-card">
-                <div class="entry-heading">Certification / Achievement 1</div>
-
-                <label>
-                    Certificate / Achievement Name
-                    <input type="text" placeholder="Enter name">
-                </label>
-
-                <label>
-                    Issuing Organization
-                    <input type="text" placeholder="Organization name">
-                </label>
-
-                <label>
-                    Year
-                    <input type="text" placeholder="e.g. 2026">
-                </label>
-
-                <label>
-                    Description (Optional)
-                    <textarea rows="3" placeholder="Add a short description"></textarea>
-                </label>
-            </div>
-
-            <button type="button" class="add-button">＋ Add Another Certificate / Achievement</button>
-
-        </div>
-    </section>
-
-
-    <!-- ADDITIONAL INFORMATION -->
-    <section class="form-section">
-
         <div class="section-heading">
             <div class="section-icon additional-icon">
                 <svg viewBox="0 0 48 48">
-                    <path d="M24 3L30 17L45 24L30 30L24 45L18 30L3 24L18 17Z"
-                          fill="currentColor"/>
+                    <path d="M24 3L30 17L45 24L30 30L24 45L18 30L3 24L18 17Z" fill="currentColor"/>
                 </svg>
             </div>
+            <div class="section-title">
+                <span class="section-number">07</span>
+                <h2>Positions of Responsibility</h2>
+                <p>Highlight your leadership and organizational roles</p>
+            </div>
+        </div>
 
+        <div class="section-fields" id="responsibilityEntries">
+            <div class="entry-card">
+                <div class="entry-heading">Position Entry 1</div>
+                <label>Designation / Position
+                    <input type="text" name="designation[]" placeholder="e.g. Student Coordinator">
+                </label>
+                <label>Club / Organization
+                    <input type="text" name="clubOrganization[]" placeholder="Club or organization name">
+                </label>
+                <div class="field-grid">
+                    <label>Start Date
+                        <input type="month" name="responsibilityStart[]">
+                    </label>
+                    <label>End Date
+                        <input type="month" name="responsibilityEnd[]">
+                    </label>
+                </div>
+                <label>Responsibilities &amp; Contributions
+                    <textarea name="responsibilityDescription[]" rows="4" placeholder="Describe your responsibilities and contributions"></textarea>
+                </label>
+                <p class="helper-text">
+                    Describe your responsibilities and contributions in complete sentences. Explain the challenge, your role, the actions you took and the results you achieved. Highlight your leadership, teamwork and organizational skills. (STAR Method: Situation, Task, Action, Result)
+                </p>
+            </div>
+            <button type="button" class="add-button">＋ Add Another Position</button>
+        </div>
+    </section>
+
+    <!-- SECTION 8: CERTIFICATIONS AND ACHIEVEMENTS -->
+    <section class="form-section">
+        <div class="section-heading">
+            <div class="section-icon certification-icon">
+                <svg viewBox="0 0 48 48">
+                    <circle cx="24" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="4"/>
+                    <path d="M17 29L15 44L24 39L33 44L31 29" fill="currentColor"/>
+                    <path d="M24 9L27 15L34 16L29 21L30 28L24 24L18 28L19 21L14 16L21 15Z" fill="currentColor"/>
+                </svg>
+            </div>
             <div class="section-title">
                 <span class="section-number">08</span>
+                <h2>Certifications &amp; Achievements</h2>
+                <p>Include certificates, awards and accomplishments</p>
+            </div>
+        </div>
+
+        <div class="section-fields">
+
+            <div class="subsection-heading">
+                <h3>Certifications</h3>
+                <p>Add professional courses and certificates you have completed.</p>
+            </div>
+
+            <div id="certificationEntries">
+                <div class="entry-card">
+                    <div class="entry-heading">Certification Entry 1</div>
+                    <label>Certification Name
+                        <input type="text" name="certificationName[]" placeholder="Certificate name">
+                    </label>
+                    <label>Issuing Organization
+                        <input type="text" name="certificationOrganization[]" placeholder="Organization name">
+                    </label>
+                    <div class="field-grid">
+                        <label>Date / Year
+                            <input type="text" name="certificationDate[]" placeholder="e.g. 2026">
+                        </label>
+                        <label>Certificate URL (Optional)
+                            <input type="url" name="certificationURL[]" placeholder="Certificate verification link">
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="add-button">＋ Add Another Certification</button>
+
+            <div class="subsection-divider"></div>
+
+            <div class="subsection-heading">
+                <h3>Achievements &amp; Awards</h3>
+                <p>Include scholarships, awards, recognitions and other accomplishments.</p>
+            </div>
+
+            <div id="achievementEntries">
+                <div class="entry-card">
+                    <div class="entry-heading">Achievement Entry 1</div>
+                    <label>Achievement / Award Name
+                        <input type="text" name="achievementName[]" placeholder="Achievement or award name">
+                    </label>
+                    <label>Awarding Body
+                        <input type="text" name="awardingBody[]" placeholder="Organization or institution">
+                    </label>
+                    <label>Date
+                        <input type="text" name="achievementDate[]" placeholder="e.g. 2026">
+                    </label>
+                    <label>Description
+                        <textarea name="achievementDescription[]" rows="3" placeholder="Describe your achievement"></textarea>
+                    </label>
+                </div>
+            </div>
+            <button type="button" class="add-button">＋ Add Another Achievement</button>
+        </div>
+    </section>
+
+    <!-- SECTION 9: ADDITIONAL INFORMATION -->
+    <section class="form-section">
+        <div class="section-heading">
+            <div class="section-icon additional-icon">
+                <svg viewBox="0 0 48 48">
+                    <path d="M24 3L30 17L45 24L30 30L24 45L18 30L3 24L18 17Z" fill="currentColor"/>
+                </svg>
+            </div>
+            <div class="section-title">
+                <span class="section-number">09</span>
                 <h2>Additional Information</h2>
                 <p>Include other relevant details</p>
             </div>
         </div>
 
-        <div class="section-fields field-grid">
-
-            <label>
-                Languages Known
-                <input type="text" placeholder="e.g. English, Malayalam, Hindi">
+        <div class="section-fields">
+            <div class="field-grid">
+                <label>Languages Known
+                    <input type="text" name="languages" placeholder="e.g. English, Malayalam, Hindi">
+                </label>
+                <label>Areas of Interest
+                    <input type="text" name="interests" placeholder="e.g. Software Development, Cloud Computing">
+                </label>
+            </div>
+            <label>Other Relevant Information (Optional)
+                <textarea name="otherInformation" rows="3" placeholder="Add any other relevant information"></textarea>
             </label>
-
-            <label>
-                Volunteering Activities
-                <input type="text" placeholder="Enter activities (optional)">
-            </label>
-
-            <label>
-                Extracurricular Activities
-                <textarea rows="3" placeholder="Enter activities (optional)"></textarea>
-            </label>
-
-            <label>
-                Other Relevant Information
-                <textarea rows="3" placeholder="Add any other details"></textarea>
-            </label>
-
         </div>
     </section>
 
-
-    <!-- CONTINUE BUTTON -->
     <div class="continue-area">
         <button type="button" class="continue-button">
             ✦ Continue to Templates <span>→</span>
         </button>
-
         <p>Review your information and choose a design.</p>
     </div>
 
 </main>
 
-
-<!-- DECORATIVE BOTTOM WAVES -->
 <footer class="page-footer">
-    <svg viewBox="0 0 1440 230" preserveAspectRatio="none"
-         class="footer-waves" aria-hidden="true">
-        <path d="M0 80C220 160 340 5 580 65S960 185 1180 80S1360 30 1440 65V230H0Z"
-              fill="#D9C1FA"/>
-        <path d="M0 125C210 195 390 55 610 105S980 210 1190 120S1360 85 1440 115V230H0Z"
-              fill="#B991F1"/>
-        <path d="M0 170C220 220 420 115 650 155S1000 230 1220 165S1370 145 1440 160V230H0Z"
-              fill="#7540C9"/>
+    <svg viewBox="0 0 1440 230" preserveAspectRatio="none" class="footer-waves" aria-hidden="true">
+        <path d="M0 80C220 160 340 5 580 65S960 185 1180 80S1360 30 1440 65V230H0Z" fill="#D9C1FA"/>
+        <path d="M0 125C210 195 390 55 610 105S980 210 1190 120S1360 85 1440 115V230H0Z" fill="#B991F1"/>
+        <path d="M0 170C220 220 420 115 650 155S1000 230 1220 165S1370 145 1440 160V230H0Z" fill="#7540C9"/>
     </svg>
-
     <div class="footer-text">
-        <span>Build</span>
-        <span>•</span>
-        <span>Preview</span>
-        <span>•</span>
-        <span>Download</span>
+        <span>Build</span><span>•</span><span>Preview</span><span>•</span><span>Download</span>
     </div>
 </footer>
 
