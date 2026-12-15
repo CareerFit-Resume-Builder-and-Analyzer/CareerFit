@@ -25,7 +25,6 @@ body {
     overflow-x: hidden;
 }
 
-
 /* HEADER */
 
 .main-header {
@@ -94,14 +93,12 @@ body {
     box-shadow: 0 8px 18px rgba(91,42,175,.3);
 }
 
-
 /* PAGE */
 
 .page-container {
     width: min(1240px, 92%);
     margin: 35px auto 70px;
 }
-
 
 /* WELCOME BANNER */
 
@@ -217,7 +214,6 @@ body {
     overflow: visible;
 }
 
-
 /* PROGRESS CARD */
 
 .progress-card {
@@ -269,7 +265,6 @@ body {
     font-size: 14px;
     white-space: nowrap;
 }
-
 
 /* FORM SECTIONS */
 
@@ -344,7 +339,6 @@ body {
     line-height: 1.5;
 }
 
-
 /* FORM FIELDS */
 
 .section-fields {
@@ -410,7 +404,6 @@ textarea:focus {
     background: #fff;
 }
 
-
 /* PHOTO UPLOAD */
 
 .photo-upload {
@@ -448,6 +441,14 @@ textarea:focus {
     color: #9278AD;
 }
 
+#photoPreview {
+    width: 120px;
+    height: 120px;
+    margin-top: 12px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 2px solid #DCCCEB;
+}
 
 /* REPEATING ENTRY CARDS */
 
@@ -495,6 +496,42 @@ textarea:focus {
     box-shadow: 0 8px 16px rgba(92,42,174,.24);
 }
 
+/* NEW SUBSECTION STYLING */
+
+.subsection-heading {
+    padding: 5px 0 0;
+}
+
+.subsection-heading h3 {
+    color: #4D2B83;
+    font-family: "Playfair Display", serif;
+    font-size: 18px;
+    margin-bottom: 5px;
+}
+
+.subsection-heading p {
+    color: #806B9A;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.subsection-divider {
+    width: 100%;
+    height: 1px;
+    background: #E5D6F0;
+    margin: 12px 0;
+}
+
+.helper-text {
+    color: #89769F;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 1.7;
+    background: #F5EFFB;
+    border-left: 3px solid #A77BD5;
+    border-radius: 5px;
+    padding: 11px 13px;
+}
 
 /* SKILLS SELECTION */
 
@@ -514,11 +551,6 @@ textarea:focus {
     min-height: 30px;
 }
 
-.skills-placeholder {
-    color: #927DAA;
-    font-size: 13px;
-    font-weight: 400;
-}
 
 .selected-skill-tag {
     display: inline-flex;
@@ -619,7 +651,6 @@ textarea:focus {
     box-shadow: 0 5px 12px rgba(92,42,174,.2);
 }
 
-
 /* CONTINUE BUTTON */
 
 .continue-area {
@@ -659,7 +690,6 @@ textarea:focus {
     font-style: italic;
 }
 
-
 /* CURVED FOOTER */
 
 .page-footer {
@@ -695,7 +725,6 @@ textarea:focus {
     font-style: italic;
     white-space: nowrap;
 }
-
 
 /* RESPONSIVE DESIGN */
 
@@ -737,7 +766,6 @@ textarea:focus {
         width: 90%;
     }
 }
-
 
 @media (max-width: 680px) {
 
@@ -874,5 +902,13 @@ textarea:focus {
 
     .footer-text {
         font-size: 18px;
+    }
+
+    .entry-card {
+        padding: 15px;
+    }
+
+    .helper-text {
+        font-size: 11px;
     }
 }
