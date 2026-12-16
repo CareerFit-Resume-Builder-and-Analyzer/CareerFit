@@ -413,5 +413,122 @@ if (profilePhoto && photoPreview) {
         }
 
     });
+    // ---------------------------------
+// 1. DISPLAY LOGGED-IN USERNAME
+// ---------------------------------
+
+const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
+
+const userName = document.getElementById("userName");
+
+if (loggedInUser && userName) {
+    userName.textContent = loggedInUser.fullname || "";
+}
+
+
+// ---------------------------------
+// 2. HOME BUTTON
+// ---------------------------------
+
+// Home is an ordinary link to ../index.html.
+// It does not clear the login information.
+
+
+// ---------------------------------
+// 3. LOGOUT BUTTON
+// ---------------------------------
+
+const resumeLogout = document.getElementById("resumeLogout");
+
+if (resumeLogout) {
+    resumeLogout.addEventListener("click", function () {
+
+        localStorage.removeItem("loggedInUser");
+
+        window.location.href = "../index.html";
+
+    });
+}
+
+
+// ---------------------------------
+// 4. PROGRESS TRACKER
+// ---------------------------------
+
+const progressSections = document.querySelectorAll("[data-progress-section]");
+
+const progressBar = document.getElementById("progressBar");
+const progressCount = document.getElementById("progressCount");
+const progressPercentage = document.getElementById("progressPercentage");
+
+
+function updateProgress() {
+
+    let completedSections = 0;
+
+    progressSections.forEach(function(section) {
+
+        const fields = section.querySelectorAll(
+            "input:not([type='file']), select, textarea"
+        );
+
+        const hasEnteredValue = Array.from(fields).some(function(field) {
+            return field.value.trim() !== "";
+        });
+
+        const hasSelectedSkill = section.querySelector(".skill-chip.selected");
+
+        if (hasEnteredValue || hasSelectedSkill) {
+            completedSections++;
+        }
+
+    });
+
+    const totalSections = progressSections.length;
+
+    const percentage = totalSections > 0
+        ? Math.round((completedSections / totalSections) * 100)
+        : 0;
+
+    if (progressBar) {
+        progressBar.style.width = percentage + "%";
+    }
+
+    if (progressCount) {
+        progressCount.textContent = completedSections + " / " + totalSections + " Sections";
+    }
+
+    if (progressPercentage) {
+        progressPercentage.textContent = percentage + "%";
+    }
+
+}
+
+
+// Update when the user types or changes a field
+document.addEventListener("input", updateProgress);
+document.addEventListener("change", updateProgress);
+
+// Update when a skill is selected or an entry is added
+document.addEventListener("click", updateProgress);
+
+
+// Detect dynamically added or changed section content
+const progressObserver = new MutationObserver(updateProgress);
+
+progressSections.forEach(function(section) {
+
+    progressObserver.observe(section, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["class"]
+    });
+
+});
+
+
+// Initial progress calculation
+updateProgress();
 
 }
