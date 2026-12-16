@@ -376,3 +376,42 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
 });
+
+// --------------------------------
+// DISPLAY UPLOADED PROFILE PHOTO
+// --------------------------------
+
+const profilePhoto = document.getElementById("profilePhoto");
+const photoPreview = document.getElementById("photoPreview");
+
+if (profilePhoto && photoPreview) {
+
+    profilePhoto.addEventListener("change", function () {
+
+        const file = this.files[0];
+
+        if (file) {
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image file.");
+                this.value = "";
+                photoPreview.src = "";
+                photoPreview.style.display = "none";
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+                photoPreview.src = event.target.result;
+                photoPreview.style.display = "block";
+                photoPreview.hidden = false;
+            };
+
+            reader.readAsDataURL(file);
+
+        }
+
+    });
+
+}
