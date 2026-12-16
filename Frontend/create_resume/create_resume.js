@@ -206,3 +206,173 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+    // --------------------------------
+    // COLLECT REPEATING ENTRY DATA
+    // --------------------------------
+
+    function collectEntries(containerId) {
+
+        const container = document.getElementById(containerId);
+
+        if (!container) return [];
+
+        const entries = container.querySelectorAll(".entry-card");
+
+        return Array.from(entries).map(function (entry) {
+
+            const data = {};
+
+            entry.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (field) {
+
+                const key = field.name.replace(/\[\]$/, "");
+
+                data[key] = field.value.trim();
+
+            });
+
+            return data;
+
+        }).filter(function (entry) {
+
+            return Object.values(entry).some(function (value) {
+                return value !== "";
+            });
+
+        });
+
+    }
+
+    // --------------------------------
+    // COLLECT ALL RESUME INFORMATION
+    // --------------------------------
+
+    function collectResumeData() {
+
+        const data = {};
+
+        // Personal details and other single fields
+        const singleFields = [
+            "fullName",
+            "email",
+            "phone",
+            "location",
+            "linkedin",
+            "github",
+            "portfolio",
+            "blog",
+            "summary",
+            "languages",
+            "interests",
+            "otherInformation"
+        ];
+
+        singleFields.forEach(function (name) {
+
+            const field = document.querySelector('[name="' + name + '"]');
+
+            data[name] = field ? field.value.trim() : "";
+
+        });
+
+        // Repeating sections
+        data.education = collectEntries("educationEntries");
+        data.projects = collectEntries("projectEntries");
+        data.openSource = collectEntries("openSourceEntries");
+        data.experience = collectEntries("experienceEntries");
+        data.responsibilities = collectEntries("responsibilityEntries");
+        data.certifications = collectEntries("certificationEntries");
+        data.achievements = collectEntries("achievementEntries");
+
+        // Skills
+        data.skills = Array.from(selectedSkills);
+
+        return data;
+
+    }
+
+    // --------------------------------
+    // PROFILE PHOTO
+    // --------------------------------
+
+    function readProfilePhoto() {
+
+        return new Promise(function (resolve) {
+
+            const photoInput = document.getElementById("profilePhoto");
+
+            if (!photoInput || !photoInput.files.length) {
+                resolve("");
+                return;
+            }
+
+            const file = photoInput.files[0];
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+                resolve(reader.result);
+            };
+
+            reader.onerror = function () {
+                resolve("");
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+    // --------------------------------
+    // CONTINUE TO TEMPLATES
+    // --------------------------------
+
+    continueButton.addEventListener("click", async function () {
+
+        // Validate required fields
+        const requiredFields = document.querySelectorAll(
+            'input[required], select[required], textarea[required]'
+        );
+
+        let isValid = true;
+
+        requiredFields.forEach(function (field) {
+
+            if (!field.checkValidity()) {
+                field.reportValidity();
+                isValid = false;
+            }
+
+        });
+
+        if (!isValid) return;
+
+        continueButton.disabled = true;
+        continueButton.textContent = "Preparing Your Resume...";
+
+        try {
+
+            const resumeData = collectResumeData();
+
+            resumeData.profilePhoto = await readProfilePhoto();
+
+            sessionStorage.setItem(
+                "careerFitResumeData",
+                JSON.stringify(resumeData)
+            );
+
+            window.location.href = "templates.html";
+
+        } catch (error) {
+
+            alert("Unable to prepare your resume. Please try again.");
+
+            continueButton.disabled = false;
+            continueButton.innerHTML =
+                '✦ Continue to Templates <span>→</span>';
+
+        }
+
+    });
+
+});
