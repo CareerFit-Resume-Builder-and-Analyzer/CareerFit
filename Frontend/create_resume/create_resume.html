@@ -26,8 +26,11 @@
     </a>
 
     <nav class="header-nav">
-        <a href="index.html" class="home-link"><span class="home-symbol">⌂</span> Home</a>
-        <a href="login.html" class="logout-button"><span>⇥</span> Logout</a>
+        <a href="../index.html" class="home-link" id = "homeButton"><span class="home-symbol">⌂</span> Home</a>
+        <button type="button" id="resumeLogout" class="logout-button">
+    <span>⇥</span> Logout
+</button>
+
     </nav>
 </header>
 
@@ -113,18 +116,24 @@
     </section>
 
     <section class="progress-card">
-        <div class="progress-label">
-            <span class="progress-icon">◎</span>
-            <strong>Your Progress</strong>
-        </div>
-        <div class="progress-track">
-            <div class="progress-fill"></div>
-        </div>
-        <strong class="progress-count">0 / 9 Sections</strong>
-    </section>
+    <div class="progress-label">
+        <span class="progress-icon">◎</span>
+        <strong>Your Progress</strong>
+    </div>
+
+    <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+    </div>
+
+    <strong class="progress-count" id="progressCount">
+        0 / 9 Sections
+    </strong>
+
+    <span id="progressPercentage">0%</span>
+</section>
 
     <!-- SECTION 1: PERSONAL DETAILS -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon">
                 <svg viewBox="0 0 48 48">
@@ -177,7 +186,7 @@
     </section>
 
     <!-- SECTION 2: CAREER OBJECTIVE -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon objective-icon">
                 <svg viewBox="0 0 48 48">
@@ -200,7 +209,7 @@
     </section>
 
     <!-- SECTION 3: EDUCATION -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon education-icon">
                 <svg viewBox="0 0 48 48">
@@ -261,7 +270,7 @@
     </section>
 
     <!-- SECTION 4: SKILLS -->
-    <section class="form-section" id="skills">
+    <section class="form-section" id="skills" data-progress-section>
         <div class="section-heading">
             <div class="section-icon skills-icon">
                 <svg viewBox="0 0 48 48">
@@ -369,7 +378,7 @@
     </section>
 
     <!-- SECTION 5: PROJECTS -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon projects-icon">
                 <svg viewBox="0 0 48 48">
@@ -473,7 +482,7 @@
     </section>
 
     <!-- SECTION 6: EXPERIENCE -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon experience-icon">
                 <svg viewBox="0 0 48 48">
@@ -525,7 +534,7 @@
     </section>
 
     <!-- SECTION 7: POSITIONS OF RESPONSIBILITY -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon additional-icon">
                 <svg viewBox="0 0 48 48">
@@ -568,7 +577,7 @@
     </section>
 
     <!-- SECTION 8: CERTIFICATIONS AND ACHIEVEMENTS -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon certification-icon">
                 <svg viewBox="0 0 48 48">
@@ -641,7 +650,7 @@
     </section>
 
     <!-- SECTION 9: ADDITIONAL INFORMATION -->
-    <section class="form-section">
+    <section class="form-section" data-progress-section>
         <div class="section-heading">
             <div class="section-icon additional-icon">
                 <svg viewBox="0 0 48 48">
