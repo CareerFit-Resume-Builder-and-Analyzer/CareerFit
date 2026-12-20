@@ -1,5 +1,9 @@
 document.addEventListener("DOMContentLoaded", function () {
 
+    // =========================================
+    // 1. ELEMENTS
+    // =========================================
+
     const templateSection = document.getElementById("templateSection");
     const colorSection = document.getElementById("colorSection");
     const previewSection = document.getElementById("previewSection");
@@ -7,35 +11,43 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const resumeFrame = document.getElementById("resumeFrame");
     const finalFrame = document.getElementById("finalFrame");
+
     const processingModal = document.getElementById("processingModal");
+    const colorPreviewHeading = document.getElementById("colorPreviewHeading");
 
-    const colorTemplates = [1, 2, 3];
+    const templateButtons = document.querySelectorAll("[data-template]");
+    const colorButtons = document.querySelectorAll("[data-color]");
 
-    let selectedTemplate = null;
-    let selectedColor = "#5319AA";
-    let selectedHTML = "";
+    const previewColorButton = document.getElementById("previewColorButton");
+    const confirmColorButton = document.getElementById("confirmColorButton");
+    const previewResumeButton = document.getElementById("previewResumeButton");
+    const confirmButton = document.getElementById("confirmButton");
+    const downloadButton = document.getElementById("downloadButton");
 
-    // Read saved resume information
+    // =========================================
+    // 2. RESUME DATA
+    // =========================================
+
     let resumeData = {};
 
     try {
-        const savedData = sessionStorage.getItem("careerFitResumeData");
-
-        if (!savedData) {
-            alert("Your resume details were not found. Please complete the resume form first.");
-            window.location.href = "create_resume.html";
-            return;
-        }
-
-        resumeData = JSON.parse(savedData);
-
+        resumeData = JSON.parse(
+            sessionStorage.getItem("careerFitResumeData") || "{}"
+        );
     } catch (error) {
         console.error("Resume data error:", error);
-        alert("Unable to read your saved resume details.");
-        return;
+        alert("Your saved resume information could not be read.");
     }
 
-    // Show one section at a time
+    let selectedTemplate = null;
+    let selectedColor = "#244A73";
+
+    const colorTemplates = [1, 2, 3];
+
+    // =========================================
+    // 3. SECTION NAVIGATION
+    // =========================================
+
     function showSection(section) {
 
         [
@@ -43,15 +55,47 @@ document.addEventListener("DOMContentLoaded", function () {
             colorSection,
             previewSection,
             finalSection
-        ].forEach(item => item.classList.add("hidden"));
+        ].forEach(function (item) {
 
-        section.classList.remove("hidden");
+            if (item) item.classList.add("hidden");
 
-        window.scrollTo(0, 0);
+        });
+
+        if (section) section.classList.remove("hidden");
     }
 
-    // Safely insert text
+    function showProcessing() {
+        if (processingModal) {
+            processingModal.classList.remove("hidden");
+        }
+    }
+
+    function hideProcessing() {
+        if (processingModal) {
+            processingModal.classList.add("hidden");
+        }
+    }
+
+    function waitForLoading() {
+        return new Promise(function (resolve) {
+            setTimeout(resolve, 1000);
+        });
+    }
+
+    // =========================================
+    // 4. TEMPLATE PATH
+    // =========================================
+
+    function getTemplatePath() {
+        return "./templates/template " + selectedTemplate + ".html";
+    }
+
+    // =========================================
+    // 5. BASIC FIELD POPULATION
+    // =========================================
+
     function setText(doc, id, value) {
+
         const element = doc.getElementById(id);
 
         if (element) {
@@ -59,121 +103,346 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    // Insert image
-    function setPhoto(doc) {
-
-        const photo = doc.getElementById("resumePhoto");
-
-        if (!photo) return;
-
-        if (resumeData.profilePhoto) {
-            photo.src = resumeData.profilePhoto;
-        } else {
-            photo.remove();
-        }
-    }
-
-    // Fill sample details in the selected template
-    function fillTemplate(html) {
-
-        const doc = new DOMParser().parseFromString(html, "text/html");
+    function populateBasicFields(doc) {
 
         const fields = {
+
             resumeName: resumeData.fullName,
             resumeEmail: resumeData.email,
             resumePhone: resumeData.phone,
-            resumeAddress: resumeData.address,
+            resumeAddress: resumeData.location,
+            resumeLocation: resumeData.location,
             resumeLinkedin: resumeData.linkedin,
             resumeGithub: resumeData.github,
             resumePortfolio: resumeData.portfolio,
+            resumeBlog: resumeData.blog,
             resumeSummary: resumeData.summary,
             resumeLanguages: resumeData.languages,
-            resumeInterests: resumeData.interests
+            resumeInterests: resumeData.interests,
+            resumeOtherInformation: resumeData.otherInformation
+
         };
 
-        Object.entries(fields).forEach(([id, value]) => {
-            setText(doc, id, value);
+        Object.keys(fields).forEach(function (id) {
+            setText(doc, id, fields[id]);
         });
 
-        setPhoto(doc);
+        // PHOTO
+        const photo = doc.getElementById("resumePhoto");
 
-        // Add heading colour for T1, T2 and T3
-        if (colorTemplates.includes(selectedTemplate)) {
+        if (photo) {
 
-            const style = doc.createElement("style");
+            if (resumeData.profilePhoto) {
+                photo.src = resumeData.profilePhoto;
+            } else {
+                photo.remove();
+            }
+        }
+    }
 
-            style.textContent = `
-                h1, h2, h3, h4,
-                .section-title,
-                .heading,
-                .resume-heading {
-                    color: ${selectedColor} !important;
+    // =========================================
+    // 6. GENERATE DYNAMIC RESUME SECTIONS
+    // =========================================
+
+    function createSection(doc, title, entries, type) {
+
+        if (!entries || !entries.length) return;
+
+        const section = doc.createElement("section");
+
+        section.className = "careerfit-generated-section";
+        section.dataset.careerfitGenerated = type;
+
+        const heading = doc.createElement("h2");
+        heading.textContent = title;
+
+        section.appendChild(heading);
+
+        entries.forEach(function (entry) {
+
+            const item = doc.createElement("div");
+            item.className = "careerfit-generated-entry";
+
+            Object.entries(entry).forEach(function ([key, value]) {
+
+                if (
+                    value === "" ||
+                    value === null ||
+                    value === undefined ||
+                    value === false
+                ) return;
+
+                const line = doc.createElement("p");
+
+                const label = key
+                    .replace(/([A-Z])/g, " $1")
+                    .replace(/[_-]/g, " ")
+                    .replace(/\b\w/g, function (letter) {
+                        return letter.toUpperCase();
+                    });
+
+                if (typeof value === "boolean") {
+                    line.textContent = label;
+                } else {
+                    line.textContent = label + ": " + value;
                 }
-            `;
+
+                item.appendChild(line);
+
+            });
+
+            if (item.children.length) {
+                section.appendChild(item);
+            }
+
+        });
+
+        doc.body.appendChild(section);
+    }
+
+    // =========================================
+    // 7. SKILLS
+    // =========================================
+
+    function populateSkills(doc) {
+
+        const categories = resumeData.skillsByCategory || {};
+
+        const categoryNames = {
+            programming: "Programming Languages",
+            web: "Web Technologies",
+            databases: "Databases",
+            frameworks: "Frameworks",
+            tools: "Tools",
+            soft: "Soft Skills"
+        };
+
+        const skillEntries = [];
+
+        Object.keys(categoryNames).forEach(function (category) {
+
+            const skills = categories[category] || [];
+
+            if (skills.length) {
+
+                skillEntries.push({
+                    category: categoryNames[category],
+                    skills: skills.join(", ")
+                });
+
+            }
+
+        });
+
+        // Fallback if only the combined skills array is available.
+        if (!skillEntries.length && resumeData.skills?.length) {
+
+            skillEntries.push({
+                category: "Skills",
+                skills: resumeData.skills.join(", ")
+            });
+
+        }
+
+        createSection(doc, "Skills", skillEntries, "skills");
+    }
+
+    // =========================================
+    // 8. ALL REPEATING SECTIONS
+    // =========================================
+
+    function populateAllSections(doc) {
+
+        createSection(
+            doc,
+            "Education",
+            resumeData.education,
+            "education"
+        );
+
+        populateSkills(doc);
+
+        createSection(
+            doc,
+            "Projects",
+            resumeData.projects,
+            "projects"
+        );
+
+        createSection(
+            doc,
+            "Open-Source Contributions",
+            resumeData.openSource,
+            "openSource"
+        );
+
+        createSection(
+            doc,
+            "Experience",
+            resumeData.experience,
+            "experience"
+        );
+
+        createSection(
+            doc,
+            "Positions of Responsibility",
+            resumeData.responsibilities,
+            "responsibilities"
+        );
+
+        createSection(
+            doc,
+            "Certifications",
+            resumeData.certifications,
+            "certifications"
+        );
+
+        createSection(
+            doc,
+            "Achievements",
+            resumeData.achievements,
+            "achievements"
+        );
+
+        // Additional information
+        const additional = [];
+
+        if (resumeData.languages) {
+            additional.push({ languages: resumeData.languages });
+        }
+
+        if (resumeData.interests) {
+            additional.push({ interests: resumeData.interests });
+        }
+
+        if (resumeData.otherInformation) {
+            additional.push({
+                otherInformation: resumeData.otherInformation
+            });
+        }
+
+        createSection(
+            doc,
+            "Additional Information",
+            additional,
+            "additional"
+        );
+    }
+
+    // =========================================
+    // 9. HEADING COLOUR
+    // =========================================
+
+    function applyHeadingColour(doc) {
+
+        if (!colorTemplates.includes(Number(selectedTemplate))) {
+            return;
+        }
+
+        let style = doc.getElementById("careerFitHeadingColor");
+
+        if (!style) {
+
+            style = doc.createElement("style");
+            style.id = "careerFitHeadingColor";
 
             doc.head.appendChild(style);
         }
 
-        return "<!DOCTYPE html>\n" + doc.documentElement.outerHTML;
+        style.textContent = `
+            h1,
+            h2,
+            h3,
+            .section-title,
+            .heading,
+            .resume-heading {
+                color: ${selectedColor} !important;
+            }
+        `;
     }
 
-    // Load the selected HTML template
-    async function getTemplateHTML() {
+    // =========================================
+    // 10. POPULATE TEMPLATE
+    // =========================================
 
-        const path = `./templates/template ${selectedTemplate}.html`;
+    function populateTemplateDocument(doc) {
 
-        const response = await fetch(path);
+        populateBasicFields(doc);
 
-        if (!response.ok) {
-            throw new Error(`${path} could not be found. Check its filename and location.`);
-        }
+        populateAllSections(doc);
 
-        const html = await response.text();
-
-        if (!html.trim()) {
-            throw new Error(`${path} is empty.`);
-        }
-
-        return fillTemplate(html);
+        applyHeadingColour(doc);
     }
 
-    // Show actual resume
-    async function showPreview() {
+    // =========================================
+    // 11. LOAD TEMPLATE WITH ORIGINAL CSS
+    // =========================================
 
-        processingModal.classList.remove("hidden");
+    function loadTemplateIntoFrame(frame) {
 
-        try {
+        return new Promise(function (resolve, reject) {
 
-            selectedHTML = await getTemplateHTML();
+            if (!selectedTemplate || !frame) {
+                reject(new Error("Template or preview frame is missing."));
+                return;
+            }
 
-            resumeFrame.srcdoc = selectedHTML;
+            frame.onload = async function () {
 
-            showSection(previewSection);
+                try {
 
-        } catch (error) {
+                    const doc = frame.contentDocument;
 
-            console.error("Resume preparation error:", error);
+                    if (!doc || !doc.body || !doc.head) {
+                        throw new Error("Template could not be accessed.");
+                    }
 
-            alert("Unable to prepare your resume: " + error.message);
+                    populateTemplateDocument(doc);
 
-        } finally {
+                    if (doc.fonts && doc.fonts.ready) {
+                        await doc.fonts.ready;
+                    }
 
-            processingModal.classList.add("hidden");
+                    await Promise.all(
+                        Array.from(doc.images).map(function (img) {
 
-        }
+                            if (img.complete) {
+                                return Promise.resolve();
+                            }
+
+                            return new Promise(function (resolveImage) {
+                                img.onload = resolveImage;
+                                img.onerror = resolveImage;
+                            });
+
+                        })
+                    );
+
+                    resolve();
+
+                } catch (error) {
+                    reject(error);
+                }
+            };
+
+            frame.onerror = function () {
+                reject(new Error("Template file could not be loaded."));
+            };
+
+            frame.src = getTemplatePath() + "?v=" + Date.now();
+
+        });
     }
 
-    // Select template
-    document.querySelectorAll(".select-btn").forEach(button => {
+    // =========================================
+    // 12. SELECT TEMPLATE
+    // =========================================
+
+    templateButtons.forEach(function (button) {
 
         button.addEventListener("click", function () {
 
-            selectedTemplate = Number(this.dataset.template);
-            selectedColor = "#5319AA";
-
-            document.querySelectorAll(".color-option").forEach(option => {
-                option.classList.remove("active");
-            });
+            selectedTemplate = Number(button.dataset.template);
 
             if (colorTemplates.includes(selectedTemplate)) {
                 showSection(colorSection);
@@ -185,100 +454,208 @@ document.addEventListener("DOMContentLoaded", function () {
 
     });
 
-    // Select colour
-    document.querySelectorAll(".color-option").forEach(button => {
+    // =========================================
+    // 13. SELECT COLOUR
+    // =========================================
+
+    const correctedColors = {
+        burgundy: "#800020",
+        wine: "#5B2333",
+        "deep purple": "#4B0082"
+    };
+
+    colorButtons.forEach(function (button) {
 
         button.addEventListener("click", function () {
 
-            selectedColor = this.dataset.color;
+            const name = button.textContent.trim().toLowerCase();
 
-            document.querySelectorAll(".color-option").forEach(option => {
-                option.classList.remove("active");
+            selectedColor =
+                correctedColors[name] || button.dataset.color;
+
+            colorButtons.forEach(function (item) {
+                item.classList.remove("selected");
             });
 
-            this.classList.add("active");
+            button.classList.add("selected");
+
+            if (colorPreviewHeading) {
+                colorPreviewHeading.style.color = selectedColor;
+            }
 
         });
 
     });
 
-    // Preview resume
-    document.getElementById("previewResumeButton")
-        .addEventListener("click", showPreview);
+    // =========================================
+    // 14. COLOUR PREVIEW AND CONFIRM
+    // =========================================
 
-    // Back to templates
-    document.getElementById("backToTemplatesButton")
-        .addEventListener("click", function () {
-            showSection(templateSection);
-        });
+    if (previewColorButton) {
 
-    // Back from preview
-    document.getElementById("backButton")
-        .addEventListener("click", function () {
+        previewColorButton.addEventListener("click", function () {
 
-            if (colorTemplates.includes(selectedTemplate)) {
-                showSection(colorSection);
-            } else {
-                showSection(templateSection);
+            if (colorPreviewHeading) {
+                colorPreviewHeading.style.color = selectedColor;
             }
 
         });
 
-    // Confirm resume
-    document.getElementById("confirmButton")
-        .addEventListener("click", function () {
+    }
 
-            finalFrame.srcdoc = selectedHTML;
+    if (confirmColorButton) {
 
-            showSection(finalSection);
-
+        confirmColorButton.addEventListener("click", function () {
+            showPreview();
         });
 
-    // Download PDF
-    document.getElementById("downloadButton")
-        .addEventListener("click", async function () {
+    }
+
+    // =========================================
+    // 15. RESUME PREVIEW
+    // =========================================
+
+    async function showPreview() {
+
+        showProcessing();
+
+        try {
+
+            await loadTemplateIntoFrame(resumeFrame);
+            await waitForLoading();
+
+            showSection(previewSection);
+
+        } catch (error) {
+
+            console.error("Preview error:", error);
+
+            alert("Unable to display your resume. Please check the template files.");
+
+        } finally {
+
+            hideProcessing();
+
+        }
+    }
+
+    if (previewResumeButton) {
+        previewResumeButton.addEventListener("click", showPreview);
+    }
+
+    // =========================================
+    // 16. CONFIRM AND SHOW FINAL RESUME
+    // =========================================
+
+    if (confirmButton) {
+
+        confirmButton.addEventListener("click", async function () {
+
+            showProcessing();
 
             try {
 
-                if (typeof html2pdf === "undefined") {
-                    throw new Error("PDF library did not load. Check your internet connection.");
-                }
+                await loadTemplateIntoFrame(finalFrame);
+                await waitForLoading();
 
-                const doc = finalFrame.contentDocument;
-
-                if (!doc || !doc.body) {
-                    throw new Error("Resume preview is not ready.");
-                }
-
-                await html2pdf()
-                    .set({
-                        margin: 0,
-                        filename: "CareerFit-Resume.pdf",
-                        image: {
-                            type: "jpeg",
-                            quality: 0.98
-                        },
-                        html2canvas: {
-                            scale: 2,
-                            useCORS: true
-                        },
-                        jsPDF: {
-                            unit: "mm",
-                            format: "a4",
-                            orientation: "portrait"
-                        }
-                    })
-                    .from(doc.body)
-                    .save();
+                showSection(finalSection);
 
             } catch (error) {
 
-                console.error("PDF download error:", error);
-                alert(error.message);
+                console.error("Final resume error:", error);
+
+                alert("Unable to prepare your final resume.");
+
+            } finally {
+
+                hideProcessing();
 
             }
 
         });
+    }
+
+    // =========================================
+    // 17. BACK BUTTONS
+    // =========================================
+
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest(
+            "button, a, [role='button']"
+        );
+
+        if (!button) return;
+
+        const text = button.textContent.trim().toLowerCase();
+
+        if (
+            text === "back" ||
+            text === "back to template" ||
+            text === "back to templates"
+        ) {
+
+            event.preventDefault();
+            showSection(templateSection);
+        }
+
+    });
+
+    // =========================================
+    // 18. DOWNLOAD PDF
+    // =========================================
+
+    if (downloadButton) {
+
+        downloadButton.addEventListener("click", function () {
+
+            const doc = finalFrame.contentDocument;
+
+            if (!doc || !doc.body) {
+                alert("Please confirm your resume before downloading.");
+                return;
+            }
+
+            if (typeof html2pdf === "undefined") {
+                alert("PDF download library could not be loaded.");
+                return;
+            }
+
+            const options = {
+
+                margin: 0,
+
+                filename: "CareerFit_Resume.pdf",
+
+                image: {
+                    type: "jpeg",
+                    quality: 0.98
+                },
+
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true
+                },
+
+                jsPDF: {
+                    unit: "mm",
+                    format: "a4",
+                    orientation: "portrait"
+                }
+
+            };
+
+            html2pdf()
+                .set(options)
+                .from(doc.body)
+                .save();
+
+        });
+    }
+
+    // =========================================
+    // 19. INITIAL SCREEN
+    // =========================================
 
     showSection(templateSection);
 
