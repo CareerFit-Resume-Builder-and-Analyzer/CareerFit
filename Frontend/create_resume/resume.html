@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerFit - Resume Templates</title>
+    <link rel="stylesheet" href="res.css">
+</head>
+<body>
+
+<main class="container">
+
+    <section id="templateSection">
+        <h1>Choose Your Resume Template</h1>
+        <p>Select a design for your resume.</p>
+
+        <div class="template-grid">
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 1.html" title="Template 1"></iframe>
+                </div>
+                <h2>Classic Professional</h2>
+                <button class="select-btn" data-template="1">Select Template</button>
+            </article>
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 2.html" title="Template 2"></iframe>
+                </div>
+                <h2>ATS Friendly</h2>
+                <button class="select-btn" data-template="2">Select Template</button>
+            </article>
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 3.html" title="Template 3"></iframe>
+                </div>
+                <h2>Professional</h2>
+                <button class="select-btn" data-template="3">Select Template</button>
+            </article>
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 4.html" title="Template 4"></iframe>
+                </div>
+                <h2>Modern Columns</h2>
+                <button class="select-btn" data-template="4">Select Template</button>
+            </article>
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 5.html" title="Template 5"></iframe>
+                </div>
+                <h2>Creative Professional</h2>
+                <button class="select-btn" data-template="5">Select Template</button>
+            </article>
+
+            <article class="template-card">
+                <div class="template-thumbnail">
+                    <iframe src="templates/template 6.html" title="Template 6"></iframe>
+                </div>
+                <h2>Modern Colourful</h2>
+                <button class="select-btn" data-template="6">Select Template</button>
+            </article>
+
+        </div>
+    </section>
+
+
+    <section id="colorSection" class="hidden">
+
+        <h1>Choose Your Heading Colour</h1>
+        <p>Choose a colour for your resume headings.</p>
+
+        <div class="color-grid">
+
+            <button class="color-option" data-color="#87CEEB">
+                <span class="color-dot" style="background:#87CEEB"></span>
+                Light Sky Blue
+            </button>
+
+            <button class="color-option" data-color="#4169E1">
+                <span class="color-dot" style="background:#4169E1"></span>
+                Royal Blue
+            </button>
+
+            <button class="color-option" data-color="#000080">
+                <span class="color-dot" style="background:#000080"></span>
+                Navy
+            </button>
+
+            <button class="color-option" data-color="#5319AA">
+                <span class="color-dot" style="background:#5319AA"></span>
+                Deep Purple
+            </button>
+
+            <button class="color-option" data-color="#50C878">
+                <span class="color-dot" style="background:#50C878"></span>
+                Emerald
+            </button>
+
+            <button class="color-option" data-color="#228B22">
+                <span class="color-dot" style="background:#228B22"></span>
+                Forest
+            </button>
+
+            <button class="color-option" data-color="#800020">
+                <span class="color-dot" style="background:#800020"></span>
+                Burgundy
+            </button>
+
+            <button class="color-option" data-color="#722F37">
+                <span class="color-dot" style="background:#722F37"></span>
+                Wine
+            </button>
+
+            <button class="color-option" data-color="#008080">
+                <span class="color-dot" style="background:#008080"></span>
+                Teal
+            </button>
+
+            <button class="color-option" data-color="#704214">
+                <span class="color-dot" style="background:#704214"></span>
+                Coffee
+            </button>
+
+            <button class="color-option" data-color="#000000">
+                <span class="color-dot" style="background:#000000"></span>
+                Black
+            </button>
+
+            <button class="color-option" data-color="#808080">
+                <span class="color-dot" style="background:#808080"></span>
+                Grey
+            </button>
+
+        </div>
+
+        <button id="previewResumeButton" class="main-button">
+            Preview Resume
+        </button>
+
+        <button id="backToTemplatesButton" class="back-button">
+            Back to Templates
+        </button>
+
+    </section>
+
+
+    <section id="previewSection" class="hidden">
+
+        <h1>Preview Your Resume</h1>
+        <p>Check your resume before confirming.</p>
+
+        <div class="resume-preview">
+            <iframe id="resumeFrame" title="Resume Preview"></iframe>
+        </div>
+
+        <button id="backButton" class="back-button">
+            Back
+        </button>
+
+        <button id="confirmButton" class="main-button">
+            Confirm Template
+        </button>
+
+    </section>
+
+
+    <section id="finalSection" class="hidden">
+
+        <h1>Your Resume Is Ready!</h1>
+
+        <div class="resume-preview">
+            <iframe id="finalFrame" title="Final Resume"></iframe>
+        </div>
+
+        <button id="downloadButton" class="main-button">
+            Download PDF
+        </button>
+
+    </section>
+
+</main>
+
+
+<div id="processingModal" class="hidden">
+    <div class="modal-box">
+        <div class="loader"></div>
+        <h3>Preparing Your Resume...</h3>
+        <p>Please wait.</p>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="resume.js"></script>
+
+</body>
+</html>

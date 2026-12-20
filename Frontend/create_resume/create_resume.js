@@ -394,3 +394,379 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
+
+     // =========================================
+    // 6. COLLECT ALL RESUME INFORMATION
+    // =========================================
+
+    function collectResumeData() {
+
+        const data = {};
+
+        const singleFields = [
+            "fullName",
+            "email",
+            "phone",
+            "location",
+            "linkedin",
+            "github",
+            "portfolio",
+            "blog",
+            "summary",
+            "languages",
+            "interests",
+            "otherInformation"
+        ];
+
+        singleFields.forEach(function (name) {
+
+            const field =
+                document.querySelector('[name="' + name + '"]');
+
+            data[name] = field ? field.value.trim() : "";
+
+        });
+
+
+        // Repeating sections
+        data.education = collectEntries("educationEntries");
+
+        data.projects = collectEntries("projectEntries");
+
+        data.openSource = collectEntries("openSourceEntries");
+
+        data.experience = collectEntries("experienceEntries");
+
+        data.responsibilities = collectEntries("responsibilityEntries");
+
+        data.certifications = collectEntries("certificationEntries");
+
+        data.achievements = collectEntries("achievementEntries");
+
+
+        // EXACTLY SIX SKILL CATEGORIES
+        // No technical category
+        // No other category
+
+        data.skillsByCategory = {
+            programming: [...skillCategories.programming],
+            web: [...skillCategories.web],
+            databases: [...skillCategories.databases],
+            frameworks: [...skillCategories.frameworks],
+            tools: [...skillCategories.tools],
+            soft: [...skillCategories.soft]
+        };
+
+        data.skills = Object.values(skillCategories).flat();
+
+        return data;
+
+    }
+
+
+    // =========================================
+    // 7. PROFILE PHOTO
+    // =========================================
+
+    function readProfilePhoto() {
+
+        return new Promise(function (resolve) {
+
+            const photoInput =
+                document.getElementById("profilePhoto");
+
+            if (!photoInput || !photoInput.files.length) {
+                resolve("");
+                return;
+            }
+
+            const file = photoInput.files[0];
+
+            if (!file.type.startsWith("image/")) {
+                alert("Please select a valid image file.");
+                resolve("");
+                return;
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function () {
+                resolve(reader.result);
+            };
+
+            reader.onerror = function () {
+                resolve("");
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+
+    // =========================================
+    // 8. CONTINUE TO TEMPLATES
+    // =========================================
+
+    const continueButton =
+        document.getElementById("continueButton");
+
+    if (continueButton) {
+
+        continueButton.addEventListener("click", async function (event) {
+
+            event.preventDefault();
+
+            const requiredFields = document.querySelectorAll(
+                'input[required], select[required], textarea[required]'
+            );
+
+            let isValid = true;
+
+            requiredFields.forEach(function (field) {
+
+                if (!field.checkValidity()) {
+
+                    field.reportValidity();
+                    isValid = false;
+
+                }
+
+            });
+
+            if (!isValid) return;
+
+            continueButton.disabled = true;
+
+            continueButton.textContent = "Preparing Your Resume...";
+
+            try {
+
+                const resumeData = collectResumeData();
+
+                resumeData.profilePhoto = await readProfilePhoto();
+
+                sessionStorage.setItem(
+                    "careerFitResumeData",
+                    JSON.stringify(resumeData)
+                );
+
+                const savedData =
+                    sessionStorage.getItem("careerFitResumeData");
+
+                if (!savedData) {
+                    throw new Error("Resume data was not saved.");
+                }
+
+                JSON.parse(savedData);
+
+                window.location.href = "resume.html";
+
+            } catch (error) {
+
+                console.error("Resume saving error:", error);
+
+                alert("Resume Error: " + error.message);
+
+                continueButton.disabled = false;
+
+                continueButton.innerHTML =
+                    '✦ Continue to Templates <span>→</span>';
+
+            }
+
+        });
+
+    }
+
+
+    // =========================================
+    // 9. DISPLAY LOGGED-IN USERNAME
+    // =========================================
+
+    let loggedInUser = null;
+
+    try {
+
+        loggedInUser = JSON.parse(
+            localStorage.getItem("loggedInUser") || "null"
+        );
+
+    } catch (error) {
+
+        console.error("Unable to read logged-in user:", error);
+
+    }
+
+    const userName = document.getElementById("userName");
+
+    if (loggedInUser && userName) {
+        userName.textContent = loggedInUser.fullname || "";
+    }
+
+
+    // =========================================
+    // 10. LOGOUT BUTTON
+    // =========================================
+
+    const resumeLogout =
+        document.getElementById("resumeLogout");
+
+    if (resumeLogout) {
+
+        resumeLogout.addEventListener("click", function () {
+
+            localStorage.removeItem("loggedInUser");
+
+            window.location.href = "../index.html";
+
+        });
+
+    }
+
+
+    // =========================================
+    // 11. PROGRESS TRACKER
+    // =========================================
+
+    const progressSections = document.querySelectorAll(
+        "[data-progress-section]"
+    );
+
+    const progressBar =
+        document.getElementById("progressBar");
+
+    const progressCount =
+        document.getElementById("progressCount");
+
+    const progressPercentage =
+        document.getElementById("progressPercentage");
+
+
+    function updateProgress() {
+
+        let completedSections = 0;
+
+        progressSections.forEach(function (section) {
+
+            const fields = section.querySelectorAll(
+                "input:not([type='file']), select, textarea"
+            );
+
+            const hasEnteredValue =
+                Array.from(fields).some(function (field) {
+
+                    if (field.type === "checkbox" || field.type === "radio") {
+                        return field.checked;
+                    }
+
+                    return field.value.trim() !== "";
+
+                });
+
+            const hasSelectedSkill =
+                section.querySelector(".skill-chip.selected");
+
+            if (hasEnteredValue || hasSelectedSkill) {
+                completedSections++;
+            }
+
+        });
+
+        const totalSections = progressSections.length;
+
+        const percentage = totalSections > 0
+            ? Math.round((completedSections / totalSections) * 100)
+            : 0;
+
+        if (progressBar) {
+            progressBar.style.width = percentage + "%";
+        }
+
+        if (progressCount) {
+            progressCount.textContent =
+                completedSections + " / " + totalSections + " Sections";
+        }
+
+        if (progressPercentage) {
+            progressPercentage.textContent = percentage + "%";
+        }
+
+    }
+
+
+    document.addEventListener("input", updateProgress);
+
+    document.addEventListener("change", updateProgress);
+
+    document.addEventListener("click", updateProgress);
+
+
+    const progressObserver = new MutationObserver(updateProgress);
+
+    progressSections.forEach(function (section) {
+
+        progressObserver.observe(section, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ["class"]
+        });
+
+    });
+
+    updateProgress();
+
+
+    // =========================================
+    // 12. DISPLAY UPLOADED PROFILE PHOTO
+    // =========================================
+
+    const profilePhoto =
+        document.getElementById("profilePhoto");
+
+    const photoPreview =
+        document.getElementById("photoPreview");
+
+    if (profilePhoto && photoPreview) {
+
+        profilePhoto.addEventListener("change", function () {
+
+            const file = this.files[0];
+
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+
+                alert("Please select a valid image file.");
+
+                this.value = "";
+
+                photoPreview.src = "";
+
+                photoPreview.style.display = "none";
+
+                return;
+
+            }
+
+            const reader = new FileReader();
+
+            reader.onload = function (event) {
+
+                photoPreview.src = event.target.result;
+
+                photoPreview.style.display = "block";
+
+                photoPreview.hidden = false;
+
+            };
+
+            reader.readAsDataURL(file);
+
+        });
+
+    }
+
+});
