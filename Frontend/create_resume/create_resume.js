@@ -1,40 +1,17 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const continueButton = document.getElementById("continueButton");
-
-    // --------------------------------
-    // ADD REPEATING ENTRIES
-    // --------------------------------
+    // =========================================
+    // 1. ADD REPEATING ENTRIES
+    // =========================================
 
     const repeatSections = [
-        {
-            container: "educationEntries",
-            title: "Education Entry"
-        },
-        {
-            container: "projectEntries",
-            title: "Project Entry"
-        },
-        {
-            container: "openSourceEntries",
-            title: "Open-Source Contribution"
-        },
-        {
-            container: "experienceEntries",
-            title: "Experience Entry"
-        },
-        {
-            container: "responsibilityEntries",
-            title: "Position Entry"
-        },
-        {
-            container: "certificationEntries",
-            title: "Certification Entry"
-        },
-        {
-            container: "achievementEntries",
-            title: "Achievement Entry"
-        }
+        { container: "educationEntries", title: "Education Entry", button: "addEducation" },
+        { container: "projectEntries", title: "Project Entry", button: "addProject" },
+        { container: "openSourceEntries", title: "Open-Source Contribution", button: "addOpenSource" },
+        { container: "experienceEntries", title: "Experience Entry", button: "addExperience" },
+        { container: "responsibilityEntries", title: "Position Entry", button: "addResponsibility" },
+        { container: "certificationEntries", title: "Certification Entry", button: "addCertification" },
+        { container: "achievementEntries", title: "Achievement Entry", button: "addAchievement" }
     ];
 
     repeatSections.forEach(function (section) {
@@ -43,32 +20,48 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (!container) return;
 
-        const addButton = container.querySelector(".add-button");
+        const addButton =
+            document.getElementById(section.button) ||
+            container.querySelector(".add-button");
 
         if (!addButton) return;
 
-        addButton.addEventListener("click", function () {
+        addButton.type = "button";
+
+        addButton.addEventListener("click", function (event) {
+
+            event.preventDefault();
 
             const originalEntry = container.querySelector(".entry-card");
 
+            if (!originalEntry) {
+                console.warn("Entry card not found:", section.container);
+                return;
+            }
+
             const newEntry = originalEntry.cloneNode(true);
 
-            // Clear all fields in the copied entry
             newEntry.querySelectorAll("input, textarea, select").forEach(function (field) {
-                field.value = "";
+
+                if (field.type === "checkbox" || field.type === "radio") {
+                    field.checked = false;
+                } else {
+                    field.value = "";
+                }
+
             });
 
-            // Update entry heading
-            const entries = container.querySelectorAll(".entry-card");
-            const entryNumber = entries.length + 1;
+            newEntry.querySelectorAll(".selected").forEach(function (element) {
+                element.classList.remove("selected");
+            });
 
+            const entries = container.querySelectorAll(".entry-card");
             const heading = newEntry.querySelector(".entry-heading");
 
             if (heading) {
-                heading.textContent = section.title + " " + entryNumber;
+                heading.textContent = section.title + " " + (entries.length + 1);
             }
 
-            // Add remove button
             const removeButton = document.createElement("button");
 
             removeButton.type = "button";
@@ -78,15 +71,23 @@ document.addEventListener("DOMContentLoaded", function () {
             removeButton.addEventListener("click", function () {
                 newEntry.remove();
                 updateEntryNumbers(container, section.title);
+                updateProgress();
             });
 
             newEntry.appendChild(removeButton);
 
-            container.insertBefore(newEntry, addButton);
+            if (addButton.parentElement === container) {
+                container.insertBefore(newEntry, addButton);
+            } else {
+                container.appendChild(newEntry);
+            }
+
+            updateProgress();
 
         });
 
     });
+
 
     function updateEntryNumbers(container, title) {
 
@@ -104,111 +105,247 @@ document.addEventListener("DOMContentLoaded", function () {
 
     }
 
-    // --------------------------------
-    // SKILL SELECTION
-    // --------------------------------
 
-    const selectedSkills = new Set();
+    // =========================================
+    // 2. SIX SKILL CATEGORIES
+    // =========================================
 
-    const skillButtons = document.querySelectorAll(".skill-chip");
+    const skillCategories = {
+        programming: [],
+        web: [],
+        databases: [],
+        frameworks: [],
+        tools: [],
+        soft: []
+    };
 
-    const selectedSkillsContainer = document.getElementById("selectedSkills");
+    const selectedSkillsContainer =
+        document.getElementById("selectedSkills");
 
-    skillButtons.forEach(function (button) {
 
-        button.addEventListener("click", function () {
+    function isSkillSelected(category, skill) {
 
-            const skill = button.textContent.trim();
+        if (!skillCategories[category]) return false;
 
-            if (selectedSkills.has(skill)) {
+        return skillCategories[category].some(function (item) {
+            return item.toLowerCase() === skill.toLowerCase();
+        });
 
-                selectedSkills.delete(skill);
+    }
+
+
+    function addSkill(category, skill) {
+
+        skill = skill.trim();
+
+        if (!skill || !skillCategories[category]) return;
+
+        if (isSkillSelected(category, skill)) return;
+
+        skillCategories[category].push(skill);
+
+        displaySelectedSkills();
+
+    }
+
+
+    function removeSkill(category, skill) {
+
+        if (!skillCategories[category]) return;
+
+        skillCategories[category] =
+            skillCategories[category].filter(function (item) {
+                return item !== skill;
+            });
+
+        document.querySelectorAll(".skill-chip").forEach(function (button) {
+
+            const categoryContainer =
+                button.closest("[data-skill-category]");
+
+            if (
+                categoryContainer &&
+                categoryContainer.dataset.skillCategory === category &&
+                button.textContent.trim().toLowerCase() === skill.toLowerCase()
+            ) {
                 button.classList.remove("selected");
-
-            } else {
-
-                selectedSkills.add(skill);
-                button.classList.add("selected");
-
             }
 
-            displaySelectedSkills();
+        });
+
+        displaySelectedSkills();
+
+    }
+
+
+    // Handle predefined and custom skill buttons
+    document.addEventListener("click", function (event) {
+
+        const button = event.target.closest(".skill-chip");
+
+        if (!button) return;
+
+        const categoryContainer =
+            button.closest("[data-skill-category]");
+
+        if (!categoryContainer) return;
+
+        const category = categoryContainer.dataset.skillCategory;
+        const skill = button.textContent.trim();
+
+        if (!skillCategories[category]) return;
+
+        if (isSkillSelected(category, skill)) {
+
+            removeSkill(category, skill);
+
+        } else {
+
+            addSkill(category, skill);
+            button.classList.add("selected");
+
+        }
+
+    });
+
+
+    // =========================================
+    // 3. CUSTOM SKILLS
+    // =========================================
+
+    const customSkillInputs = [
+        { category: "programming", input: "programmingSkill", button: "addProgrammingSkill" },
+        { category: "web", input: "webSkill", button: "addWebSkill" },
+        { category: "databases", input: "databaseSkill", button: "addDatabaseSkill" },
+        { category: "frameworks", input: "frameworkSkill", button: "addFrameworkSkill" },
+        { category: "tools", input: "toolsSkill", button: "addToolsSkill" },
+        { category: "soft", input: "softSkill", button: "addSoftSkill" }
+    ];
+
+
+    customSkillInputs.forEach(function (item) {
+
+        const input = document.getElementById(item.input);
+        const button = document.getElementById(item.button);
+
+        if (!input || !button) return;
+
+        button.type = "button";
+
+        function addCustomSkill() {
+
+            const skill = input.value.trim();
+
+            if (!skill) {
+                input.focus();
+                return;
+            }
+
+            const categoryContainer =
+                input.closest(".skill-category");
+
+            const skillOptions = categoryContainer
+                ? categoryContainer.querySelector(".skill-options")
+                : null;
+
+            if (!skillOptions) return;
+
+            const alreadyExists = Array.from(
+                skillOptions.querySelectorAll(".skill-chip")
+            ).some(function (chip) {
+                return chip.textContent.trim().toLowerCase() === skill.toLowerCase();
+            });
+
+            if (alreadyExists) {
+                alert("This skill is already available in this category.");
+                input.value = "";
+                return;
+            }
+
+            const newSkillButton = document.createElement("button");
+
+            newSkillButton.type = "button";
+            newSkillButton.className = "skill-chip";
+            newSkillButton.textContent = skill;
+
+            skillOptions.appendChild(newSkillButton);
+
+            addSkill(item.category, skill);
+            newSkillButton.classList.add("selected");
+
+            input.value = "";
+            input.focus();
+
+        }
+
+        button.addEventListener("click", addCustomSkill);
+
+        input.addEventListener("keydown", function (event) {
+
+            if (event.key === "Enter") {
+                event.preventDefault();
+                addCustomSkill();
+            }
 
         });
 
     });
 
-    const addCustomSkillButton = document.getElementById("addCustomSkill");
 
-    const customSkillInput = document.getElementById("customSkill");
-
-    if (addCustomSkillButton && customSkillInput) {
-
-        addCustomSkillButton.addEventListener("click", function () {
-
-            const skill = customSkillInput.value.trim();
-
-            if (!skill) return;
-
-            selectedSkills.add(skill);
-
-            customSkillInput.value = "";
-
-            displaySelectedSkills();
-
-        });
-
-    }
+    // =========================================
+    // 4. DISPLAY SELECTED SKILLS
+    // =========================================
 
     function displaySelectedSkills() {
 
+        if (!selectedSkillsContainer) return;
+
         selectedSkillsContainer.innerHTML = "";
 
-        if (selectedSkills.size === 0) {
+        const allSkills = Object.values(skillCategories).flat();
+
+        if (allSkills.length === 0) {
 
             selectedSkillsContainer.innerHTML =
                 '<p class="skills-placeholder">Choose the skills you want to include in your resume.</p>';
 
             return;
-
         }
 
-        selectedSkills.forEach(function (skill) {
+        Object.keys(skillCategories).forEach(function (category) {
 
-            const tag = document.createElement("span");
+            skillCategories[category].forEach(function (skill) {
 
-            tag.className = "selected-skill-tag";
-            tag.textContent = skill;
+                const tag = document.createElement("span");
 
-            const removeButton = document.createElement("button");
+                tag.className = "selected-skill-tag";
+                tag.textContent = skill;
 
-            removeButton.type = "button";
-            removeButton.className = "remove-skill";
-            removeButton.textContent = "×";
+                const removeButton = document.createElement("button");
 
-            removeButton.addEventListener("click", function () {
+                removeButton.type = "button";
+                removeButton.className = "remove-skill";
+                removeButton.textContent = "×";
+                removeButton.title = "Remove " + skill;
 
-                selectedSkills.delete(skill);
-
-                skillButtons.forEach(function (button) {
-                    if (button.textContent.trim() === skill) {
-                        button.classList.remove("selected");
-                    }
+                removeButton.addEventListener("click", function () {
+                    removeSkill(category, skill);
                 });
 
-                displaySelectedSkills();
+                tag.appendChild(removeButton);
+
+                selectedSkillsContainer.appendChild(tag);
 
             });
-
-            tag.appendChild(removeButton);
-            selectedSkillsContainer.appendChild(tag);
 
         });
 
     }
-    // --------------------------------
-    // COLLECT REPEATING ENTRY DATA
-    // --------------------------------
+
+
+    // =========================================
+    // 5. COLLECT REPEATING ENTRY DATA
+    // =========================================
 
     function collectEntries(containerId) {
 
@@ -222,11 +359,27 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const data = {};
 
-            entry.querySelectorAll("input[name], textarea[name], select[name]").forEach(function (field) {
+            entry.querySelectorAll(
+                "input[name], textarea[name], select[name]"
+            ).forEach(function (field) {
 
                 const key = field.name.replace(/\[\]$/, "");
 
-                data[key] = field.value.trim();
+                if (field.type === "checkbox") {
+
+                    data[key] = field.checked;
+
+                } else if (field.type === "radio") {
+
+                    if (field.checked) {
+                        data[key] = field.value;
+                    }
+
+                } else {
+
+                    data[key] = field.value.trim();
+
+                }
 
             });
 
@@ -235,300 +388,9 @@ document.addEventListener("DOMContentLoaded", function () {
         }).filter(function (entry) {
 
             return Object.values(entry).some(function (value) {
-                return value !== "";
+                return value !== "" && value !== false;
             });
 
         });
 
     }
-
-    // --------------------------------
-    // COLLECT ALL RESUME INFORMATION
-    // --------------------------------
-
-    function collectResumeData() {
-
-        const data = {};
-
-        // Personal details and other single fields
-        const singleFields = [
-            "fullName",
-            "email",
-            "phone",
-            "location",
-            "linkedin",
-            "github",
-            "portfolio",
-            "blog",
-            "summary",
-            "languages",
-            "interests",
-            "otherInformation"
-        ];
-
-        singleFields.forEach(function (name) {
-
-            const field = document.querySelector('[name="' + name + '"]');
-
-            data[name] = field ? field.value.trim() : "";
-
-        });
-
-        // Repeating sections
-        data.education = collectEntries("educationEntries");
-        data.projects = collectEntries("projectEntries");
-        data.openSource = collectEntries("openSourceEntries");
-        data.experience = collectEntries("experienceEntries");
-        data.responsibilities = collectEntries("responsibilityEntries");
-        data.certifications = collectEntries("certificationEntries");
-        data.achievements = collectEntries("achievementEntries");
-
-        // Skills
-        data.skills = Array.from(selectedSkills);
-
-        return data;
-
-    }
-
-    // --------------------------------
-    // PROFILE PHOTO
-    // --------------------------------
-
-    function readProfilePhoto() {
-
-        return new Promise(function (resolve) {
-
-            const photoInput = document.getElementById("profilePhoto");
-
-            if (!photoInput || !photoInput.files.length) {
-                resolve("");
-                return;
-            }
-
-            const file = photoInput.files[0];
-
-            const reader = new FileReader();
-
-            reader.onload = function () {
-                resolve(reader.result);
-            };
-
-            reader.onerror = function () {
-                resolve("");
-            };
-
-            reader.readAsDataURL(file);
-
-        });
-
-    }
-
-    // --------------------------------
-    // CONTINUE TO TEMPLATES
-    // --------------------------------
-
-    continueButton.addEventListener("click", async function () {
-
-        // Validate required fields
-        const requiredFields = document.querySelectorAll(
-            'input[required], select[required], textarea[required]'
-        );
-
-        let isValid = true;
-
-        requiredFields.forEach(function (field) {
-
-            if (!field.checkValidity()) {
-                field.reportValidity();
-                isValid = false;
-            }
-
-        });
-
-        if (!isValid) return;
-
-        continueButton.disabled = true;
-        continueButton.textContent = "Preparing Your Resume...";
-
-        try {
-
-            const resumeData = collectResumeData();
-
-            resumeData.profilePhoto = await readProfilePhoto();
-
-            sessionStorage.setItem(
-                "careerFitResumeData",
-                JSON.stringify(resumeData)
-            );
-
-            window.location.href = "templates.html";
-
-        } catch (error) {
-
-            alert("Unable to prepare your resume. Please try again.");
-
-            continueButton.disabled = false;
-            continueButton.innerHTML =
-                '✦ Continue to Templates <span>→</span>';
-
-        }
-
-    });
-
-});
-
-// --------------------------------
-// DISPLAY UPLOADED PROFILE PHOTO
-// --------------------------------
-
-const profilePhoto = document.getElementById("profilePhoto");
-const photoPreview = document.getElementById("photoPreview");
-
-if (profilePhoto && photoPreview) {
-
-    profilePhoto.addEventListener("change", function () {
-
-        const file = this.files[0];
-
-        if (file) {
-
-            if (!file.type.startsWith("image/")) {
-                alert("Please select a valid image file.");
-                this.value = "";
-                photoPreview.src = "";
-                photoPreview.style.display = "none";
-                return;
-            }
-
-            const reader = new FileReader();
-
-            reader.onload = function (event) {
-                photoPreview.src = event.target.result;
-                photoPreview.style.display = "block";
-                photoPreview.hidden = false;
-            };
-
-            reader.readAsDataURL(file);
-
-        }
-
-    });
-    // ---------------------------------
-// 1. DISPLAY LOGGED-IN USERNAME
-// ---------------------------------
-
-const loggedInUser = JSON.parse(localStorage.getItem("loggedInUser") || "null");
-
-const userName = document.getElementById("userName");
-
-if (loggedInUser && userName) {
-    userName.textContent = loggedInUser.fullname || "";
-}
-
-
-// ---------------------------------
-// 2. HOME BUTTON
-// ---------------------------------
-
-// Home is an ordinary link to ../index.html.
-// It does not clear the login information.
-
-
-// ---------------------------------
-// 3. LOGOUT BUTTON
-// ---------------------------------
-
-const resumeLogout = document.getElementById("resumeLogout");
-
-if (resumeLogout) {
-    resumeLogout.addEventListener("click", function () {
-
-        localStorage.removeItem("loggedInUser");
-
-        window.location.href = "../index.html";
-
-    });
-}
-
-
-// ---------------------------------
-// 4. PROGRESS TRACKER
-// ---------------------------------
-
-const progressSections = document.querySelectorAll("[data-progress-section]");
-
-const progressBar = document.getElementById("progressBar");
-const progressCount = document.getElementById("progressCount");
-const progressPercentage = document.getElementById("progressPercentage");
-
-
-function updateProgress() {
-
-    let completedSections = 0;
-
-    progressSections.forEach(function(section) {
-
-        const fields = section.querySelectorAll(
-            "input:not([type='file']), select, textarea"
-        );
-
-        const hasEnteredValue = Array.from(fields).some(function(field) {
-            return field.value.trim() !== "";
-        });
-
-        const hasSelectedSkill = section.querySelector(".skill-chip.selected");
-
-        if (hasEnteredValue || hasSelectedSkill) {
-            completedSections++;
-        }
-
-    });
-
-    const totalSections = progressSections.length;
-
-    const percentage = totalSections > 0
-        ? Math.round((completedSections / totalSections) * 100)
-        : 0;
-
-    if (progressBar) {
-        progressBar.style.width = percentage + "%";
-    }
-
-    if (progressCount) {
-        progressCount.textContent = completedSections + " / " + totalSections + " Sections";
-    }
-
-    if (progressPercentage) {
-        progressPercentage.textContent = percentage + "%";
-    }
-
-}
-
-
-// Update when the user types or changes a field
-document.addEventListener("input", updateProgress);
-document.addEventListener("change", updateProgress);
-
-// Update when a skill is selected or an entry is added
-document.addEventListener("click", updateProgress);
-
-
-// Detect dynamically added or changed section content
-const progressObserver = new MutationObserver(updateProgress);
-
-progressSections.forEach(function(section) {
-
-    progressObserver.observe(section, {
-        childList: true,
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["class"]
-    });
-
-});
-
-
-// Initial progress calculation
-updateProgress();
-
-}
