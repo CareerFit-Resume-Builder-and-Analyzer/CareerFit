@@ -265,118 +265,195 @@
                     </label>
                 </div>
             </div>
-            <button type="button" class="add-button">＋ Add Another Education</button>
+            <button type="button" class="add-button">Add Another Education</button>
         </div>
     </section>
 
-    <!-- SECTION 4: SKILLS -->
-    <section class="form-section" id="skills" data-progress-section>
-        <div class="section-heading">
-            <div class="section-icon skills-icon">
-                <svg viewBox="0 0 48 48">
-                    <circle cx="24" cy="24" r="4" fill="currentColor"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8" transform="rotate(60 24 24)"/>
-                    <ellipse cx="24" cy="24" rx="20" ry="8" fill="none" stroke="currentColor" stroke-width="2.8" transform="rotate(120 24 24)"/>
-                </svg>
-            </div>
-            <div class="section-title">
-                <span class="section-number">04</span>
-                <h2>Skills</h2>
-                <p>Highlight your technical and personal skills</p>
-            </div>
+   <!-- SECTION 4: SKILLS -->
+<section class="form-section" id="skills" data-progress-section>
+
+    <div class="section-heading">
+        <div class="section-icon skills-icon">
+            <svg viewBox="0 0 48 48">
+                <circle cx="24" cy="24" r="4" fill="currentColor"/>
+                <ellipse cx="24" cy="24" rx="20" ry="8"
+                    fill="none" stroke="currentColor" stroke-width="2"/>
+                <ellipse cx="24" cy="24" rx="8" ry="20"
+                    fill="none" stroke="currentColor" stroke-width="2"/>
+            </svg>
         </div>
 
-        <div class="section-fields">
-            
+        <div>
+            <h2>Skills</h2>
+            <p>Select your skills or add your own under each category.</p>
+        </div>
+    </div>
+
+    <div class="section-fields">
+
+        <!-- SELECTED SKILLS - AT THE TOP -->
+        <div class="skill-category selected-skills-category">
+            <h3>Selected Skills</h3>
+
             <div id="selectedSkills" class="selected-skills">
-                <p class="skills-placeholder">Choose the skills you want to include in your resume.</p>
-            </div>
-
-            <div class="skill-category">
-                <h3>Programming Languages</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">C</button>
-                    <button type="button" class="skill-chip">C++</button>
-                    <button type="button" class="skill-chip">Java</button>
-                    <button type="button" class="skill-chip">Python</button>
-                    <button type="button" class="skill-chip">JavaScript</button>
-                    <button type="button" class="skill-chip">C#</button>
-                    <button type="button" class="skill-chip">PHP</button>
-                    <button type="button" class="skill-chip">Kotlin</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Web Technologies</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">HTML</button>
-                    <button type="button" class="skill-chip">CSS</button>
-                    <button type="button" class="skill-chip">React</button>
-                    <button type="button" class="skill-chip">Node.js</button>
-                    <button type="button" class="skill-chip">Bootstrap</button>
-                    <button type="button" class="skill-chip">REST APIs</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Databases</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">MySQL</button>
-                    <button type="button" class="skill-chip">MongoDB</button>
-                    <button type="button" class="skill-chip">Oracle</button>
-                    <button type="button" class="skill-chip">PostgreSQL</button>
-                    <button type="button" class="skill-chip">SQLite</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Frameworks &amp; Libraries</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">Spring Boot</button>
-                    <button type="button" class="skill-chip">Django</button>
-                    <button type="button" class="skill-chip">Flask</button>
-                    <button type="button" class="skill-chip">Angular</button>
-                    <button type="button" class="skill-chip">Express.js</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Tools &amp; Platforms</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">Git</button>
-                    <button type="button" class="skill-chip">GitHub</button>
-                    <button type="button" class="skill-chip">VS Code</button>
-                    <button type="button" class="skill-chip">Eclipse</button>
-                    <button type="button" class="skill-chip">IntelliJ IDEA</button>
-                    <button type="button" class="skill-chip">Linux</button>
-                    <button type="button" class="skill-chip">Figma</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Soft Skills</h3>
-                <div class="skill-options">
-                    <button type="button" class="skill-chip">Communication</button>
-                    <button type="button" class="skill-chip">Teamwork</button>
-                    <button type="button" class="skill-chip">Leadership</button>
-                    <button type="button" class="skill-chip">Problem Solving</button>
-                    <button type="button" class="skill-chip">Time Management</button>
-                    <button type="button" class="skill-chip">Adaptability</button>
-                    <button type="button" class="skill-chip">Critical Thinking</button>
-                </div>
-            </div>
-
-            <div class="skill-category">
-                <h3>Other Skills / Strengths</h3>
-                <div class="custom-skill-input">
-                    <input type="text" id="customSkill" placeholder="Enter another skill or strength">
-                    <button type="button" id="addCustomSkill">Add</button>
-                </div>
+                <p class="skills-placeholder">
+                    Choose the skills you want to include in your resume.
+                </p>
             </div>
         </div>
-    </section>
 
+
+        <!-- 1. PROGRAMMING LANGUAGES -->
+        <div class="skill-category">
+            <h3>Programming Languages</h3>
+
+            <div class="skill-options" data-skill-category="programming">
+                <button type="button" class="skill-chip">C</button>
+                <button type="button" class="skill-chip">C++</button>
+                <button type="button" class="skill-chip">Java</button>
+                <button type="button" class="skill-chip">Python</button>
+                <button type="button" class="skill-chip">JavaScript</button>
+                <button type="button" class="skill-chip">C#</button>
+                <button type="button" class="skill-chip">PHP</button>
+                <button type="button" class="skill-chip">Kotlin</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="programmingSkill"
+                    placeholder="Enter another programming language">
+                <button type="button" class="add-button"
+                    id="addProgrammingSkill"> Add</button>
+            </div>
+        </div>
+
+
+        <!-- 2. WEB TECHNOLOGIES -->
+        <div class="skill-category">
+            <h3>Web Technologies</h3>
+
+            <div class="skill-options" data-skill-category="web">
+                <button type="button" class="skill-chip">HTML</button>
+                <button type="button" class="skill-chip">CSS</button>
+                <button type="button" class="skill-chip">React</button>
+                <button type="button" class="skill-chip">Node.js</button>
+                <button type="button" class="skill-chip">Bootstrap</button>
+                <button type="button" class="skill-chip">REST API</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="webSkill"
+                    placeholder="Enter another web technology">
+                <button type="button" class="add-button"
+                    id="addWebSkill"> Add</button>
+            </div>
+        </div>
+
+
+        <!-- 3. DATABASES -->
+        <div class="skill-category">
+            <h3>Databases</h3>
+
+            <div class="skill-options" data-skill-category="databases">
+                <button type="button" class="skill-chip">MySQL</button>
+                <button type="button" class="skill-chip">MongoDB</button>
+                <button type="button" class="skill-chip">Oracle</button>
+                <button type="button" class="skill-chip">PostgreSQL</button>
+                <button type="button" class="skill-chip">SQLite</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="databaseSkill"
+                    placeholder="Enter another database">
+                <button type="button" class="add-button"
+                    id="addDatabaseSkill"> Add</button>
+            </div>
+        </div>
+
+
+        <!-- 4. FRAMEWORKS AND LIBRARIES -->
+        <div class="skill-category">
+            <h3>Frameworks & Libraries</h3>
+
+            <div class="skill-options" data-skill-category="frameworks">
+                <button type="button" class="skill-chip">Spring Boot</button>
+                <button type="button" class="skill-chip">Django</button>
+                <button type="button" class="skill-chip">Flask</button>
+                <button type="button" class="skill-chip">Angular</button>
+                <button type="button" class="skill-chip">Express.js</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="frameworkSkill"
+                    placeholder="Enter another framework or library">
+                <button type="button" class="add-button"
+                    id="addFrameworkSkill"> Add</button>
+            </div>
+        </div>
+
+
+        <!-- 5. TOOLS AND PLATFORMS -->
+        <div class="skill-category">
+            <h3>Tools & Platforms</h3>
+
+            <div class="skill-options" data-skill-category="tools">
+                <button type="button" class="skill-chip">Git</button>
+                <button type="button" class="skill-chip">GitHub</button>
+                <button type="button" class="skill-chip">VS Code</button>
+                <button type="button" class="skill-chip">Eclipse</button>
+                <button type="button" class="skill-chip">IntelliJ IDEA</button>
+                <button type="button" class="skill-chip">Linux</button>
+                <button type="button" class="skill-chip">Figma</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="toolsSkill"
+                    placeholder="Enter another tool or platform">
+                <button type="button" class="add-button"
+                    id="addToolsSkill"> Add</button>
+            </div>
+        </div>
+
+
+        <!-- 6. SOFT SKILLS -->
+        <div class="skill-category">
+            <h3>Soft Skills</h3>
+
+            <div class="skill-options" data-skill-category="soft">
+                <button type="button" class="skill-chip">Communication</button>
+                <button type="button" class="skill-chip">Teamwork</button>
+                <button type="button" class="skill-chip">Leadership</button>
+                <button type="button" class="skill-chip">Problem-Solving</button>
+                <button type="button" class="skill-chip">Time Management</button>
+                <button type="button" class="skill-chip">Adaptability</button>
+                <button type="button" class="skill-chip">Critical Thinking</button>
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="softSkill"
+                    placeholder="Enter another soft skill">
+                <button type="button" class="add-button"
+                    id="addSoftSkill">Add</button>
+            </div>
+        </div>
+
+
+        <!-- 7. OTHER SKILLS / STRENGTHS -->
+        <div class="skill-category">
+            <h3>Other Skills / Strengths</h3>
+
+            <div class="skill-options" data-skill-category="other">
+            </div>
+
+            <div class="custom-skill-input">
+                <input type="text" id="otherSkill"
+                    placeholder="Enter another skill or strength">
+                <button type="button" class="add-button"
+                    id="addOtherSkill"> Add</button>
+            </div>
+        </div>
+
+    </div>
+</section>
     <!-- SECTION 5: PROJECTS -->
     <section class="form-section" data-progress-section>
         <div class="section-heading">
@@ -432,7 +509,7 @@
                     </label>
                 </div>
             </div>
-            <button type="button" class="add-button">＋ Add Another Project</button>
+            <button type="button" class="add-button" id="addProject">Add Another Project</button>
 
             <div class="subsection-divider"></div>
 
@@ -477,7 +554,7 @@
                     </label>
                 </div>
             </div>
-            <button type="button" class="add-button">＋ Add Another Contribution</button>
+            <button type="button" class="add-button" id="addOpenSource">Add Another Contribution</button>
         </div>
     </section>
 
@@ -529,7 +606,7 @@
                     Describe your professional responsibilities and achievements in complete sentences. Explain the situation or challenge you faced, what you were expected to accomplish, the actions you took, and the results you achieved. Focus on your individual contributions and include measurable outcomes wherever possible. (STAR Method: Situation, Task, Action, Result)
                 </p>
             </div>
-            <button type="button" class="add-button">＋ Add Another Experience</button>
+            <button type="button" class="add-button" id="addExperience">Add Another Experience</button>
         </div>
     </section>
 
@@ -572,7 +649,7 @@
                     Describe your responsibilities and contributions in complete sentences. Explain the challenge, your role, the actions you took and the results you achieved. Highlight your leadership, teamwork and organizational skills. (STAR Method: Situation, Task, Action, Result)
                 </p>
             </div>
-            <button type="button" class="add-button">＋ Add Another Position</button>
+            <button type="button" class="add-button">Add Another Position</button>
         </div>
     </section>
 
@@ -619,7 +696,7 @@
                     </div>
                 </div>
             </div>
-            <button type="button" class="add-button">＋ Add Another Certification</button>
+            <button type="button" class="add-button" id="addCertification">Add Another Certification</button>
 
             <div class="subsection-divider"></div>
 
@@ -645,7 +722,7 @@
                     </label>
                 </div>
             </div>
-            <button type="button" class="add-button">＋ Add Another Achievement</button>
+            <button type="button" class="add-button" id="addAchievement">Add Another Achievement</button>
         </div>
     </section>
 
