@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerFit | Upload Resume</title><link rel="stylesheet" href="upload_resume.css">
+</head>
+<body>
+<header class="header">
+<a class="brand" href="modify_resume.html"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 17v-5.5A7.5 7.5 0 0 1 27.5 4h9A7.5 7.5 0 0 1 44 11.5V17h7.5A7.5 7.5 0 0 1 59 24.5v27A7.5 7.5 0 0 1 51.5 59h-39A7.5 7.5 0 0 1 5 51.5v-27A7.5 7.5 0 0 1 12.5 17H20zm6 0h12v-5.5A1.5 1.5 0 0 0 36.5 10h-9a1.5 1.5 0 0 0-1.5 1.5V17z" fill="currentColor"/><path d="M5 30h54v8H5z" fill="#fff"/><path d="M27 30h10v11H27z" fill="#fff"/></svg><b>CareerFit</b></a>
+<nav><a class="home" href="modify_resume.html"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a><a class="logout" href="#" id="logout">↪ Logout</a></nav>
+</header>
+<main class="shell">
+<section class="intro">
+<a class="back" href="modify_resume.html"><span>←</span> Back to Home</a>
+<div class="introtext"><h1>Modify Your Resume</h1><p>Upload your existing resume to get started with modifications.</p><i></i></div>
+<div class="art" aria-hidden="true"><div class="blob"></div><div class="plant"><i></i><i></i><i></i><b></b></div><div class="paper"><strong>PDF</strong><i></i><i></i><i></i><i></i></div><div class="up">↑</div></div>
+</section>
+<section class="panel">
+<div class="left">
+<div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose or drop a PDF resume">
+<svg class="cloud" viewBox="0 0 72 72"><path d="M18 54h37a14 14 0 0 0 1-28 21 21 0 0 0-40-4A16 16 0 0 0 18 54Z"/><path d="M36 51V31m-9 9 9-9 9 9"/></svg>
+<h2>Drag and Drop your PDF here</h2><span>or</span><button id="choose" type="button">▰ &nbsp; Choose File</button><small>Supports PDF files only • Max size: 10MB</small><input id="file" type="file" accept=".pdf,application/pdf" hidden>
+</div>
+<div class="divider"><i></i><b>OR</b><i></i></div>
+<div class="file" id="filecard" hidden><div class="pdf">PDF</div><div><b id="filename">Resume.pdf</b><small id="filesize">0 MB</small></div><button id="remove" aria-label="Remove file">×</button></div>
+<p class="status" id="status">No resume selected yet.</p>
+</div>
+<aside class="preview"><header><span>◉</span><b>Resume Preview</b></header><div class="previewbody" id="placeholder"><div class="sample"><div class="samplehead"><i></i><div><b>Your Name</b><small>Software Developer</small></div></div><hr><b>Career Objective</b><i></i><i></i><i class="short"></i><b>Education</b><i></i><i class="short"></i><b>Skills</b><i></i><i class="short"></i><b>Projects</b><i></i><i></i><i class="short"></i></div></div><iframe id="pdfpreview" title="PDF preview" hidden></iframe></aside>
+</section>
+<section class="bottom"><p><span>i</span> Make sure your resume is in PDF format and within 10MB.</p><button id="continue" disabled>Continue <b>→</b></button></section>
+</main><script src="upload_resume.js"></script>
+</body></html>
