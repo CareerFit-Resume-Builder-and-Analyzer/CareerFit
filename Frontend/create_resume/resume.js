@@ -33,6 +33,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     let selectedTemplate = null;
+
     let selectedColor =
         sessionStorage.getItem("careerFitSelectedColor") || "#244A73";
 
@@ -114,7 +115,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function getEntries(key, aliases = []) {
-        let entries = value(resumeData, [key, ...aliases]);
+        const entries = value(resumeData, [key, ...aliases]);
 
         if (!Array.isArray(entries)) return [];
 
@@ -140,8 +141,6 @@ document.addEventListener("DOMContentLoaded", function () {
         const parent = original.parentElement;
 
         if (!parent) return;
-
-        const heading = container.querySelector(":scope > h2, :scope > h3");
 
         parent.querySelectorAll(selector).forEach(item => item.remove());
 
@@ -184,8 +183,43 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
+    // IMPORTANT FIX:
+    // This function was missing in your previous code.
+    function removeSectionIfEmpty(doc, sectionId, headingWords = []) {
+
+        let section = doc.querySelector(sectionId);
+
+        // If the section has no ID in a template, find it by its heading.
+        if (!section && headingWords.length) {
+
+            const headings = doc.querySelectorAll("h1, h2, h3, h4");
+
+            for (const heading of headings) {
+
+                const headingText =
+                    heading.textContent.trim().toLowerCase();
+
+                if (headingWords.some(word =>
+                    headingText.includes(word.toLowerCase())
+                )) {
+
+                    section = heading.closest(
+                        ".section, .resume-section, .subsection, section, article"
+                    ) || heading.parentElement;
+
+                    break;
+                }
+            }
+        }
+
+        if (section) {
+            section.remove();
+        }
+    }
+
     // 6. PERSONAL DETAILS
     function populatePersonal(doc) {
+
         const name = value(resumeData, ["fullName", "name"]);
         const email = value(resumeData, ["email"]);
         const phone = value(resumeData, ["phone"]);
@@ -217,11 +251,12 @@ document.addEventListener("DOMContentLoaded", function () {
             photo.src = resumeData.profilePhoto;
         }
 
-        // Template 4 personal details
         const personal = doc.querySelector("#personal-details");
 
         if (personal) {
+
             const lines = personal.querySelectorAll("p");
+
             const details = [
                 phone, email, location,
                 linkedin, github, portfolio, blog
@@ -229,14 +264,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
             lines.forEach((line, index) => {
                 text(line, details[index]);
-                if (!details[index]) line.remove();
+
+                if (!details[index]) {
+                    line.remove();
+                }
             });
         }
 
-        // Contact information in templates 1, 2, 3, 5 and 6
         doc.querySelectorAll(
             ".contact-line span, .contact-list span, .contacts span, .contact-item span"
         ).forEach(element => {
+
             const old = element.textContent.toLowerCase();
 
             if (old.includes("email")) text(element, email);
@@ -250,6 +288,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 7. SUMMARY AND OBJECTIVE
     function populateSummary(doc) {
+
         const summary = value(resumeData, [
             "summary", "professionalSummary"
         ]);
@@ -265,7 +304,9 @@ document.addEventListener("DOMContentLoaded", function () {
             text(paragraph, objective || summary);
         }
 
-        doc.querySelectorAll(".objective-section p, .objective p").forEach(p => {
+        doc.querySelectorAll(
+            ".objective-section p, .objective p"
+        ).forEach(p => {
             text(p, objective || summary);
         });
 
@@ -281,9 +322,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 8. EDUCATION
     function populateEducation(doc) {
+
         const entries = getEntries("education");
 
         const section = doc.querySelector("#education");
+
         if (!section) return;
 
         const template = section.querySelector(
@@ -296,6 +339,7 @@ document.addEventListener("DOMContentLoaded", function () {
         template.remove();
 
         entries.forEach(item => {
+
             const clone = template.cloneNode(true);
 
             const degree = value(item, [
@@ -308,6 +352,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const university = value(item, ["university", "board"]);
             const specialization = value(item, ["specialization"]);
+
             const period = formatPeriod(item) ||
                 [
                     value(item, ["startYear"]),
@@ -318,8 +363,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 "cgpa", "percentage", "score", "result"
             ]);
 
-            const heading = clone.querySelector("h3, strong");
-            setHeading(heading, degree);
+            setHeading(clone.querySelector("h3, strong"), degree);
 
             const paragraphs = clone.querySelectorAll("p");
 
@@ -327,15 +371,15 @@ document.addEventListener("DOMContentLoaded", function () {
             if (paragraphs[1]) text(paragraphs[1], university);
             if (paragraphs[2]) text(paragraphs[2], specialization);
 
-            const date = clone.querySelector(
-                ".date, .period, .muted"
+            text(
+                clone.querySelector(".date, .period, .muted"),
+                period
             );
-            text(date, period);
 
-            const result = clone.querySelector(
-                ".result, .score"
+            text(
+                clone.querySelector(".result, .score"),
+                score
             );
-            text(result, score);
 
             parent.appendChild(clone);
         });
@@ -343,9 +387,12 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 9. SKILLS
     function populateSkills(doc) {
+
         const section = doc.querySelector("#skills") ||
             Array.from(doc.querySelectorAll(".section")).find(section =>
-                /skills/i.test(section.querySelector("h2, h3")?.textContent || "")
+                /skills/i.test(
+                    section.querySelector("h2, h3")?.textContent || ""
+                )
             );
 
         if (!section) return;
@@ -378,23 +425,30 @@ document.addEventListener("DOMContentLoaded", function () {
         );
 
         if (list) {
+
             const oldItems = Array.from(list.children);
             list.innerHTML = "";
 
             values.forEach((item, index) => {
+
                 const li = oldItems[index]?.cloneNode(true) ||
                     doc.createElement("li");
 
                 const strong = li.querySelector("strong");
 
                 if (strong) {
+
                     text(strong, item.name);
+
                     const remaining = Array.from(li.childNodes)
                         .filter(node => node !== strong);
 
                     remaining.forEach(node => node.remove());
 
-                    li.appendChild(doc.createTextNode(" " + item.skills));
+                    li.appendChild(
+                        doc.createTextNode(" " + item.skills)
+                    );
+
                 } else {
                     text(li, item.name + ": " + item.skills);
                 }
@@ -405,8 +459,12 @@ document.addEventListener("DOMContentLoaded", function () {
             return;
         }
 
-        const lines = Array.from(section.querySelectorAll(".skill-line, .skill"));
+        const lines = Array.from(
+            section.querySelectorAll(".skill-line, .skill")
+        );
+
         lines.forEach((line, index) => {
+
             if (!values[index]) {
                 line.remove();
                 return;
@@ -422,12 +480,16 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 10. PROJECTS
     function populateProjects(doc) {
+
         const section = doc.querySelector("#projects");
+
         if (!section) return;
 
         const entries = getEntries("projects");
-        const selector = ".entry, .side-entry, .detail-list > li";
-        const original = section.querySelector(selector);
+
+        const original = section.querySelector(
+            ".entry, .side-entry, .detail-list > li"
+        );
 
         if (!original) return;
 
@@ -435,10 +497,13 @@ document.addEventListener("DOMContentLoaded", function () {
         original.remove();
 
         entries.forEach(item => {
+
             const clone = original.cloneNode(true);
 
-            text(clone.querySelector("h3, h4, strong"),
-                value(item, ["projectName", "title", "name"]));
+            text(
+                clone.querySelector("h3, h4, strong"),
+                value(item, ["projectName", "title", "name"])
+            );
 
             const paragraphs = clone.querySelectorAll("p");
 
@@ -456,8 +521,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
 
-            text(clone.querySelector(".project-type, .label"),
-                value(item, ["type", "projectType"]));
+            text(
+                clone.querySelector(".project-type, .label"),
+                value(item, ["type", "projectType"])
+            );
 
             parent.appendChild(clone);
         });
@@ -465,7 +532,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 11. EXPERIENCE AND RESPONSIBILITIES
     function populateEntries(doc, sectionId, data, type) {
+
         const section = doc.querySelector(sectionId);
+
         if (!section) return;
 
         const original = section.querySelector(
@@ -478,27 +547,27 @@ document.addEventListener("DOMContentLoaded", function () {
         original.remove();
 
         data.forEach(item => {
+
             const clone = original.cloneNode(true);
 
             const heading = clone.querySelector("h3, h4, strong");
 
-            text(heading, type === "experience"
-                ? value(item, ["jobTitle", "title", "role"])
-                : value(item, ["position", "title", "role"]));
-
-            const institution = clone.querySelector(
-                ".institution, .entry-emphasis"
+            text(
+                heading,
+                type === "experience"
+                    ? value(item, ["jobTitle", "title", "role"])
+                    : value(item, ["position", "title", "role"])
             );
 
-            text(institution, value(item, [
-                "company", "organization"
-            ]));
-
-            const date = clone.querySelector(
-                ".date, .period, .muted"
+            text(
+                clone.querySelector(".institution, .entry-emphasis"),
+                value(item, ["company", "organization"])
             );
 
-            text(date, formatPeriod(item));
+            text(
+                clone.querySelector(".date, .period, .muted"),
+                formatPeriod(item)
+            );
 
             const list = clone.querySelector("ul");
 
@@ -507,6 +576,7 @@ document.addEventListener("DOMContentLoaded", function () {
             ]);
 
             if (list) {
+
                 const lines = Array.isArray(description)
                     ? description
                     : String(description || "")
@@ -514,9 +584,9 @@ document.addEventListener("DOMContentLoaded", function () {
                         .filter(Boolean);
 
                 fillList(list, lines);
+
             } else {
-                const paragraph = clone.querySelector("p");
-                text(paragraph, description);
+                text(clone.querySelector("p"), description);
             }
 
             parent.appendChild(clone);
@@ -525,7 +595,19 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 12. CERTIFICATIONS AND ACHIEVEMENTS
     function populateSimpleEntries(doc, sectionId, entries, titleKeys) {
+
         const section = doc.querySelector(sectionId);
+
+        if (!entries.length) {
+
+            const words = sectionId === "#certifications"
+                ? ["certifications", "trainings"]
+                : ["achievements", "awards"];
+
+            removeSectionIfEmpty(doc, sectionId, words);
+            return;
+        }
+
         if (!section) return;
 
         const original = section.querySelector(
@@ -538,24 +620,41 @@ document.addEventListener("DOMContentLoaded", function () {
         original.remove();
 
         entries.forEach(item => {
+
             const clone = original.cloneNode(true);
 
-            text(clone.querySelector("h3, h4, strong"),
-                value(item, titleKeys));
-
-            const paragraphs = clone.querySelectorAll("p");
+            const title = value(item, titleKeys);
 
             const details = [
-                value(item, ["issuingOrganization", "organization", "awardingBody"]),
-                value(item, ["date", "year", "period"]),
-                value(item, ["description"]),
-                value(item, ["credentialUrl", "url"])
+                ["Organization", value(item, [
+                    "issuingOrganization", "organization", "awardingBody"
+                ])],
+                ["Date", value(item, ["date", "year", "period"])],
+                ["Description", value(item, ["description"])],
+                ["Credential", value(item, ["credentialUrl", "url"])]
             ];
 
-            paragraphs.forEach((p, index) => {
-                if (details[index] !== undefined) {
-                    text(p, details[index]);
-                }
+            clone.innerHTML = "";
+
+            const heading = doc.createElement("h3");
+            heading.textContent = title;
+            clone.appendChild(heading);
+
+            details.forEach(([label, content]) => {
+
+                if (!content) return;
+
+                const paragraph = doc.createElement("p");
+                const strong = doc.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                paragraph.appendChild(strong);
+                paragraph.appendChild(
+                    doc.createTextNode(content)
+                );
+
+                clone.appendChild(paragraph);
             });
 
             parent.appendChild(clone);
@@ -564,16 +663,32 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 13. OPEN-SOURCE CONTRIBUTIONS
     function populateOpenSource(doc) {
+
         const entries = getEntries("openSource", [
             "openSourceContributions",
             "openSourceProjects"
         ]);
 
-        const section = doc.querySelector("#open-source-contributions");
+        const section = doc.querySelector(
+            "#open-source-contributions"
+        );
 
-        if (!section || !entries.length) return;
+        if (!entries.length) {
 
-        const original = section.querySelector(".entry");
+            removeSectionIfEmpty(
+                doc,
+                "#open-source-contributions",
+                ["open-source projects", "open-source contributions"]
+            );
+
+            return;
+        }
+
+        if (!section) return;
+
+        const original = section.querySelector(
+            ".entry, .main-entry"
+        );
 
         if (!original) return;
 
@@ -581,26 +696,49 @@ document.addEventListener("DOMContentLoaded", function () {
         original.remove();
 
         entries.forEach(item => {
+
             const clone = original.cloneNode(true);
 
-            text(clone.querySelector("h3, h4"),
-                value(item, ["title", "name", "repository"]));
-
-            const paragraphs = clone.querySelectorAll("p");
+            const title = value(item, [
+                "title", "name", "repository", "projectName"
+            ]);
 
             const details = [
-                value(item, ["organization"]),
-                value(item, ["repositoryUrl", "url"]),
-                value(item, ["contributionType"]),
-                value(item, ["technologies"]),
-                value(item, ["description", "contribution"]),
-                value(item, ["outcome"])
+                ["Organization", value(item, ["organization"])],
+                ["Repository", value(item, ["repositoryUrl", "url"])],
+                ["Contribution Type", value(item, ["contributionType"])],
+                ["Technologies Used", clean(value(item, [
+                    "technologies", "technologiesUsed"
+                ]))],
+                ["Contribution", value(item, [
+                    "description", "contribution"
+                ])],
+                ["Outcome / Impact", value(item, [
+                    "outcome", "impact"
+                ])]
             ];
 
-            paragraphs.forEach((p, index) => {
-                if (details[index] !== undefined) {
-                    text(p, details[index]);
-                }
+            clone.innerHTML = "";
+
+            const heading = doc.createElement("h3");
+            heading.textContent = title;
+            clone.appendChild(heading);
+
+            details.forEach(([label, content]) => {
+
+                if (!content) return;
+
+                const paragraph = doc.createElement("p");
+                const strong = doc.createElement("strong");
+
+                strong.textContent = label + ": ";
+
+                paragraph.appendChild(strong);
+                paragraph.appendChild(
+                    doc.createTextNode(content)
+                );
+
+                clone.appendChild(paragraph);
             });
 
             parent.appendChild(clone);
@@ -609,28 +747,117 @@ document.addEventListener("DOMContentLoaded", function () {
 
     // 14. ADDITIONAL INFORMATION
     function populateAdditional(doc) {
-        const section = doc.querySelector("#additional-information");
+
+        const data = resumeData;
+
+        let section = doc.getElementById(
+            "additional-information"
+        );
+
+        if (!section) {
+
+            const headings = doc.querySelectorAll("h2, h3, h4");
+
+            for (const heading of headings) {
+
+                if (
+                    heading.textContent.trim()
+                        .toLowerCase()
+                        .includes("additional information")
+                ) {
+                    section = heading.parentElement;
+                    break;
+                }
+            }
+        }
 
         if (!section) return;
 
-        const details = [
-            value(resumeData, ["languages"]),
-            value(resumeData, ["interests"]),
-            value(resumeData, ["otherInformation"])
+        const heading = section.querySelector("h2, h3, h4");
+
+        section.innerHTML = "";
+
+        if (heading) {
+            section.appendChild(heading);
+        }
+
+        const additionalItems = [
+            ["Languages Known", data.languages],
+            ["Areas of Interest", data.interests],
+            ["Other Relevant Information", data.otherInformation]
         ];
 
-        const paragraphs = section.querySelectorAll("p");
+        let hasInformation = false;
 
-        paragraphs.forEach((p, index) => {
-            text(p, details[index]);
+        additionalItems.forEach(([label, content]) => {
+
+            if (content && String(content).trim()) {
+
+                hasInformation = true;
+
+                const paragraph = doc.createElement("p");
+                const strong = doc.createElement("strong");
+                const span = doc.createElement("span");
+
+                strong.textContent = label + ": ";
+                span.textContent = String(content).trim();
+
+                paragraph.appendChild(strong);
+                paragraph.appendChild(span);
+
+                section.appendChild(paragraph);
+            }
+        });
+
+        section.style.display = hasInformation ? "" : "none";
+    }
+
+    // 15. REMOVE EMPTY FIELDS
+    function removeEmptyFields(doc) {
+
+        doc.querySelectorAll("p").forEach(paragraph => {
+
+            if (
+                !paragraph.textContent.trim() &&
+                !paragraph.querySelector("img")
+            ) {
+                paragraph.remove();
+            }
+        });
+
+        doc.querySelectorAll("li").forEach(item => {
+
+            if (!item.textContent.trim()) {
+                item.remove();
+            }
+        });
+
+        doc.querySelectorAll(
+            ".section, .resume-section, .subsection"
+        ).forEach(section => {
+
+            const content = Array.from(section.children).filter(child => {
+
+                return !/^H[1-6]$/.test(child.tagName) &&
+                    child.textContent.trim() !== "";
+            });
+
+            if (content.length === 0) {
+                section.style.display = "none";
+            }
         });
     }
 
-    // 15. APPLY COLOUR
+    // 16. APPLY COLOUR
     function applyHeadingColour(doc) {
-        if (!colorTemplates.includes(Number(selectedTemplate))) return;
 
-        let style = doc.getElementById("careerFitHeadingColor");
+        if (!colorTemplates.includes(Number(selectedTemplate))) {
+            return;
+        }
+
+        let style = doc.getElementById(
+            "careerFitHeadingColor"
+        );
 
         if (!style) {
             style = doc.createElement("style");
@@ -648,8 +875,9 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
     }
 
-    // 16. POPULATE TEMPLATE
+    // 17. POPULATE TEMPLATE
     function populateTemplateDocument(doc) {
+
         removeGuides(doc);
 
         populatePersonal(doc);
@@ -691,22 +919,38 @@ document.addEventListener("DOMContentLoaded", function () {
         populateAdditional(doc);
 
         applyHeadingColour(doc);
+
+        removeEmptyFields(doc);
     }
 
-    // 17. LOAD TEMPLATE
+    // 18. LOAD TEMPLATE
     function loadTemplateIntoFrame(frame) {
+
         return new Promise((resolve, reject) => {
+
             if (!selectedTemplate || !frame) {
                 reject(new Error("Template or frame is missing."));
                 return;
             }
 
+            let finished = false;
+
+            const fail = error => {
+                if (finished) return;
+                finished = true;
+                reject(error);
+            };
+
             frame.onload = async function () {
+
                 try {
+
                     const doc = frame.contentDocument;
 
                     if (!doc || !doc.body) {
-                        throw new Error("Template could not be loaded.");
+                        throw new Error(
+                            "Template could not be loaded."
+                        );
                     }
 
                     populateTemplateDocument(doc);
@@ -715,23 +959,31 @@ document.addEventListener("DOMContentLoaded", function () {
                         await doc.fonts.ready;
                     }
 
-                    resolve();
+                    if (!finished) {
+                        finished = true;
+                        resolve();
+                    }
+
                 } catch (error) {
-                    reject(error);
+                    fail(error);
                 }
             };
 
-            frame.onerror = () => {
-                reject(new Error("Template file could not be loaded."));
+            frame.onerror = function () {
+                fail(
+                    new Error("Template file could not be loaded.")
+                );
             };
 
             frame.src = getTemplatePath() + "?v=" + Date.now();
         });
     }
 
-    // 18. TEMPLATE SELECTION
+    // 19. TEMPLATE SELECTION
     templateButtons.forEach(button => {
+
         button.addEventListener("click", function () {
+
             selectedTemplate = Number(button.dataset.template);
 
             if (colorTemplates.includes(selectedTemplate)) {
@@ -742,7 +994,7 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     });
 
-    // 19. COLOUR SELECTION
+    // 20. COLOUR SELECTION
     const correctedColors = {
         burgundy: "#800020",
         wine: "#5B2333",
@@ -750,7 +1002,9 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     colorButtons.forEach(button => {
+
         const name = button.textContent.trim().toLowerCase();
+
         const buttonColor =
             correctedColors[name] || button.dataset.color;
 
@@ -759,9 +1013,13 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         button.addEventListener("click", function () {
+
             selectedColor = buttonColor;
 
-            colorButtons.forEach(item => item.classList.remove("active"));
+            colorButtons.forEach(item =>
+                item.classList.remove("active")
+            );
+
             button.classList.add("active");
 
             sessionStorage.setItem(
@@ -776,7 +1034,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     if (previewColorButton) {
+
         previewColorButton.addEventListener("click", function () {
+
             if (colorPreviewHeading) {
                 colorPreviewHeading.style.color = selectedColor;
             }
@@ -784,49 +1044,83 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     if (confirmColorButton) {
-        confirmColorButton.addEventListener("click", showPreview);
+        confirmColorButton.addEventListener(
+            "click",
+            showPreview
+        );
     }
 
-    // 20. PREVIEW
+    // 21. PREVIEW
     async function showPreview() {
+
         showProcessing();
 
         try {
+
             await loadTemplateIntoFrame(resumeFrame);
+
             await waitForLoading();
+
             showSection(previewSection);
+
         } catch (error) {
+
             console.error("Preview error:", error);
-            alert("Unable to display your resume. Please check the template files.");
+
+            alert(
+                "Unable to display your resume. Please check the template files and browser console."
+            );
+
         } finally {
             hideProcessing();
         }
     }
 
     if (previewResumeButton) {
-        previewResumeButton.addEventListener("click", showPreview);
+        previewResumeButton.addEventListener(
+            "click",
+            showPreview
+        );
     }
 
-    // 21. FINAL RESUME
+    // 22. FINAL RESUME
     if (confirmButton) {
-        confirmButton.addEventListener("click", async function () {
-            showProcessing();
 
-            try {
-                await loadTemplateIntoFrame(finalFrame);
-                await waitForLoading();
-                showSection(finalSection);
-            } catch (error) {
-                console.error("Final resume error:", error);
-                alert("Unable to prepare your final resume.");
-            } finally {
-                hideProcessing();
+        confirmButton.addEventListener(
+            "click",
+            async function () {
+
+                showProcessing();
+
+                try {
+
+                    await loadTemplateIntoFrame(finalFrame);
+
+                    await waitForLoading();
+
+                    showSection(finalSection);
+
+                } catch (error) {
+
+                    console.error(
+                        "Final resume error:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to prepare your final resume."
+                    );
+
+                } finally {
+                    hideProcessing();
+                }
             }
-        });
+        );
     }
 
-    // 22. BACK BUTTONS
+    // 23. BACK BUTTONS
     document.addEventListener("click", function (event) {
+
         const button = event.target.closest(
             "button, a, [role='button']"
         );
@@ -840,58 +1134,110 @@ document.addEventListener("DOMContentLoaded", function () {
             label === "back to template" ||
             label === "back to templates"
         ) {
+
             event.preventDefault();
+
             showSection(templateSection);
         }
     });
 
-    const backToDetails = document.getElementById("backToDetails");
+    const backToDetails = document.getElementById(
+        "backToDetails"
+    );
 
     if (backToDetails) {
-        backToDetails.addEventListener("click", function () {
-            window.location.href = "create_resume.html";
-        });
+
+        backToDetails.addEventListener(
+            "click",
+            function () {
+                window.location.href = "create_resume.html";
+            }
+        );
     }
 
-    // 23. PDF DOWNLOAD
+    // 24. PDF DOWNLOAD
     if (downloadButton) {
-        downloadButton.addEventListener("click", function () {
-            const doc = finalFrame?.contentDocument;
 
-            if (!doc || !doc.body) {
-                alert("Please confirm your resume before downloading.");
-                return;
+        downloadButton.type = "button";
+
+        downloadButton.addEventListener(
+            "click",
+            async function (event) {
+
+                event.preventDefault();
+
+                const doc = finalFrame?.contentDocument;
+
+                if (!doc || !doc.body) {
+                    alert(
+                        "Please confirm your resume before downloading."
+                    );
+                    return;
+                }
+
+                if (typeof html2pdf === "undefined") {
+                    alert(
+                        "PDF download library could not be loaded."
+                    );
+                    return;
+                }
+
+                const resumeElement = doc.querySelector(".resume");
+
+                if (!resumeElement) {
+                    alert(
+                        "The resume content could not be found."
+                    );
+                    return;
+                }
+
+                try {
+
+                    await html2pdf()
+                        .set({
+                            margin: 0,
+                            filename: "CareerFit_Resume.pdf",
+
+                            image: {
+                                type: "jpeg",
+                                quality: 0.98
+                            },
+
+                            html2canvas: {
+                                scale: 2,
+                                useCORS: true,
+                                logging: false
+                            },
+
+                            jsPDF: {
+                                unit: "mm",
+                                format: "a4",
+                                orientation: "portrait"
+                            },
+
+                            pagebreak: {
+                                mode: ["css", "legacy"]
+                            }
+                        })
+                        .from(resumeElement)
+                        .save();
+
+                } catch (error) {
+
+                    console.error(
+                        "PDF download error:",
+                        error
+                    );
+
+                    alert(
+                        "Unable to download the resume. Please try again."
+                    );
+                }
             }
-
-            if (typeof html2pdf === "undefined") {
-                alert("PDF download library could not be loaded.");
-                return;
-            }
-
-            html2pdf()
-                .set({
-                    margin: 0,
-                    filename: "CareerFit_Resume.pdf",
-                    image: {
-                        type: "jpeg",
-                        quality: 0.98
-                    },
-                    html2canvas: {
-                        scale: 2,
-                        useCORS: true
-                    },
-                    jsPDF: {
-                        unit: "mm",
-                        format: "a4",
-                        orientation: "portrait"
-                    }
-                })
-                .from(doc.body)
-                .save();
-        });
+        );
     }
 
-    // 24. INITIAL SCREEN
+    // 25. INITIAL SCREEN
     showSection(templateSection);
 
 });
