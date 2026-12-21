@@ -207,7 +207,7 @@ next.addEventListener('click', async () => {
         await saveFile(chosen);
 
         window.location.href =
-            '../extracted_details/extracted_details.html';
+            '../extract_resume/extract_resume.html';
 
     } catch (error) {
         console.error('PDF storage error:', error);
