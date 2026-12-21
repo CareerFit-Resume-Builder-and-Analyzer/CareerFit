@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CareerFit | Preview &amp; Download</title>
+  <link rel="stylesheet" href="preview_download.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../../index.html" aria-label="CareerFit home">
+      <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M20 17v-5.5A7.5 7.5 0 0 1 27.5 4h9A7.5 7.5 0 0 1 44 11.5V17h7.5A7.5 7.5 0 0 1 59 24.5v27A7.5 7.5 0 0 1 51.5 59h-39A7.5 7.5 0 0 1 5 51.5v-27A7.5 7.5 0 0 1 12.5 17H20zm6 0h12v-5.5A1.5 1.5 0 0 0 36.5 10h-9a1.5 1.5 0 0 0-1.5 1.5V17z" fill="currentColor"/>
+        <path d="M5 30h54v8H5z" fill="#fff"/><path d="M27 30h10v11H27z" fill="#fff"/>
+      </svg><span>CareerFit</span>
+    </a>
+    <nav class="topnav">
+      <a class="home-link" href="../../index.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
+      </a>
+      <a class="logout-link" href="../../login.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg><span>Logout</span>
+      </a>
+    </nav>
+  </header>
+
+  <main class="page">
+    <section class="progress" aria-label="Resume modification progress">
+      <div class="step done"><span>✓</span><b>Upload Resume</b></div>
+      <div class="step done"><span>✓</span><b>View Details</b></div>
+      <div class="step done"><span>✓</span><b>Extracted Info</b></div>
+      <div class="step done"><span>✓</span><b>Edit Resume</b></div>
+      <div class="step done"><span>✓</span><b>Choose Template</b></div>
+      <div class="step active"><span>6</span><b>Preview &amp; Download</b></div>
+    </section>
+
+    <section class="workspace">
+      <div class="heading">
+        <div class="heading-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><h1>Preview Your Modified Resume</h1><p>Review your resume before downloading it.</p></div>
+        <div class="template-chip"><span class="palette">◉</span><span><strong id="templateName">Template 1</strong><small>Selected template</small></span></div>
+      </div>
+
+      <div class="resume-stage">
+        <div class="resume-frame"><iframe id="resumePreview" title="Selected resume template preview"></iframe></div>
+      </div>
+
+      <div class="selected-summary"><span class="check">✓</span> Selected Template: <strong id="selectedTemplateLabel">Template 1</strong></div>
+      <div class="actions">
+        <a class="action-button back" href="../template_selection/template_selection.html"><span>←</span> Back</a>
+        <a class="action-button change" href="../template_selection/template_selection.html"><span>⟳</span> Change Template</a>
+        <button class="action-button download" id="downloadButton" type="button"><span>⇩</span> Download PDF</button>
+      </div>
+      <p class="note" id="downloadNote">Your browser's print window will open. Choose “Save as PDF” to download your resume.</p>
+    </section>
+  </main>
+  <script src="preview_download.js"></script>
+</body>
+</html>
