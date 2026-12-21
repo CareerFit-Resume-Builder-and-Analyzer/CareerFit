@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CareerFit | Edit Resume</title><link rel="stylesheet" href="edit_resume.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../upload_resume/upload_resume.html"><svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 17v-5.5A7.5 7.5 0 0 1 27.5 4h9A7.5 7.5 0 0 1 44 11.5V17h7.5A7.5 7.5 0 0 1 59 24.5v27A7.5 7.5 0 0 1 51.5 59h-39A7.5 7.5 0 0 1 5 51.5v-27A7.5 7.5 0 0 1 12.5 17H20zm6 0h12v-5.5A1.5 1.5 0 0 0 36.5 10h-9a1.5 1.5 0 0 0-1.5 1.5V17z" fill="currentColor"/><path d="M5 30h54v8H5z" fill="#fff"/><path d="M27 30h10v11H27z" fill="#fff"/></svg><span>CareerFit</span></a>
+  <nav><a class="home" href="../../index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</a><a class="logout" href="../../login.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg>Logout</a></nav>
+</header>
+<main class="page">
+<section class="hero"><div class="hero-art" aria-hidden="true"><svg viewBox="0 0 220 150"><circle cx="36" cy="42" r="25" fill="#d8c9ff"/><circle cx="182" cy="24" r="9" fill="#b99aff"/><circle cx="24" cy="119" r="10" fill="#b99aff"/><rect x="51" y="12" width="112" height="126" rx="15" fill="#fff" transform="rotate(-8 107 75)"/><circle cx="91" cy="48" r="10" fill="#592bd0"/><path d="M74 78c0-15 34-15 34 0v5H74z" fill="#592bd0"/><path d="M122 43h26M122 55h23M70 99h67M70 109h54" stroke="#cbbaff" stroke-width="5" stroke-linecap="round"/><path d="m150 108 35-48 12 9-35 48-17 7z" fill="#592bd0"/><path d="m145 124 17-7-12-9z" fill="#342078"/></svg></div><div><h1>Edit Your Resume</h1><p>Update the details below to make your resume perfect!</p></div></section>
+<section class="progress">
+<div class="step done"><span>✓</span><b>Upload Resume</b></div><div class="step done"><span>✓</span><b>View Details</b></div><div class="step done"><span>✓</span><b>Extracted Info</b></div><div class="step active"><span>4</span><b>Edit Resume</b></div><div class="step"><span>5</span><b>Choose Template</b></div><div class="step"><span>6</span><b>Preview &amp; Download</b></div>
+</section>
+<section class="layout">
+<aside class="sidebar"><h2><svg viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zm-10 10 10 5 10-5M2 17l10 5 10-5"/></svg>Sections</h2><nav id="sectionNav">
+<button class="selected" data-section="personal"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg>Personal Information</button>
+<button data-section="summary"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Professional Summary</button>
+<button data-section="education"><svg viewBox="0 0 24 24"><path d="m2 9 10-6 10 6-10 6zM6 12v5c4 3 8 3 12 0v-5M22 9v7"/></svg>Education</button>
+<button data-section="skills"><svg viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h8"/><circle cx="17" cy="6" r="2"/><circle cx="14" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Skills</button>
+<button data-section="projects"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>Projects</button>
+<button data-section="experience"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/></svg>Experience</button>
+<button data-section="responsibility"><svg viewBox="0 0 24 24"><path d="m12 2 3 6 7 .9-5 4.8 1.2 7L12 17.4 5.8 21l1.2-7-5-4.8L9 8z"/></svg>Positions of Responsibility</button>
+<button data-section="certifications"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="m8 13-1 9 5-3 5 3-1-9"/></svg>Certifications</button>
+<button data-section="achievements"><svg viewBox="0 0 24 24"><path d="M8 3h8v5a4 4 0 0 1-8 0zM8 5H4v2a5 5 0 0 0 5 5M16 5h4v2a5 5 0 0 1-5 5M12 12v6M8 21h8M9 18h6"/></svg>Achievements &amp; Awards</button>
+<button data-section="additional"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" stroke="none"/><path d="M12 6.8v7.1" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.25" fill="#ffffff" stroke="none"/></svg>Additional Information</button></nav></aside>
+<section class="form-card"><div class="heading"><div class="person"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2z"/></svg></div><div><h2 id="sectionTitle">Personal Information</h2><p id="sectionSubtitle">Update your basic details</p></div>
+<label class="photo" for="photoInput"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg><span><b>Update Photo</b><small>(Optional)</small></span><input id="photoInput" type="file" accept="image/*" hidden></label></div>
+<form id="editForm"><div class="fields" id="fields">
+<label><span class="field-label">Full Name <em>*</em></span><input value="Gowtham Krishna A" required></label><label>Email Address<input type="email" value="gowtham@example.com"></label>
+<label><span class="field-label">Phone Number <em>*</em></span><input value="+91 98765 43210" required></label><label>Location<input value="Kollam, Kerala"></label>
+<label class="with-icon"><span class="field-label">LinkedIn Profile (Optional)</span><span class="input-wrap"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.1 0l3-3A5 5 0 0 0 13 2.9l-1.7 1.7M14 11a5 5 0 0 0-7.1 0l-3 3A5 5 0 0 0 11 21.1l1.7-1.7"/></svg><input placeholder="https://linkedin.com/in/username"></span></label>
+<label class="with-icon"><span class="field-label">GitHub Profile (Optional)</span><span class="input-wrap"><svg viewBox="0 0 24 24"><path d="M9 19c-4 1.2-4-2-5-2m10 4v-3.2c0-.9.1-1.5-.5-2 3.3-.4 6.5-1.6 6.5-7A5.4 5.4 0 0 0 18.5 5 5 5 0 0 0 18.4 1S17.2.6 14 2.5a13.5 13.5 0 0 0-7 0C3.8.6 2.6 1 2.6 1A5 5 0 0 0 2.5 5 5.4 5.4 0 0 0 1 8.8c0 5.4 3.2 6.6 6.5 7-.6.5-.6 1.2-.5 2V21"/></svg><input placeholder="https://github.com/username"></span></label>
+<label class="with-icon"><span class="field-label">Portfolio Website (Optional)</span><span class="input-wrap"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><input placeholder="https://yourportfolio.com"></span></label>
+<label class="with-icon"><span class="field-label">Personal Blog (Optional)</span><span class="input-wrap"><svg viewBox="0 0 24 24"><path d="M5 3h11l4 4v14H5zM15 3v5h5M8 12h8M8 16h5"/><circle cx="9" cy="8" r="1"/></svg><input placeholder="https://yourblog.com"></span></label>
+</div><div class="actions"><button type="button" class="back" id="backBtn"><span>←</span> Back</button><button type="submit" class="continue">Save Changes &amp; Continue <span>→</span></button></div><p id="status" role="status"></p></form>
+</section></section></main><script src="edit_resume.js"></script></body></html>
