@@ -1,677 +1,1079 @@
+/* =========================================
+   CAREERFIT - EDIT RESUME
+   Complete CSS
+========================================= */
+
 * {
-    box-sizing: border-box;
+  box-sizing: border-box;
 }
 
 body {
-    margin: 0;
-    background: #fbfaff;
-    color: #171044;
-    font-family: Inter, "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  background: #fbfaff;
+  color: #171044;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
 }
 
+/* =========================================
+   HEADER
+========================================= */
+
 .topbar {
-    height: 78px;
-    background: #fff;
-    border-bottom: 1px solid #e2d8ff;
-    display: flex;
-    align-items: center;
-    padding: 0 2.7%;
-    gap: 7%;
+  height: 78px;
+  background: #fff;
+  border-bottom: 1px solid #e2d8ff;
+  display: flex;
+  align-items: center;
+  padding: 0 2.7%;
+  gap: 7%;
 }
 
 .brand {
-    font-size: 34px;
-    font-weight: 750;
-    color: #592bd0;
-    text-decoration: none;
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  font-size: 34px;
+  font-weight: 750;
+  color: #592bd0;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
 .brand-icon {
-    width: 55px;
-    height: 55px;
-    color: #592bd0;
-    flex-shrink: 0;
+  width: 55px;
+  height: 55px;
+  color: #592bd0;
+  flex-shrink: 0;
 }
 
 .topbar nav {
-    display: flex;
-    align-items: center;
-    gap: 0;
-    flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  flex: 1;
 }
 
 .home,
 .logout {
-    font-size: 18px;
-    text-decoration: none;
-    color: #21164f;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  font-size: 18px;
+  text-decoration: none;
+  color: #21164f;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .home svg,
 .logout svg {
-    width: 29px;
-    height: 29px;
-    fill: #6335d4;
-    stroke: #6335d4;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  width: 29px;
+  height: 29px;
+  fill: #6335d4;
+  stroke: #6335d4;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .logout {
-    margin-left: auto;
-    color: #592bd0;
+  margin-left: auto;
+  color: #592bd0;
 }
 
 .logout svg {
-    fill: none;
-    stroke: #8a36e8;
+  fill: none;
+  stroke: #8a36e8;
 }
+
+/* =========================================
+   MAIN PAGE
+========================================= */
 
 .page {
-    padding: 25px 1.8%;
-    max-width: 1800px;
-    margin: auto;
+  padding: 25px 1.8%;
+  max-width: 1800px;
+  margin: auto;
 }
 
+/* =========================================
+   HERO SECTION
+========================================= */
+
 .hero {
-    height: 147px;
-    border-radius: 17px;
-    background: linear-gradient(105deg, #eee7ff, #e4d9ff);
-    display: flex;
-    align-items: center;
-    padding: 15px 3%;
-    gap: 48px;
-    margin-bottom: 28px;
-    overflow: hidden;
+  height: 147px;
+  border-radius: 17px;
+  background: linear-gradient(105deg, #eee7ff, #e4d9ff);
+  display: flex;
+  align-items: center;
+  padding: 15px 3%;
+  gap: 48px;
+  margin-bottom: 28px;
+  overflow: hidden;
 }
 
 .hero h1 {
-    font-size: 40px;
-    margin: 0 0 8px;
+  font-size: 40px;
+  margin: 0 0 8px;
 }
 
 .hero p {
-    font-size: 21px;
-    color: #403678;
-    margin: 0;
+  font-size: 21px;
+  color: #403678;
+  margin: 0;
 }
 
 .hero-art {
-    width: 225px;
-    height: 140px;
-    flex-shrink: 0;
+  width: 225px;
+  height: 140px;
+  flex-shrink: 0;
 }
 
 .hero-art svg {
-    width: 100%;
-    height: 100%;
+  width: 100%;
+  height: 100%;
 }
 
+/* =========================================
+   PROGRESS BAR
+========================================= */
+
 .progress {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    margin: 0 4.2% 28px;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  margin: 0 4.2% 28px;
 }
 
 .step {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    gap: 10px;
-    position: relative;
-    white-space: nowrap;
-    font-size: 17px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  white-space: nowrap;
+  font-size: 17px;
 }
 
 .step:before {
-    content: "";
-    position: absolute;
-    top: 18px;
-    height: 2px;
-    background: #bdb4dd;
-    left: calc(-50% + 29px);
-    right: calc(50% + 29px);
+  content: "";
+  position: absolute;
+  top: 18px;
+  height: 2px;
+  background: #bdb4dd;
+  left: calc(-50% + 29px);
+  right: calc(50% + 29px);
 }
 
 .step:first-child:before {
-    display: none;
+  display: none;
 }
 
 .step.done:before,
 .step.active:before {
-    background: #6739dc;
-    height: 3px;
+  background: #6739dc;
+  height: 3px;
 }
 
 .step span {
-    width: 39px;
-    height: 39px;
-    border-radius: 50%;
-    background: #ded9eb;
-    display: grid;
-    place-items: center;
-    font-size: 20px;
-    font-weight: 700;
-    z-index: 1;
+  width: 39px;
+  height: 39px;
+  border-radius: 50%;
+  background: #ded9eb;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  z-index: 1;
 }
 
 .step.done span,
 .step.active span {
-    background: linear-gradient(135deg, #8a58ed, #5e31d0);
-    color: white;
+  background: linear-gradient(135deg, #8a58ed, #5e31d0);
+  color: white;
 }
 
 .step.active b {
-    color: #572bd0;
+  color: #572bd0;
 }
 
+/* =========================================
+   MAIN LAYOUT
+========================================= */
+
 .layout {
-    display: grid;
-    grid-template-columns: 335px minmax(0, 1fr);
-    gap: 8px;
+  display: grid;
+  grid-template-columns: 335px minmax(0, 1fr);
+  gap: 8px;
 }
 
 .sidebar,
 .form-card {
-    border: 1.5px solid #e1d8ff;
-    border-radius: 18px;
-    background: #fff;
+  border: 1.5px solid #e1d8ff;
+  border-radius: 18px;
+  background: #fff;
 }
 
+/* =========================================
+   SIDEBAR
+========================================= */
+
 .sidebar {
-    padding: 18px 11px;
-    background: linear-gradient(150deg, #fbf9ff, #f7f3ff);
+  padding: 18px 11px;
+  background: linear-gradient(150deg, #fbf9ff, #f7f3ff);
 }
 
 .sidebar h2 {
-    font-size: 23px;
-    margin: 3px 10px 17px;
-    color: #171044;
-    display: flex;
-    align-items: center;
-    gap: 13px;
+  font-size: 23px;
+  margin: 3px 10px 17px;
+  color: #171044;
+  display: flex;
+  align-items: center;
+  gap: 13px;
 }
 
 .sidebar h2 svg {
-    width: 31px;
-    height: 31px;
-    fill: #7836e8;
-    stroke: #7836e8;
-    stroke-width: 1.5;
+  width: 31px;
+  height: 31px;
+  fill: #7836e8;
+  stroke: #7836e8;
+  stroke-width: 1.5;
 }
 
 #sectionNav {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 #sectionNav button {
-    border: 0;
-    background: transparent;
-    text-align: left;
-    min-height: 52px;
-    padding: 9px 17px;
-    border-radius: 13px;
-    font: 17px inherit;
-    font-size: 17px;
-    color: #171044;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 17px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  min-height: 52px;
+  padding: 9px 17px;
+  border-radius: 13px;
+  font-size: 17px;
+  color: #171044;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  transition: background 0.2s ease;
 }
 
 #sectionNav button svg {
-    width: 27px;
-    height: 27px;
-    flex-shrink: 0;
-    fill: #592bd0;
-    stroke: #592bd0;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  width: 27px;
+  height: 27px;
+  flex-shrink: 0;
+  fill: #592bd0;
+  stroke: #592bd0;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 #sectionNav button:nth-child(2) svg,
 #sectionNav button:nth-child(5) svg {
-    fill: none;
+  fill: none;
 }
 
 #sectionNav button:hover,
 #sectionNav button.selected {
-    background: #e3d7ff;
+  background: #e3d7ff;
 }
 
+/* =========================================
+   FORM CARD
+========================================= */
+
 .form-card {
-    padding: 26px 34px 17px;
-    min-height: 600px;
+  padding: 26px 34px 17px;
+  min-height: 600px;
 }
 
 .heading {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    margin-bottom: 23px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 23px;
 }
 
 .person {
-    width: 50px;
-    height: 50px;
-    border-radius: 50%;
-    background: #6234d2;
-    color: white;
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: #6234d2;
+  color: white;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
 }
 
 .person svg {
-    width: 31px;
-    height: 31px;
-    fill: white;
-    stroke: white;
-    stroke-width: 1.5;
+  width: 31px;
+  height: 31px;
+  fill: white;
+  stroke: white;
+  stroke-width: 1.5;
 }
 
 .heading h2 {
-    font-size: 26px;
-    margin: 0 0 3px;
+  font-size: 26px;
+  margin: 0 0 3px;
 }
 
 .heading p {
-    font-size: 18px;
-    color: #5b528e;
-    margin: 0;
+  font-size: 18px;
+  color: #5b528e;
+  margin: 0;
 }
 
+/* =========================================
+   UPDATE PHOTO
+========================================= */
+
 .photo {
-    margin-left: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: #eee8ff;
-    border-radius: 15px;
-    padding: 17px 22px;
-    cursor: pointer;
-    color: #6335d4;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #eee8ff;
+  border-radius: 15px;
+  padding: 17px 22px;
+  cursor: pointer;
+  color: #6335d4;
 }
 
 .photo > svg {
-    width: 39px;
-    height: 39px;
-    fill: none;
-    stroke: #6335d4;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  width: 39px;
+  height: 39px;
+  fill: none;
+  stroke: #6335d4;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .photo span {
-    font-size: 16px;
-    color: #171044;
+  font-size: 16px;
+  color: #171044;
 }
 
 .photo b,
 .photo small {
-    display: block;
+  display: block;
 }
 
 .photo small {
-    font-size: 15px;
-    color: #554b88;
-    font-weight: 400;
-    margin-top: 3px;
+  font-size: 15px;
+  color: #554b88;
+  font-weight: 400;
+  margin-top: 3px;
 }
 
+/* =========================================
+   FORM FIELDS
+========================================= */
+
 .fields {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 21px 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 21px 30px;
 }
 
 .fields label {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 5px;
-    font-size: 17px;
-    font-weight: 650;
-    line-height: 1.25;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.25;
 }
 
 .fields .field-label {
-    display: block;
-    line-height: 1.2;
+  display: block;
+  line-height: 1.2;
 }
 
-.fields .field-label em {
-    display: inline;
-    color: #d33;
-    font-style: normal;
-    margin-left: 3px;
-}
-
+.fields .field-label em,
 .fields label em {
-    color: #d33;
-    font-style: normal;
-    display: inline;
-    margin-left: 3px;
+  color: #d33;
+  font-style: normal;
+  display: inline;
+  margin-left: 3px;
 }
 
 .fields input,
 .fields textarea {
-    width: 100%;
-    height: 50px;
-    border: 1.5px solid #d5d0e9;
-    border-radius: 11px;
-    padding: 0 19px;
-    color: #201943;
-    background: white;
-    font: 17px Arial;
-    outline: none;
+  width: 100%;
+  height: 50px;
+  border: 1.5px solid #d5d0e9;
+  border-radius: 11px;
+  padding: 0 19px;
+  color: #201943;
+  background: white;
+  font: 17px Arial;
+  outline: none;
+  transition: 0.2s ease;
 }
 
 .fields input:focus,
 .fields textarea:focus {
-    border-color: #8658e7;
-    box-shadow: 0 0 0 3px #8658e71c;
+  border-color: #8658e7;
+  box-shadow: 0 0 0 3px #8658e71c;
 }
 
 .fields input::placeholder {
-    color: #837aa9;
+  color: #837aa9;
 }
 
 .fields textarea {
-    height: 105px;
-    padding: 14px;
-    resize: vertical;
+  height: 105px;
+  padding: 14px;
+  resize: vertical;
 }
 
 .fields .with-icon {
-    gap: 5px;
+  gap: 5px;
 }
 
 .field-label {
-    display: block;
+  display: block;
 }
 
+/* Input icons */
+
 .input-wrap {
-    width: 100%;
-    height: 50px;
-    border: 1.5px solid #d5d0e9;
-    border-radius: 11px;
-    display: flex;
-    align-items: center;
-    padding: 0 14px;
-    gap: 14px;
+  width: 100%;
+  height: 50px;
+  border: 1.5px solid #d5d0e9;
+  border-radius: 11px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 14px;
 }
 
 .input-wrap svg {
-    width: 25px;
-    height: 25px;
-    flex-shrink: 0;
-    fill: none;
-    stroke: #21164f;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  width: 25px;
+  height: 25px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #21164f;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .input-wrap input {
-    border: 0 !important;
-    box-shadow: none !important;
-    padding: 0 !important;
-    height: 100%;
-    min-width: 0;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  height: 100%;
+  min-width: 0;
 }
 
 .input-wrap:focus-within {
-    border-color: #8658e7;
-    box-shadow: 0 0 0 3px #8658e71c;
+  border-color: #8658e7;
+  box-shadow: 0 0 0 3px #8658e71c;
 }
 
+/* =========================================
+   BOTTOM ACTION BUTTONS
+========================================= */
+
 .actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 17px;
-    margin-top: 33px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 17px;
+  margin-top: 33px;
 }
 
 .actions button {
-    height: 49px;
-    border-radius: 12px;
-    padding: 0 23px;
-    font-size: 16px;
-    font-weight: 600;
-    cursor: pointer;
+  height: 49px;
+  border-radius: 12px;
+  padding: 0 23px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .back {
-    border: 1.5px solid #6034d6;
-    background: #fff;
-    color: #5a2acb;
+  border: 1.5px solid #6034d6;
+  background: #fff;
+  color: #5a2acb;
 }
 
 .continue {
-    border: 0;
-    background: linear-gradient(100deg, #6035d4, #7339dc);
-    color: white;
-    min-width: 265px;
-    box-shadow: 0 5px 12px #6538d322;
+  border: 0;
+  background: linear-gradient(100deg, #6035d4, #7339dc);
+  color: white;
+  min-width: 265px;
+  box-shadow: 0 5px 12px #6538d322;
 }
 
 #status {
-    text-align: right;
-    color: #5a2bc9;
-    font-size: 13px;
-    min-height: 16px;
+  text-align: right;
+  color: #5a2bc9;
+  font-size: 13px;
+  min-height: 16px;
 }
 
-/* Tablet responsive design */
+/* =========================================
+   MULTIPLE ENTRY SECTION
+========================================= */
+
+.multiple-entry-area {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.multiple-entry-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.multiple-entry-heading h3 {
+  color: #30205f;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0;
+}
+
+/* Add New Button */
+
+.add-entry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 20px;
+  background: linear-gradient(135deg, #7041d8, #5124b8);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 5px 13px rgba(91, 48, 190, 0.20);
+  transition: all 0.25s ease;
+}
+
+.add-entry-btn:hover {
+  background: linear-gradient(135deg, #8055e6, #6232c9);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 17px rgba(91, 48, 190, 0.28);
+}
+
+/* =========================================
+   ENTRY CARDS
+========================================= */
+
+.entry-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  margin-bottom: 14px;
+  background: #fff;
+  border: 1px solid #e8e0f7;
+  border-radius: 13px;
+  transition: all 0.25s ease;
+}
+
+.entry-card:hover {
+  border-color: #bda6ef;
+  box-shadow: 0 5px 16px rgba(85, 49, 155, 0.08);
+}
+
+.entry-card-content {
+  min-width: 0;
+}
+
+.entry-card-content h3 {
+  color: #342363;
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0 0 6px;
+}
+
+.entry-card-content p {
+  color: #716987;
+  font-size: 13px;
+  margin: 0 0 7px;
+  overflow-wrap: anywhere;
+}
+
+.entry-card-content span {
+  color: #958aa9;
+  font-size: 11px;
+}
+
+/* =========================================
+   EDIT AND DELETE BUTTONS
+========================================= */
+
+.entry-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-shrink: 0;
+}
+
+.entry-card-actions button {
+  padding: 8px 15px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+/* Edit */
+
+.entry-card-actions button[data-action="edit"] {
+  color: #6337c5;
+  background: #f1ebff;
+  border: 1px solid #e2d5ff;
+}
+
+.entry-card-actions button[data-action="edit"]:hover {
+  color: #fff;
+  background: #6337c5;
+  border-color: #6337c5;
+}
+
+/* Delete */
+
+.entry-card-actions button[data-action="delete"] {
+  color: #d34c65;
+  background: #fff0f2;
+  border: 1px solid #ffdce2;
+}
+
+.entry-card-actions button[data-action="delete"]:hover {
+  color: #fff;
+  background: #d34c65;
+  border-color: #d34c65;
+}
+
+/* =========================================
+   ADD / EDIT ENTRY FORM
+========================================= */
+
+.entry-editor {
+  margin-top: 22px;
+  padding: 23px;
+  background: #faf8ff;
+  border: 1px solid #e5dcf8;
+  border-radius: 14px;
+  animation: entryAppear 0.25s ease;
+}
+
+.entry-editor h3 {
+  color: #39256f;
+  font-size: 17px;
+  margin: 0 0 20px;
+  font-weight: 700;
+}
+
+.entry-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.entry-editor-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #4b3a75;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.entry-editor-fields input,
+.entry-editor-fields textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 13px;
+  color: #34264f;
+  background: #fff;
+  border: 1px solid #ded5ef;
+  border-radius: 8px;
+  outline: none;
+  font-family: inherit;
+  font-size: 13px;
+  transition: all 0.2s ease;
+}
+
+.entry-editor-fields input:focus,
+.entry-editor-fields textarea:focus {
+  border-color: #8055dc;
+  box-shadow: 0 0 0 3px rgba(128, 85, 220, 0.12);
+}
+
+.entry-editor-fields textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.entry-editor-fields label:has(textarea) {
+  grid-column: 1 / -1;
+}
+
+/* =========================================
+   SAVE AND CANCEL BUTTONS
+========================================= */
+
+.entry-editor-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.entry-editor-actions button {
+  padding: 11px 21px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+/* Cancel */
+
+#cancelEntryBtn {
+  color: #655b77;
+  background: #fff;
+  border: 1px solid #dcd4e9;
+}
+
+#cancelEntryBtn:hover {
+  color: #45365f;
+  background: #eeeaf5;
+  border-color: #c9bddc;
+}
+
+/* Save Entry */
+
+#saveEntryBtn {
+  color: #fff;
+  background: linear-gradient(135deg, #7041d8, #5124b8);
+  border: 1px solid transparent;
+  box-shadow: 0 4px 12px rgba(91, 48, 190, 0.18);
+}
+
+#saveEntryBtn:hover {
+  background: linear-gradient(135deg, #8055e6, #6232c9);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(91, 48, 190, 0.25);
+}
+
+/* Empty entry message */
+
+.empty-entry-message {
+  margin: 0;
+  padding: 22px;
+  text-align: center;
+  color: #8a809e;
+  background: #faf8ff;
+  border: 1px dashed #d8cbed;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* Entry animation */
+
+@keyframes entryAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
 
 @media (max-width: 1050px) {
+  .layout {
+    grid-template-columns: 260px 1fr;
+  }
 
-    .layout {
-        grid-template-columns: 260px 1fr;
-    }
+  .step {
+    font-size: 14px;
+  }
 
-    .step {
-        font-size: 14px;
-    }
+  .form-card {
+    padding: 23px;
+  }
 
-    .form-card {
-        padding: 23px;
-    }
-
-    .fields {
-        gap: 17px;
-    }
+  .fields {
+    gap: 17px;
+  }
 }
 
-/* Mobile responsive design */
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
 
 @media (max-width: 760px) {
 
-    .topbar {
-        height: 66px;
-        padding: 0 14px;
-        gap: 18px;
-    }
+  .topbar {
+    height: 66px;
+    padding: 0 14px;
+    gap: 18px;
+  }
 
-    .brand {
-        font-size: 25px;
-        gap: 7px;
-    }
+  .brand {
+    font-size: 25px;
+    gap: 7px;
+  }
 
-    .brand-icon {
-        width: 39px;
-        height: 39px;
-    }
+  .brand-icon {
+    width: 39px;
+    height: 39px;
+  }
 
-    .home,
-    .logout {
-        font-size: 14px;
-        gap: 5px;
-    }
+  .home,
+  .logout {
+    font-size: 14px;
+    gap: 5px;
+  }
 
-    .home svg,
-    .logout svg {
-        width: 22px;
-        height: 22px;
-    }
+  .home svg,
+  .logout svg {
+    width: 22px;
+    height: 22px;
+  }
 
-    .page {
-        padding: 15px 12px;
-    }
+  .page {
+    padding: 15px 12px;
+  }
 
-    .hero {
-        height: 125px;
-        padding: 10px;
-        gap: 12px;
-    }
+  .hero {
+    height: 125px;
+    padding: 10px;
+    gap: 12px;
+  }
 
-    .hero-art {
-        width: 115px;
-        height: 105px;
-    }
+  .hero-art {
+    width: 115px;
+    height: 105px;
+  }
 
-    .hero h1 {
-        font-size: 26px;
-    }
+  .hero h1 {
+    font-size: 26px;
+  }
 
-    .hero p {
-        font-size: 14px;
-    }
+  .hero p {
+    font-size: 14px;
+  }
 
-    .progress {
-        overflow-x: auto;
-        grid-template-columns: repeat(6, minmax(115px, 1fr));
-        margin: 0 0 18px;
-        padding-bottom: 10px;
-    }
+  .progress {
+    overflow-x: auto;
+    grid-template-columns: repeat(6, minmax(115px, 1fr));
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+  }
 
-    .step {
-        font-size: 12px;
-    }
+  .step {
+    font-size: 12px;
+  }
 
-    .step span {
-        width: 32px;
-        height: 32px;
-    }
+  .step span {
+    width: 32px;
+    height: 32px;
+  }
 
-    .step:before {
-        top: 15px;
-    }
+  .step:before {
+    top: 15px;
+  }
 
-    .layout {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
+  .layout {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
 
-    .sidebar {
-        padding: 13px 10px;
-    }
+  .sidebar {
+    padding: 13px 10px;
+  }
 
-    .sidebar h2 {
-        font-size: 19px;
-        margin-bottom: 10px;
-    }
+  .sidebar h2 {
+    font-size: 19px;
+    margin-bottom: 10px;
+  }
 
-    #sectionNav {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-    }
+  #sectionNav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
 
-    #sectionNav button {
-        font-size: 13px;
-        min-height: 43px;
-        padding: 6px;
-        gap: 7px;
-    }
+  #sectionNav button {
+    font-size: 13px;
+    min-height: 43px;
+    padding: 6px;
+    gap: 7px;
+  }
 
-    #sectionNav button svg {
-        width: 20px;
-        height: 20px;
-    }
+  #sectionNav button svg {
+    width: 20px;
+    height: 20px;
+  }
 
-    .form-card {
-        padding: 18px 15px;
-        min-height: 0;
-    }
+  .form-card {
+    padding: 18px 15px;
+    min-height: 0;
+  }
 
-    .heading {
-        gap: 10px;
-        flex-wrap: wrap;
-    }
+  .heading {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
-    .person {
-        width: 39px;
-        height: 39px;
-    }
+  .person {
+    width: 39px;
+    height: 39px;
+  }
 
-    .heading h2 {
-        font-size: 20px;
-    }
+  .heading h2 {
+    font-size: 20px;
+  }
 
-    .heading p {
-        font-size: 14px;
-    }
+  .heading p {
+    font-size: 14px;
+  }
 
-    .photo {
-        padding: 9px 11px;
-        margin-left: auto;
-    }
+  .photo {
+    padding: 9px 11px;
+    margin-left: auto;
+  }
 
-    .photo > svg {
-        width: 26px;
-        height: 26px;
-    }
+  .photo > svg {
+    width: 26px;
+    height: 26px;
+  }
 
-    .photo span,
-    .photo small {
-        font-size: 12px;
-    }
+  .photo span,
+  .photo small {
+    font-size: 12px;
+  }
 
-    .fields {
-        grid-template-columns: 1fr;
-        gap: 15px;
-    }
+  .fields {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
 
-    .fields label {
-        font-size: 14px;
-    }
+  .fields label {
+    font-size: 14px;
+  }
 
-    .fields input {
-        height: 45px;
-        font-size: 14px;
-    }
+  .fields input {
+    height: 45px;
+    font-size: 14px;
+  }
 
-    .input-wrap {
-        height: 45px;
-    }
+  .input-wrap {
+    height: 45px;
+  }
 
-    .actions {
-        margin-top: 22px;
-        gap: 9px;
-    }
+  .actions {
+    margin-top: 22px;
+    gap: 9px;
+  }
 
-    .actions button {
-        height: 45px;
-        padding: 0 12px;
-        font-size: 13px;
-    }
+  .actions button {
+    height: 45px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
 
-    .continue {
-        min-width: 0;
-        flex: 1;
-    }
+  .continue {
+    min-width: 0;
+    flex: 1;
+  }
+
+  /* Multiple entries on mobile */
+
+  .multiple-entry-heading {
+    align-items: flex-start;
+  }
+
+  .entry-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .entry-card-actions {
+    width: 100%;
+  }
+
+  .entry-editor {
+    padding: 16px;
+  }
+
+  .entry-editor-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .entry-editor-fields label:has(textarea) {
+    grid-column: auto;
+  }
+
+  .entry-editor-actions {
+    flex-wrap: wrap;
+  }
+
+  .entry-editor-actions button {
+    flex: 1;
+  }
+}
+
+/* =========================================
+   SMALL PHONE RESPONSIVE
+========================================= */
+
+@media (max-width: 390px) {
+
+  .brand {
+    font-size: 23px;
+  }
+
+  .brand-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .topbar nav {
+    gap: 8px;
+  }
+
+  .home {
+    gap: 5px;
+    font-size: 13px;
+  }
+
+  .logout {
+    padding: 9px;
+  }
+
+  .entry-card-actions {
+    flex-wrap: wrap;
+  }
+
+  .entry-card-actions button {
+    flex: 1;
+  }
 }
