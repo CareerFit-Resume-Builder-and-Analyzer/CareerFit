@@ -647,3 +647,20 @@ button {
     align-items: center;
     justify-content: center;
 }
+
+#backToDetails {
+    display: block;
+    background: #6546cf;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    margin: 20px 0 25px 0;
+    align-self: flex-start;
+}
+
+#backToDetails:hover {
+    background: #5134b4;
+}

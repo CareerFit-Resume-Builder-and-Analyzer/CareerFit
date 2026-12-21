@@ -617,6 +617,18 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // =========================================
+// BACK TO ENTER DETAILS
+// =========================================
+
+const backToDetails = document.getElementById("backToDetails");
+
+if (backToDetails) {
+    backToDetails.addEventListener("click", function () {
+        window.location.href = "create_resume.html";
+    });
+}
+
+    // =========================================
     // 18. DOWNLOAD PDF
     // =========================================
 
