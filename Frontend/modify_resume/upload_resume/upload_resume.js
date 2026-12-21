@@ -1,10 +1,227 @@
-const input=document.getElementById('file'),drop=document.getElementById('drop'),choose=document.getElementById('choose'),card=document.getElementById('filecard'),nameEl=document.getElementById('filename'),sizeEl=document.getElementById('filesize'),status=document.getElementById('status'),remove=document.getElementById('remove'),next=document.getElementById('continue'),placeholder=document.getElementById('placeholder'),frame=document.getElementById('pdfpreview');
-const LIMIT=10*1024*1024;let chosen=null,url=null;
-function clearPreview(){if(url)URL.revokeObjectURL(url);url=null;frame.removeAttribute('src');frame.hidden=true;placeholder.hidden=false}
-function reset(message){chosen=null;input.value='';card.hidden=true;next.disabled=true;clearPreview();status.textContent=message}
-function selectFile(f){if(!f)return;const pdf=f.type==='application/pdf'||f.name.toLowerCase().endsWith('.pdf');if(!pdf){reset('Please select a PDF file only.');return}if(f.size>LIMIT){reset('File is too large. Maximum allowed size is 10MB.');return}if(!f.size){reset('This file is empty. Please choose another PDF.');return}chosen=f;nameEl.textContent=f.name;sizeEl.textContent=(f.size/1048576).toFixed(2)+' MB';card.hidden=false;next.disabled=false;status.textContent='Resume uploaded successfully.';clearPreview();url=URL.createObjectURL(f);frame.src=url;frame.hidden=false;placeholder.hidden=true}
-choose.addEventListener('click',e=>{e.stopPropagation();input.click()});drop.addEventListener('click',e=>{if(e.target!==choose)input.click()});drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();input.click()}});
-input.addEventListener('change',()=>selectFile(input.files[0]));['dragenter','dragover'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.add('drag')}));['dragleave','drop'].forEach(n=>drop.addEventListener(n,e=>{e.preventDefault();drop.classList.remove('drag')}));drop.addEventListener('drop',e=>selectFile(e.dataTransfer.files[0]));remove.addEventListener('click',()=>reset('Resume removed. You can choose another PDF.'));
-function saveFile(file){return new Promise((resolve,reject)=>{const req=indexedDB.open('CareerFitModifyResume',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('uploads'))req.result.createObjectStore('uploads')};req.onsuccess=()=>{const db=req.result,tx=db.transaction('uploads','readwrite');tx.objectStore('uploads').put(file,'currentResume');tx.oncomplete=()=>{db.close();resolve()};tx.onerror=()=>{db.close();reject(tx.error)}};req.onerror=()=>reject(req.error)})}
-next.addEventListener('click',async()=>{if(!chosen)return;try{await saveFile(chosen);window.location.href='../extract_resume/extract_resume.html'}catch(err){status.textContent='Could not save the PDF in this browser. Please try again.';console.error(err)}});
-document.getElementById('logout').addEventListener('click',e=>{e.preventDefault();status.textContent='Logout will be connected during project integration.'});
+const input = document.getElementById('file');
+const drop = document.getElementById('drop');
+const choose = document.getElementById('choose');
+const card = document.getElementById('filecard');
+const nameEl = document.getElementById('filename');
+const sizeEl = document.getElementById('filesize');
+const status = document.getElementById('status');
+const remove = document.getElementById('remove');
+const next = document.getElementById('continue');
+const placeholder = document.getElementById('placeholder');
+const frame = document.getElementById('pdfpreview');
+
+const LIMIT = 10 * 1024 * 1024;
+
+let chosen = null;
+let url = null;
+
+function clearPreview() {
+    if (url) {
+        URL.revokeObjectURL(url);
+        url = null;
+    }
+
+    frame.removeAttribute('src');
+    frame.hidden = true;
+    placeholder.hidden = false;
+}
+
+function reset(message) {
+    chosen = null;
+    input.value = '';
+
+    card.hidden = true;
+    next.disabled = true;
+
+    clearPreview();
+
+    status.textContent = message;
+}
+
+function selectFile(file) {
+    if (!file) return;
+
+    const isPDF =
+        file.type === 'application/pdf' ||
+        file.name.toLowerCase().endsWith('.pdf');
+
+    if (!isPDF) {
+        reset('Please select a PDF file only.');
+        return;
+    }
+
+    if (file.size > LIMIT) {
+        reset('File is too large. Maximum allowed size is 10MB.');
+        return;
+    }
+
+    if (file.size === 0) {
+        reset('This file is empty. Please choose another PDF.');
+        return;
+    }
+
+    chosen = file;
+
+    nameEl.textContent = file.name;
+    sizeEl.textContent =
+        (file.size / 1048576).toFixed(2) + ' MB';
+
+    card.hidden = false;
+    next.disabled = false;
+
+    status.textContent = 'Resume uploaded successfully.';
+
+    clearPreview();
+
+    url = URL.createObjectURL(file);
+
+    frame.src = url;
+    frame.hidden = false;
+    placeholder.hidden = true;
+}
+
+// Choose File button
+choose.addEventListener('click', (e) => {
+    e.stopPropagation();
+    input.click();
+});
+
+// Click anywhere in upload area
+drop.addEventListener('click', (e) => {
+    if (e.target !== choose) {
+        input.click();
+    }
+});
+
+// Keyboard accessibility
+drop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        input.click();
+    }
+});
+
+// File selection
+input.addEventListener('change', () => {
+    selectFile(input.files[0]);
+});
+
+// Drag and drop
+['dragenter', 'dragover'].forEach(eventName => {
+    drop.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        drop.classList.add('drag');
+    });
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    drop.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        drop.classList.remove('drag');
+    });
+});
+
+drop.addEventListener('drop', (e) => {
+    selectFile(e.dataTransfer.files[0]);
+});
+
+// Remove selected PDF
+remove.addEventListener('click', () => {
+    reset('Resume removed. You can choose another PDF.');
+});
+
+// IndexedDB storage
+function saveFile(file) {
+    return new Promise((resolve, reject) => {
+
+        const request = indexedDB.open(
+            'CareerFitModifyResume',
+            1
+        );
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains('uploads')) {
+                db.createObjectStore('uploads');
+            }
+        };
+
+        request.onsuccess = () => {
+            const db = request.result;
+
+            let transaction;
+
+            try {
+                transaction = db.transaction(
+                    'uploads',
+                    'readwrite'
+                );
+
+                transaction.objectStore('uploads').put(
+                    file,
+                    'currentResume'
+                );
+
+                transaction.oncomplete = () => {
+                    db.close();
+                    resolve();
+                };
+
+                transaction.onerror = () => {
+                    const error = transaction.error;
+                    db.close();
+                    reject(error);
+                };
+
+                transaction.onabort = () => {
+                    const error = transaction.error;
+                    db.close();
+                    reject(error);
+                };
+
+            } catch (error) {
+                db.close();
+                reject(error);
+            }
+        };
+
+        request.onerror = () => {
+            reject(request.error);
+        };
+    });
+}
+
+// Continue to Extracted Details page
+next.addEventListener('click', async () => {
+
+    if (!chosen) {
+        status.textContent = 'Please select a PDF resume first.';
+        return;
+    }
+
+    next.disabled = true;
+    status.textContent = 'Saving your resume...';
+
+    try {
+        await saveFile(chosen);
+
+        window.location.href =
+            '../extracted_details/extracted_details.html';
+
+    } catch (error) {
+        console.error('PDF storage error:', error);
+
+        status.textContent =
+            'Could not save the PDF. Please try again.';
+
+        next.disabled = false;
+    }
+});
+
+// Clean up preview URL when leaving the page
+window.addEventListener('beforeunload', () => {
+    if (url) {
+        URL.revokeObjectURL(url);
+    }
+});
