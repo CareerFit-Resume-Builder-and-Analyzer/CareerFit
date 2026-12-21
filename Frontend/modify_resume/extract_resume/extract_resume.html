@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="extract_resume.css">
 </head>
 <body>
+
   <header class="header">
     <a class="brand" href="../upload_resume/upload_resume.html" aria-label="CareerFit home">
       <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -16,6 +17,7 @@
       </svg>
       <span class="brand-name">CareerFit</span>
     </a>
+
     <nav>
       <a class="home" href="../../index.html">
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -28,6 +30,7 @@
   </header>
 
   <main class="page-shell">
+
     <a class="back-link" href="../upload_resume/upload_resume.html">
       <span aria-hidden="true">←</span> Back to Upload
     </a>
@@ -41,6 +44,7 @@
           Take a moment to review it before making changes.
         </p>
       </div>
+
       <div class="heading-art" aria-hidden="true">
         <div class="art-circle"></div>
         <div class="paper">
@@ -66,7 +70,9 @@
         <span>YOUR PROGRESS</span>
         <strong>2 of 5 steps completed</strong>
       </div>
+
       <div class="progress-track"><span></span></div>
+
       <div class="progress-steps">
         <span class="done"><i>✓</i> Upload</span>
         <span class="active"><i>2</i> Review details</span>
@@ -82,10 +88,17 @@
         <strong>Review before you continue</strong><br>
         PDF text extraction may not be perfect. Check the information
         below and make corrections in the next step.
+
+        <span id="extractionMessage" role="status">
+          Waiting for your uploaded resume...
+        </span>
       </p>
     </section>
 
     <div class="content-grid">
+
+      <!-- PERSONAL INFORMATION -->
+
       <section class="details-card">
         <div class="card-heading">
           <div>
@@ -98,68 +111,88 @@
         <div class="profile-row">
           <div class="avatar-placeholder">JD</div>
           <div>
-            <h3>Jordan Davis</h3>
-            <p>Information detected from your uploaded resume</p>
+            <h3 id="extractedName">Not detected</h3>
+            <p id="profileStatus">Waiting for resume extraction...</p>
           </div>
         </div>
 
         <div class="field-grid">
+
           <div class="detail-field">
             <label>Full name</label>
-            <p>Jordan Davis</p>
+            <p id="fullName">Not detected</p>
           </div>
+
           <div class="detail-field">
             <label>Email address</label>
-            <p>jordan.davis@email.com</p>
+            <p id="email">Not detected</p>
           </div>
+
           <div class="detail-field">
             <label>Phone number</label>
-            <p>+91 98765 43210</p>
+            <p id="phone">Not detected</p>
           </div>
+
           <div class="detail-field">
             <label>Location</label>
-            <p>Kochi, Kerala</p>
+            <p id="location">Not detected</p>
           </div>
+
           <div class="detail-field">
             <label>LinkedIn</label>
-            <p class="link-value">linkedin.com/in/jordandavis</p>
+            <p class="link-value" id="linkedin">Not detected</p>
           </div>
+
           <div class="detail-field">
             <label>GitHub</label>
-            <p class="link-value">github.com/jordandavis</p>
+            <p class="link-value" id="github">Not detected</p>
           </div>
+
         </div>
       </section>
 
+      <!-- UPLOADED FILE -->
+
       <aside class="file-card">
+
         <div class="file-icon">
           <svg viewBox="0 0 32 32" aria-hidden="true">
             <path d="M8 3.8h10l7 7V27a1.8 1.8 0 0 1-1.8 1.8H8A1.8 1.8 0 0 1 6.2 27V5.6A1.8 1.8 0 0 1 8 3.8Z"></path>
             <path d="M18 4v7h7M10 19h12M10 23h9"></path>
           </svg>
         </div>
+
         <div class="file-info">
           <h3>Uploaded resume</h3>
-          <p>jordan_davis_resume.pdf</p>
-          <span>PDF document · 248 KB</span>
+          <p id="uploadedFileName">Waiting for file...</p>
+          <span id="uploadedFileSize">PDF document</span>
         </div>
+
         <span class="file-check">✓</span>
+
         <div class="file-divider"></div>
+
         <div class="extraction-meta">
           <span>Extraction status</span>
-          <strong><i></i> Completed</strong>
+          <strong><i></i> Processing</strong>
         </div>
+
         <div class="extraction-meta">
           <span>Details detected</span>
-          <strong>6 fields</strong>
+          <strong id="detailsCount">0 fields</strong>
         </div>
+
         <a href="../upload_resume/upload_resume.html" class="replace-link">
           Upload a different file
         </a>
+
       </aside>
     </div>
 
+    <!-- SUMMARY AND SKILLS -->
+
     <section class="details-card section-card">
+
       <div class="card-heading">
         <div>
           <span class="section-kicker">PROFESSIONAL PROFILE</span>
@@ -170,64 +203,55 @@
 
       <div class="summary-block">
         <label>Professional summary</label>
-        <p>
-          Motivated computer science graduate with a strong foundation
-          in web development and problem-solving. Interested in building
-          user-friendly applications and learning new technologies.
-        </p>
+        <p id="summary">Waiting for resume extraction...</p>
       </div>
 
       <div class="skills-block">
         <label>Skills detected</label>
-        <div class="skill-list">
-          <span>HTML</span>
-          <span>CSS</span>
-          <span>JavaScript</span>
-          <span>Java</span>
-          <span>SQL</span>
-          <span>Git</span>
-          <span>React</span>
+        <div class="skill-list" id="skillsList">
+          <span>Waiting for extraction...</span>
         </div>
       </div>
+
     </section>
 
+    <!-- EDUCATION -->
+
     <section class="details-card section-card">
+
       <div class="card-heading">
         <div>
           <span class="section-kicker">EDUCATION</span>
           <h2>Education details</h2>
         </div>
-        <span class="count-label">1 entry found</span>
+        <span class="count-label">Extracted information</span>
       </div>
 
       <div class="entry-row">
         <div class="entry-marker"><span>ED</span></div>
-        <div class="entry-content">
-          <h3>Bachelor of Technology in Computer Science</h3>
-          <p>Example Institute of Technology</p>
-          <span>2022 – 2026 <b>•</b> CGPA: 8.5/10</span>
+        <div class="entry-content" id="educationEntry">
+          <h3>Waiting for extraction...</h3>
         </div>
       </div>
+
     </section>
 
+    <!-- PROJECTS AND EXPERIENCE -->
+
     <section class="details-card section-card">
+
       <div class="card-heading">
         <div>
           <span class="section-kicker">PROJECTS &amp; EXPERIENCE</span>
           <h2>Other information</h2>
         </div>
-        <span class="count-label">2 entries found</span>
+        <span class="count-label">Extracted information</span>
       </div>
 
       <div class="entry-row">
         <div class="entry-marker project-marker"><span>PR</span></div>
-        <div class="entry-content">
-          <h3>Personal Portfolio Website</h3>
-          <p>
-            Designed and developed a responsive portfolio website
-            using HTML, CSS and JavaScript.
-          </p>
-          <span>Project</span>
+        <div class="entry-content" id="projectEntry">
+          <h3>Waiting for extraction...</h3>
         </div>
       </div>
 
@@ -235,25 +259,37 @@
 
       <div class="entry-row">
         <div class="entry-marker experience-marker"><span>EX</span></div>
-        <div class="entry-content">
-          <h3>Web Development Intern</h3>
-          <p>Assisted with building and maintaining responsive web pages.</p>
-          <span>ABC Technologies · Internship</span>
+        <div class="entry-content" id="experienceEntry">
+          <h3>Waiting for extraction...</h3>
         </div>
       </div>
+
     </section>
 
+    <!-- BOTTOM NAVIGATION -->
+
     <footer class="page-actions">
+
       <p>
         <span class="lock-icon">⌑</span>
         Your resume information stays in this browser during this session.
       </p>
+
       <a class="primary-button" href="../edit_resume/edit_resume.html">
         Continue to Edit Details <span>→</span>
       </a>
+
     </footer>
+
   </main>
 
+  <!-- PDF.JS LIBRARY -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+  <!-- PAGE JAVASCRIPT -->
+
   <script src="extract_resume.js"></script>
+
 </body>
 </html>

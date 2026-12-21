@@ -1043,3 +1043,10 @@ body {
     grid-column: auto;
   }
 }
+#extractionMessage {
+  display: block;
+  margin-top: 8px;
+  color: #6043c3;
+  font-weight: 600;
+  font-size: 12px;
+}
