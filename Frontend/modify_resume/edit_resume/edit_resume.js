@@ -462,7 +462,7 @@ document.getElementById("editForm").addEventListener("submit", event => {
 
 // Back button.
 document.getElementById("backBtn").addEventListener("click", () => {
-  window.location.href = "extracted_details.html";
+  window.location.href = "../extract_resume/extract_resume.html";
 });
 
 // Photo selection.
