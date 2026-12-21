@@ -1,9 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    // =========================================
     // 1. ELEMENTS
-    // =========================================
-
     const templateSection = document.getElementById("templateSection");
     const colorSection = document.getElementById("colorSection");
     const previewSection = document.getElementById("previewSection");
@@ -24,10 +21,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const confirmButton = document.getElementById("confirmButton");
     const downloadButton = document.getElementById("downloadButton");
 
-    // =========================================
     // 2. RESUME DATA
-    // =========================================
-
     let resumeData = {};
 
     try {
@@ -36,29 +30,23 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     } catch (error) {
         console.error("Resume data error:", error);
-        alert("Your saved resume information could not be read.");
     }
 
     let selectedTemplate = null;
-    let selectedColor = "#244A73";
+    let selectedColor =
+        sessionStorage.getItem("careerFitSelectedColor") || "#244A73";
 
     const colorTemplates = [1, 2, 3];
 
-    // =========================================
-    // 3. SECTION NAVIGATION
-    // =========================================
-
+    // 3. NAVIGATION
     function showSection(section) {
-
         [
             templateSection,
             colorSection,
             previewSection,
             finalSection
-        ].forEach(function (item) {
-
+        ].forEach(item => {
             if (item) item.classList.add("hidden");
-
         });
 
         if (section) section.classList.remove("hidden");
@@ -77,282 +65,581 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function waitForLoading() {
-        return new Promise(function (resolve) {
-            setTimeout(resolve, 1000);
-        });
+        return new Promise(resolve => setTimeout(resolve, 500));
     }
-
-    // =========================================
-    // 4. TEMPLATE PATH
-    // =========================================
 
     function getTemplatePath() {
         return "./templates/template " + selectedTemplate + ".html";
     }
 
-    // =========================================
-    // 5. BASIC FIELD POPULATION
-    // =========================================
+    // 4. DATA HELPERS
+    function value(obj, keys) {
+        if (!obj) return "";
 
-    function setText(doc, id, value) {
+        for (const key of keys) {
+            const result = obj[key];
 
-        const element = doc.getElementById(id);
-
-        if (element) {
-            element.textContent = value || "";
-        }
-    }
-
-    function populateBasicFields(doc) {
-
-        const fields = {
-
-            resumeName: resumeData.fullName,
-            resumeEmail: resumeData.email,
-            resumePhone: resumeData.phone,
-            resumeAddress: resumeData.location,
-            resumeLocation: resumeData.location,
-            resumeLinkedin: resumeData.linkedin,
-            resumeGithub: resumeData.github,
-            resumePortfolio: resumeData.portfolio,
-            resumeBlog: resumeData.blog,
-            resumeSummary: resumeData.summary,
-            resumeLanguages: resumeData.languages,
-            resumeInterests: resumeData.interests,
-            resumeOtherInformation: resumeData.otherInformation
-
-        };
-
-        Object.keys(fields).forEach(function (id) {
-            setText(doc, id, fields[id]);
-        });
-
-        // PHOTO
-        const photo = doc.getElementById("resumePhoto");
-
-        if (photo) {
-
-            if (resumeData.profilePhoto) {
-                photo.src = resumeData.profilePhoto;
-            } else {
-                photo.remove();
+            if (
+                result !== undefined &&
+                result !== null &&
+                String(result).trim() !== ""
+            ) {
+                return result;
             }
         }
+
+        return "";
     }
 
-    // =========================================
-    // 6. GENERATE DYNAMIC RESUME SECTIONS
-    // =========================================
+    function text(element, content) {
+        if (!element) return;
 
-    function createSection(doc, title, entries, type) {
+        element.textContent =
+            content === undefined || content === null ? "" : content;
+    }
 
-        if (!entries || !entries.length) return;
+    function setById(doc, id, content) {
+        text(doc.getElementById(id), content);
+    }
 
-        const section = doc.createElement("section");
+    function clean(value) {
+        if (Array.isArray(value)) return value.join(", ");
+        return value || "";
+    }
 
-        section.className = "careerfit-generated-section";
-        section.dataset.careerfitGenerated = type;
+    function formatPeriod(item) {
+        return value(item, [
+            "period", "duration", "employmentPeriod", "date", "year"
+        ]);
+    }
 
-        const heading = doc.createElement("h2");
-        heading.textContent = title;
+    function getEntries(key, aliases = []) {
+        let entries = value(resumeData, [key, ...aliases]);
 
-        section.appendChild(heading);
+        if (!Array.isArray(entries)) return [];
 
-        entries.forEach(function (entry) {
+        return entries.filter(item =>
+            item && typeof item === "object"
+        );
+    }
 
-            const item = doc.createElement("div");
-            item.className = "careerfit-generated-entry";
+    // 5. REMOVE TEMPLATE SAMPLE ENTRIES AND HELPER TEXT
+    function removeGuides(doc) {
+        doc.querySelectorAll(
+            ".helper-note, .guide, .writing-guide, .placeholder-text"
+        ).forEach(element => element.remove());
+    }
 
-            Object.entries(entry).forEach(function ([key, value]) {
+    function clearAndClone(container, selector, entries, createContent) {
+        if (!container) return;
 
-                if (
-                    value === "" ||
-                    value === null ||
-                    value === undefined ||
-                    value === false
-                ) return;
+        const original = container.querySelector(selector);
 
-                const line = doc.createElement("p");
+        if (!original) return;
 
-                const label = key
-                    .replace(/([A-Z])/g, " $1")
-                    .replace(/[_-]/g, " ")
-                    .replace(/\b\w/g, function (letter) {
-                        return letter.toUpperCase();
-                    });
+        const parent = original.parentElement;
 
-                if (typeof value === "boolean") {
-                    line.textContent = label;
-                } else {
-                    line.textContent = label + ": " + value;
-                }
+        if (!parent) return;
 
-                item.appendChild(line);
+        const heading = container.querySelector(":scope > h2, :scope > h3");
 
+        parent.querySelectorAll(selector).forEach(item => item.remove());
+
+        if (!entries.length) return;
+
+        entries.forEach(entry => {
+            const clone = original.cloneNode(true);
+            createContent(clone, entry);
+            parent.appendChild(clone);
+        });
+    }
+
+    function fillParagraphs(element, values) {
+        if (!element) return;
+
+        const paragraphs = element.querySelectorAll("p");
+
+        values.forEach((item, index) => {
+            if (paragraphs[index]) {
+                text(paragraphs[index], item);
+            }
+        });
+    }
+
+    function setHeading(element, content) {
+        if (element) text(element, content);
+    }
+
+    function fillList(element, items) {
+        if (!element) return;
+
+        element.innerHTML = "";
+
+        items.forEach(item => {
+            if (!item) return;
+
+            const li = element.ownerDocument.createElement("li");
+            li.textContent = item;
+            element.appendChild(li);
+        });
+    }
+
+    // 6. PERSONAL DETAILS
+    function populatePersonal(doc) {
+        const name = value(resumeData, ["fullName", "name"]);
+        const email = value(resumeData, ["email"]);
+        const phone = value(resumeData, ["phone"]);
+        const location = value(resumeData, ["location", "address"]);
+        const linkedin = value(resumeData, ["linkedin", "linkedinProfile"]);
+        const github = value(resumeData, ["github", "githubProfile"]);
+        const portfolio = value(resumeData, ["portfolio", "portfolioWebsite"]);
+        const blog = value(resumeData, ["blog", "personalBlog"]);
+
+        setById(doc, "resumeName", name);
+        setById(doc, "resumeEmail", email);
+        setById(doc, "resumePhone", phone);
+        setById(doc, "resumeAddress", location);
+        setById(doc, "resumeLocation", location);
+        setById(doc, "resumeLinkedin", linkedin);
+        setById(doc, "resumeGithub", github);
+        setById(doc, "resumePortfolio", portfolio);
+        setById(doc, "resumeBlog", blog);
+
+        doc.querySelectorAll(
+            ".full-name, .identity h1"
+        ).forEach(element => text(element, name));
+
+        const photo = doc.querySelector(
+            "#resumePhoto, .profile-photo, .photo img, .photo-placeholder img"
+        );
+
+        if (photo && resumeData.profilePhoto) {
+            photo.src = resumeData.profilePhoto;
+        }
+
+        // Template 4 personal details
+        const personal = doc.querySelector("#personal-details");
+
+        if (personal) {
+            const lines = personal.querySelectorAll("p");
+            const details = [
+                phone, email, location,
+                linkedin, github, portfolio, blog
+            ];
+
+            lines.forEach((line, index) => {
+                text(line, details[index]);
+                if (!details[index]) line.remove();
             });
+        }
 
-            if (item.children.length) {
-                section.appendChild(item);
-            }
+        // Contact information in templates 1, 2, 3, 5 and 6
+        doc.querySelectorAll(
+            ".contact-line span, .contact-list span, .contacts span, .contact-item span"
+        ).forEach(element => {
+            const old = element.textContent.toLowerCase();
 
+            if (old.includes("email")) text(element, email);
+            else if (old.includes("phone")) text(element, phone);
+            else if (old.includes("location")) text(element, location);
+            else if (old.includes("linkedin")) text(element, linkedin);
+            else if (old.includes("github")) text(element, github);
+            else if (old.includes("portfolio")) text(element, portfolio);
         });
-
-        doc.body.appendChild(section);
     }
 
-    // =========================================
-    // 7. SKILLS
-    // =========================================
+    // 7. SUMMARY AND OBJECTIVE
+    function populateSummary(doc) {
+        const summary = value(resumeData, [
+            "summary", "professionalSummary"
+        ]);
 
+        const objective = value(resumeData, [
+            "careerObjective", "objective"
+        ]);
+
+        const career = doc.querySelector("#career-objective");
+
+        if (career) {
+            const paragraph = career.querySelector("p");
+            text(paragraph, objective || summary);
+        }
+
+        doc.querySelectorAll(".objective-section p, .objective p").forEach(p => {
+            text(p, objective || summary);
+        });
+
+        const summarySection = doc.querySelector(
+            ".summary, #professional-summary, .summary-card"
+        );
+
+        if (summarySection) {
+            const paragraph = summarySection.querySelector("p");
+            text(paragraph, summary);
+        }
+    }
+
+    // 8. EDUCATION
+    function populateEducation(doc) {
+        const entries = getEntries("education");
+
+        const section = doc.querySelector("#education");
+        if (!section) return;
+
+        const template = section.querySelector(
+            ".entry, .side-item, .side-entry, .detail-list > li"
+        );
+
+        if (!template) return;
+
+        const parent = template.parentElement;
+        template.remove();
+
+        entries.forEach(item => {
+            const clone = template.cloneNode(true);
+
+            const degree = value(item, [
+                "degree", "qualification", "title", "course"
+            ]);
+
+            const institution = value(item, [
+                "institution", "college", "school"
+            ]);
+
+            const university = value(item, ["university", "board"]);
+            const specialization = value(item, ["specialization"]);
+            const period = formatPeriod(item) ||
+                [
+                    value(item, ["startYear"]),
+                    value(item, ["completionYear", "endYear"])
+                ].filter(Boolean).join(" - ");
+
+            const score = value(item, [
+                "cgpa", "percentage", "score", "result"
+            ]);
+
+            const heading = clone.querySelector("h3, strong");
+            setHeading(heading, degree);
+
+            const paragraphs = clone.querySelectorAll("p");
+
+            if (paragraphs[0]) text(paragraphs[0], institution);
+            if (paragraphs[1]) text(paragraphs[1], university);
+            if (paragraphs[2]) text(paragraphs[2], specialization);
+
+            const date = clone.querySelector(
+                ".date, .period, .muted"
+            );
+            text(date, period);
+
+            const result = clone.querySelector(
+                ".result, .score"
+            );
+            text(result, score);
+
+            parent.appendChild(clone);
+        });
+    }
+
+    // 9. SKILLS
     function populateSkills(doc) {
+        const section = doc.querySelector("#skills") ||
+            Array.from(doc.querySelectorAll(".section")).find(section =>
+                /skills/i.test(section.querySelector("h2, h3")?.textContent || "")
+            );
+
+        if (!section) return;
 
         const categories = resumeData.skillsByCategory || {};
 
-        const categoryNames = {
+        const names = {
             programming: "Programming Languages",
             web: "Web Technologies",
             databases: "Databases",
-            frameworks: "Frameworks",
-            tools: "Tools",
+            frameworks: "Frameworks & Libraries",
+            tools: "Tools & Platforms",
             soft: "Soft Skills"
         };
 
-        const skillEntries = [];
+        const values = Object.keys(names).map(key => ({
+            name: names[key],
+            skills: clean(categories[key])
+        })).filter(item => item.skills);
 
-        Object.keys(categoryNames).forEach(function (category) {
-
-            const skills = categories[category] || [];
-
-            if (skills.length) {
-
-                skillEntries.push({
-                    category: categoryNames[category],
-                    skills: skills.join(", ")
-                });
-
-            }
-
-        });
-
-        // Fallback if only the combined skills array is available.
-        if (!skillEntries.length && resumeData.skills?.length) {
-
-            skillEntries.push({
-                category: "Skills",
+        if (!values.length && Array.isArray(resumeData.skills)) {
+            values.push({
+                name: "Skills",
                 skills: resumeData.skills.join(", ")
             });
-
         }
 
-        createSection(doc, "Skills", skillEntries, "skills");
-    }
-
-    // =========================================
-    // 8. ALL REPEATING SECTIONS
-    // =========================================
-
-    function populateAllSections(doc) {
-
-        createSection(
-            doc,
-            "Education",
-            resumeData.education,
-            "education"
+        const list = section.querySelector(
+            ".skills-list, .bullet-list"
         );
 
-        populateSkills(doc);
+        if (list) {
+            const oldItems = Array.from(list.children);
+            list.innerHTML = "";
 
-        createSection(
-            doc,
-            "Projects",
-            resumeData.projects,
-            "projects"
-        );
+            values.forEach((item, index) => {
+                const li = oldItems[index]?.cloneNode(true) ||
+                    doc.createElement("li");
 
-        createSection(
-            doc,
-            "Open-Source Contributions",
-            resumeData.openSource,
-            "openSource"
-        );
+                const strong = li.querySelector("strong");
 
-        createSection(
-            doc,
-            "Experience",
-            resumeData.experience,
-            "experience"
-        );
+                if (strong) {
+                    text(strong, item.name);
+                    const remaining = Array.from(li.childNodes)
+                        .filter(node => node !== strong);
 
-        createSection(
-            doc,
-            "Positions of Responsibility",
-            resumeData.responsibilities,
-            "responsibilities"
-        );
+                    remaining.forEach(node => node.remove());
 
-        createSection(
-            doc,
-            "Certifications",
-            resumeData.certifications,
-            "certifications"
-        );
+                    li.appendChild(doc.createTextNode(" " + item.skills));
+                } else {
+                    text(li, item.name + ": " + item.skills);
+                }
 
-        createSection(
-            doc,
-            "Achievements",
-            resumeData.achievements,
-            "achievements"
-        );
-
-        // Additional information
-        const additional = [];
-
-        if (resumeData.languages) {
-            additional.push({ languages: resumeData.languages });
-        }
-
-        if (resumeData.interests) {
-            additional.push({ interests: resumeData.interests });
-        }
-
-        if (resumeData.otherInformation) {
-            additional.push({
-                otherInformation: resumeData.otherInformation
+                list.appendChild(li);
             });
-        }
 
-        createSection(
-            doc,
-            "Additional Information",
-            additional,
-            "additional"
-        );
-    }
-
-    // =========================================
-    // 9. HEADING COLOUR
-    // =========================================
-
-    function applyHeadingColour(doc) {
-
-        if (!colorTemplates.includes(Number(selectedTemplate))) {
             return;
         }
+
+        const lines = Array.from(section.querySelectorAll(".skill-line, .skill"));
+        lines.forEach((line, index) => {
+            if (!values[index]) {
+                line.remove();
+                return;
+            }
+
+            const strong = line.querySelector("strong, h3");
+            const paragraph = line.querySelector("p");
+
+            text(strong, values[index].name);
+            text(paragraph, values[index].skills);
+        });
+    }
+
+    // 10. PROJECTS
+    function populateProjects(doc) {
+        const section = doc.querySelector("#projects");
+        if (!section) return;
+
+        const entries = getEntries("projects");
+        const selector = ".entry, .side-entry, .detail-list > li";
+        const original = section.querySelector(selector);
+
+        if (!original) return;
+
+        const parent = original.parentElement;
+        original.remove();
+
+        entries.forEach(item => {
+            const clone = original.cloneNode(true);
+
+            text(clone.querySelector("h3, h4, strong"),
+                value(item, ["projectName", "title", "name"]));
+
+            const paragraphs = clone.querySelectorAll("p");
+
+            const details = [
+                value(item, ["technologies", "technologiesUsed"]),
+                value(item, ["projectUrl", "url"]),
+                value(item, ["description", "projectDescription"]),
+                value(item, ["role", "yourRole"]),
+                value(item, ["outcome", "result"])
+            ];
+
+            paragraphs.forEach((p, index) => {
+                if (details[index] !== undefined) {
+                    text(p, details[index]);
+                }
+            });
+
+            text(clone.querySelector(".project-type, .label"),
+                value(item, ["type", "projectType"]));
+
+            parent.appendChild(clone);
+        });
+    }
+
+    // 11. EXPERIENCE AND RESPONSIBILITIES
+    function populateEntries(doc, sectionId, data, type) {
+        const section = doc.querySelector(sectionId);
+        if (!section) return;
+
+        const original = section.querySelector(
+            ".entry, .side-entry, .side-item, .main-entry, .detail-list > li"
+        );
+
+        if (!original) return;
+
+        const parent = original.parentElement;
+        original.remove();
+
+        data.forEach(item => {
+            const clone = original.cloneNode(true);
+
+            const heading = clone.querySelector("h3, h4, strong");
+
+            text(heading, type === "experience"
+                ? value(item, ["jobTitle", "title", "role"])
+                : value(item, ["position", "title", "role"]));
+
+            const institution = clone.querySelector(
+                ".institution, .entry-emphasis"
+            );
+
+            text(institution, value(item, [
+                "company", "organization"
+            ]));
+
+            const date = clone.querySelector(
+                ".date, .period, .muted"
+            );
+
+            text(date, formatPeriod(item));
+
+            const list = clone.querySelector("ul");
+
+            const description = value(item, [
+                "responsibilities", "description"
+            ]);
+
+            if (list) {
+                const lines = Array.isArray(description)
+                    ? description
+                    : String(description || "")
+                        .split(/\n/)
+                        .filter(Boolean);
+
+                fillList(list, lines);
+            } else {
+                const paragraph = clone.querySelector("p");
+                text(paragraph, description);
+            }
+
+            parent.appendChild(clone);
+        });
+    }
+
+    // 12. CERTIFICATIONS AND ACHIEVEMENTS
+    function populateSimpleEntries(doc, sectionId, entries, titleKeys) {
+        const section = doc.querySelector(sectionId);
+        if (!section) return;
+
+        const original = section.querySelector(
+            ".entry, .compact-entry, .side-item, .side-entry, li"
+        );
+
+        if (!original) return;
+
+        const parent = original.parentElement;
+        original.remove();
+
+        entries.forEach(item => {
+            const clone = original.cloneNode(true);
+
+            text(clone.querySelector("h3, h4, strong"),
+                value(item, titleKeys));
+
+            const paragraphs = clone.querySelectorAll("p");
+
+            const details = [
+                value(item, ["issuingOrganization", "organization", "awardingBody"]),
+                value(item, ["date", "year", "period"]),
+                value(item, ["description"]),
+                value(item, ["credentialUrl", "url"])
+            ];
+
+            paragraphs.forEach((p, index) => {
+                if (details[index] !== undefined) {
+                    text(p, details[index]);
+                }
+            });
+
+            parent.appendChild(clone);
+        });
+    }
+
+    // 13. OPEN-SOURCE CONTRIBUTIONS
+    function populateOpenSource(doc) {
+        const entries = getEntries("openSource", [
+            "openSourceContributions",
+            "openSourceProjects"
+        ]);
+
+        const section = doc.querySelector("#open-source-contributions");
+
+        if (!section || !entries.length) return;
+
+        const original = section.querySelector(".entry");
+
+        if (!original) return;
+
+        const parent = original.parentElement;
+        original.remove();
+
+        entries.forEach(item => {
+            const clone = original.cloneNode(true);
+
+            text(clone.querySelector("h3, h4"),
+                value(item, ["title", "name", "repository"]));
+
+            const paragraphs = clone.querySelectorAll("p");
+
+            const details = [
+                value(item, ["organization"]),
+                value(item, ["repositoryUrl", "url"]),
+                value(item, ["contributionType"]),
+                value(item, ["technologies"]),
+                value(item, ["description", "contribution"]),
+                value(item, ["outcome"])
+            ];
+
+            paragraphs.forEach((p, index) => {
+                if (details[index] !== undefined) {
+                    text(p, details[index]);
+                }
+            });
+
+            parent.appendChild(clone);
+        });
+    }
+
+    // 14. ADDITIONAL INFORMATION
+    function populateAdditional(doc) {
+        const section = doc.querySelector("#additional-information");
+
+        if (!section) return;
+
+        const details = [
+            value(resumeData, ["languages"]),
+            value(resumeData, ["interests"]),
+            value(resumeData, ["otherInformation"])
+        ];
+
+        const paragraphs = section.querySelectorAll("p");
+
+        paragraphs.forEach((p, index) => {
+            text(p, details[index]);
+        });
+    }
+
+    // 15. APPLY COLOUR
+    function applyHeadingColour(doc) {
+        if (!colorTemplates.includes(Number(selectedTemplate))) return;
 
         let style = doc.getElementById("careerFitHeadingColor");
 
         if (!style) {
-
             style = doc.createElement("style");
             style.id = "careerFitHeadingColor";
-
             doc.head.appendChild(style);
         }
 
         style.textContent = `
-            h1,
-            h2,
-            h3,
+            h1, h2, h3,
             .section-title,
             .heading,
             .resume-heading {
@@ -361,87 +648,90 @@ document.addEventListener("DOMContentLoaded", function () {
         `;
     }
 
-    // =========================================
-    // 10. POPULATE TEMPLATE
-    // =========================================
-
+    // 16. POPULATE TEMPLATE
     function populateTemplateDocument(doc) {
+        removeGuides(doc);
 
-        populateBasicFields(doc);
+        populatePersonal(doc);
+        populateSummary(doc);
+        populateEducation(doc);
+        populateSkills(doc);
+        populateProjects(doc);
 
-        populateAllSections(doc);
+        populateEntries(
+            doc,
+            "#experience",
+            getEntries("experience"),
+            "experience"
+        );
+
+        populateEntries(
+            doc,
+            "#positions-of-responsibility",
+            getEntries("responsibilities", ["responsibility"]),
+            "responsibility"
+        );
+
+        populateOpenSource(doc);
+
+        populateSimpleEntries(
+            doc,
+            "#certifications",
+            getEntries("certifications"),
+            ["certificationName", "title", "name"]
+        );
+
+        populateSimpleEntries(
+            doc,
+            "#achievements",
+            getEntries("achievements"),
+            ["achievement", "award", "title", "name"]
+        );
+
+        populateAdditional(doc);
 
         applyHeadingColour(doc);
     }
 
-    // =========================================
-    // 11. LOAD TEMPLATE WITH ORIGINAL CSS
-    // =========================================
-
+    // 17. LOAD TEMPLATE
     function loadTemplateIntoFrame(frame) {
-
-        return new Promise(function (resolve, reject) {
-
+        return new Promise((resolve, reject) => {
             if (!selectedTemplate || !frame) {
-                reject(new Error("Template or preview frame is missing."));
+                reject(new Error("Template or frame is missing."));
                 return;
             }
 
             frame.onload = async function () {
-
                 try {
-
                     const doc = frame.contentDocument;
 
-                    if (!doc || !doc.body || !doc.head) {
-                        throw new Error("Template could not be accessed.");
+                    if (!doc || !doc.body) {
+                        throw new Error("Template could not be loaded.");
                     }
 
                     populateTemplateDocument(doc);
 
-                    if (doc.fonts && doc.fonts.ready) {
+                    if (doc.fonts?.ready) {
                         await doc.fonts.ready;
                     }
 
-                    await Promise.all(
-                        Array.from(doc.images).map(function (img) {
-
-                            if (img.complete) {
-                                return Promise.resolve();
-                            }
-
-                            return new Promise(function (resolveImage) {
-                                img.onload = resolveImage;
-                                img.onerror = resolveImage;
-                            });
-
-                        })
-                    );
-
                     resolve();
-
                 } catch (error) {
                     reject(error);
                 }
             };
 
-            frame.onerror = function () {
+            frame.onerror = () => {
                 reject(new Error("Template file could not be loaded."));
             };
 
             frame.src = getTemplatePath() + "?v=" + Date.now();
-
         });
     }
 
-    // =========================================
-    // 12. SELECT TEMPLATE
-    // =========================================
-
-    templateButtons.forEach(function (button) {
-
+    // 18. TEMPLATE SELECTION
+    templateButtons.forEach(button => {
         button.addEventListener("click", function () {
-
             selectedTemplate = Number(button.dataset.template);
 
             if (colorTemplates.includes(selectedTemplate)) {
@@ -449,44 +739,29 @@ document.addEventListener("DOMContentLoaded", function () {
             } else {
                 showPreview();
             }
-
         });
-
     });
 
-    // =========================================
-    // 13. SELECT COLOUR
-    // =========================================
-
+    // 19. COLOUR SELECTION
     const correctedColors = {
         burgundy: "#800020",
         wine: "#5B2333",
         "deep purple": "#4B0082"
     };
 
-    selectedColor =
-        sessionStorage.getItem("careerFitSelectedColor") || "#244A73";
-
-    colorButtons.forEach(function (button) {
-
+    colorButtons.forEach(button => {
         const name = button.textContent.trim().toLowerCase();
-
         const buttonColor =
             correctedColors[name] || button.dataset.color;
 
-        // Restore previously selected colour
         if (buttonColor === selectedColor) {
             button.classList.add("active");
         }
 
         button.addEventListener("click", function () {
-
             selectedColor = buttonColor;
 
-            colorButtons.forEach(function (item) {
-                item.classList.remove("active");
-            });
-
+            colorButtons.forEach(item => item.classList.remove("active"));
             button.classList.add("active");
 
             sessionStorage.setItem(
@@ -497,60 +772,34 @@ document.addEventListener("DOMContentLoaded", function () {
             if (colorPreviewHeading) {
                 colorPreviewHeading.style.color = selectedColor;
             }
-
         });
-
     });
 
-    // =========================================
-    // 14. COLOUR PREVIEW AND CONFIRM
-    // =========================================
-
     if (previewColorButton) {
-
         previewColorButton.addEventListener("click", function () {
-
             if (colorPreviewHeading) {
                 colorPreviewHeading.style.color = selectedColor;
             }
-
         });
-
     }
 
     if (confirmColorButton) {
-
-        confirmColorButton.addEventListener("click", function () {
-            showPreview();
-        });
-
+        confirmColorButton.addEventListener("click", showPreview);
     }
 
-    // =========================================
-    // 15. RESUME PREVIEW
-    // =========================================
-
+    // 20. PREVIEW
     async function showPreview() {
-
         showProcessing();
 
         try {
-
             await loadTemplateIntoFrame(resumeFrame);
             await waitForLoading();
-
             showSection(previewSection);
-
         } catch (error) {
-
             console.error("Preview error:", error);
-
             alert("Unable to display your resume. Please check the template files.");
-
         } finally {
-
             hideProcessing();
-
         }
     }
 
@@ -558,85 +807,56 @@ document.addEventListener("DOMContentLoaded", function () {
         previewResumeButton.addEventListener("click", showPreview);
     }
 
-    // =========================================
-    // 16. CONFIRM AND SHOW FINAL RESUME
-    // =========================================
-
+    // 21. FINAL RESUME
     if (confirmButton) {
-
         confirmButton.addEventListener("click", async function () {
-
             showProcessing();
 
             try {
-
                 await loadTemplateIntoFrame(finalFrame);
                 await waitForLoading();
-
                 showSection(finalSection);
-
             } catch (error) {
-
                 console.error("Final resume error:", error);
-
                 alert("Unable to prepare your final resume.");
-
             } finally {
-
                 hideProcessing();
-
             }
-
         });
     }
 
-    // =========================================
-    // 17. BACK BUTTONS
-    // =========================================
-
+    // 22. BACK BUTTONS
     document.addEventListener("click", function (event) {
-
         const button = event.target.closest(
             "button, a, [role='button']"
         );
 
         if (!button) return;
 
-        const text = button.textContent.trim().toLowerCase();
+        const label = button.textContent.trim().toLowerCase();
 
         if (
-            text === "back" ||
-            text === "back to template" ||
-            text === "back to templates"
+            label === "back" ||
+            label === "back to template" ||
+            label === "back to templates"
         ) {
-
             event.preventDefault();
             showSection(templateSection);
         }
-
     });
 
-    // =========================================
-// BACK TO ENTER DETAILS
-// =========================================
+    const backToDetails = document.getElementById("backToDetails");
 
-const backToDetails = document.getElementById("backToDetails");
+    if (backToDetails) {
+        backToDetails.addEventListener("click", function () {
+            window.location.href = "create_resume.html";
+        });
+    }
 
-if (backToDetails) {
-    backToDetails.addEventListener("click", function () {
-        window.location.href = "create_resume.html";
-    });
-}
-
-    // =========================================
-    // 18. DOWNLOAD PDF
-    // =========================================
-
+    // 23. PDF DOWNLOAD
     if (downloadButton) {
-
         downloadButton.addEventListener("click", function () {
-
-            const doc = finalFrame.contentDocument;
+            const doc = finalFrame?.contentDocument;
 
             if (!doc || !doc.body) {
                 alert("Please confirm your resume before downloading.");
@@ -648,42 +868,30 @@ if (backToDetails) {
                 return;
             }
 
-            const options = {
-
-                margin: 0,
-
-                filename: "CareerFit_Resume.pdf",
-
-                image: {
-                    type: "jpeg",
-                    quality: 0.98
-                },
-
-                html2canvas: {
-                    scale: 2,
-                    useCORS: true
-                },
-
-                jsPDF: {
-                    unit: "mm",
-                    format: "a4",
-                    orientation: "portrait"
-                }
-
-            };
-
             html2pdf()
-                .set(options)
+                .set({
+                    margin: 0,
+                    filename: "CareerFit_Resume.pdf",
+                    image: {
+                        type: "jpeg",
+                        quality: 0.98
+                    },
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true
+                    },
+                    jsPDF: {
+                        unit: "mm",
+                        format: "a4",
+                        orientation: "portrait"
+                    }
+                })
                 .from(doc.body)
                 .save();
-
         });
     }
 
-    // =========================================
-    // 19. INITIAL SCREEN
-    // =========================================
-
+    // 24. INITIAL SCREEN
     showSection(templateSection);
 
 });

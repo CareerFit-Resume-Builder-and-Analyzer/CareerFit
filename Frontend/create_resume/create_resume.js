@@ -470,40 +470,238 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function readProfilePhoto() {
 
-        return new Promise(function (resolve) {
+    return new Promise(function (resolve) {
 
-            const photoInput =
-                document.getElementById("profilePhoto");
+        const photoInput =
+            document.getElementById("profilePhoto");
 
-            if (!photoInput || !photoInput.files.length) {
-                resolve("");
-                return;
+        // If no new photo is selected, preserve the previous photo.
+        if (!photoInput || !photoInput.files.length) {
+
+            let savedData = {};
+
+            try {
+                savedData = JSON.parse(
+                    sessionStorage.getItem("careerFitResumeData") || "{}"
+                );
+            } catch (error) {
+                console.error(error);
             }
 
-            const file = photoInput.files[0];
+            resolve(savedData.profilePhoto || "");
+            return;
+        }
 
-            if (!file.type.startsWith("image/")) {
-                alert("Please select a valid image file.");
-                resolve("");
-                return;
+        const file = photoInput.files[0];
+
+        if (!file.type.startsWith("image/")) {
+            alert("Please select a valid image file.");
+            resolve("");
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.onload = function () {
+            resolve(reader.result);
+        };
+
+        reader.onerror = function () {
+            resolve("");
+        };
+
+        reader.readAsDataURL(file);
+
+    });
+
+}
+
+    // =========================================
+// RESTORE PREVIOUSLY SAVED RESUME DETAILS
+// =========================================
+
+function restoreResumeData() {
+
+    let savedData = {};
+
+    try {
+        savedData = JSON.parse(
+            sessionStorage.getItem("careerFitResumeData") || "{}"
+        );
+    } catch (error) {
+        console.error("Unable to restore resume data:", error);
+        return;
+    }
+
+    // Restore personal and additional information
+    const singleFields = [
+        "fullName",
+        "email",
+        "phone",
+        "location",
+        "linkedin",
+        "github",
+        "portfolio",
+        "blog",
+        "summary",
+        "languages",
+        "interests",
+        "otherInformation"
+    ];
+
+    singleFields.forEach(function (name) {
+
+        const field = document.querySelector(
+            '[name="' + name + '"]'
+        );
+
+        if (field && savedData[name] !== undefined) {
+            field.value = savedData[name];
+        }
+
+    });
+
+    // Restore repeating entries
+    const repeatingSections = [
+        { container: "educationEntries", data: "education" },
+        { container: "projectEntries", data: "projects" },
+        { container: "openSourceEntries", data: "openSource" },
+        { container: "experienceEntries", data: "experience" },
+        { container: "responsibilityEntries", data: "responsibilities" },
+        { container: "certificationEntries", data: "certifications" },
+        { container: "achievementEntries", data: "achievements" }
+    ];
+
+    repeatingSections.forEach(function (section) {
+
+        const container = document.getElementById(section.container);
+        const entries = savedData[section.data];
+
+        if (!container || !Array.isArray(entries) || !entries.length) {
+            return;
+        }
+
+        const addButton =
+            document.getElementById(
+                section.container.replace("Entries", "")
+            );
+
+        const firstEntry = container.querySelector(".entry-card");
+
+        if (!firstEntry) return;
+
+        // Remove extra existing cards before restoring
+        const existingEntries = container.querySelectorAll(".entry-card");
+
+        existingEntries.forEach(function (entry, index) {
+            if (index > 0) entry.remove();
+        });
+
+        entries.forEach(function (entryData, index) {
+
+            let entryCard;
+
+            if (index === 0) {
+                entryCard = firstEntry;
+            } else {
+                entryCard = firstEntry.cloneNode(true);
+
+                entryCard.querySelectorAll(
+                    "input, textarea, select"
+                ).forEach(function (field) {
+                    if (field.type === "checkbox" ||
+                        field.type === "radio") {
+                        field.checked = false;
+                    } else {
+                        field.value = "";
+                    }
+                });
+
+                container.appendChild(entryCard);
             }
 
-            const reader = new FileReader();
+            entryCard.querySelectorAll(
+                "input[name], textarea[name], select[name]"
+            ).forEach(function (field) {
 
-            reader.onload = function () {
-                resolve(reader.result);
-            };
+                const key = field.name.replace(/\[\]$/, "");
 
-            reader.onerror = function () {
-                resolve("");
-            };
+                if (entryData[key] === undefined) return;
 
-            reader.readAsDataURL(file);
+                if (field.type === "checkbox") {
+                    field.checked = Boolean(entryData[key]);
+                } else if (field.type === "radio") {
+                    field.checked = field.value === entryData[key];
+                } else {
+                    field.value = entryData[key];
+                }
+
+            });
 
         });
 
+    });
+
+    // Restore selected skills
+    const savedSkills = savedData.skillsByCategory || {};
+
+    Object.keys(skillCategories).forEach(function (category) {
+
+        skillCategories[category] = Array.isArray(savedSkills[category])
+            ? [...savedSkills[category]]
+            : [];
+
+        const categoryContainer = document.querySelector(
+            '[data-skill-category="' + category + '"]'
+        );
+
+        if (!categoryContainer) return;
+
+        const options = categoryContainer.querySelector(".skill-options");
+
+        if (!options) return;
+
+        skillCategories[category].forEach(function (skill) {
+
+            let button = Array.from(
+                options.querySelectorAll(".skill-chip")
+            ).find(function (item) {
+                return item.textContent.trim().toLowerCase() ===
+                    skill.toLowerCase();
+            });
+
+            if (!button) {
+                button = document.createElement("button");
+                button.type = "button";
+                button.className = "skill-chip";
+                button.textContent = skill;
+                options.appendChild(button);
+            }
+
+            button.classList.add("selected");
+
+        });
+
+    });
+
+    displaySelectedSkills();
+
+    // Restore profile photo preview
+    if (savedData.profilePhoto) {
+
+        const photoPreview = document.getElementById("photoPreview");
+
+        if (photoPreview) {
+            photoPreview.src = savedData.profilePhoto;
+            photoPreview.style.display = "block";
+            photoPreview.hidden = false;
+        }
+
     }
 
+    updateProgress();
+
+}
 
     // =========================================
     // 8. CONTINUE TO TEMPLATES
@@ -768,5 +966,5 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
     }
-
+restoreResumeData();
 });
