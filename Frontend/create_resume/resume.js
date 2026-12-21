@@ -464,20 +464,35 @@ document.addEventListener("DOMContentLoaded", function () {
         "deep purple": "#4B0082"
     };
 
+    selectedColor =
+        sessionStorage.getItem("careerFitSelectedColor") || "#244A73";
+
     colorButtons.forEach(function (button) {
+
+        const name = button.textContent.trim().toLowerCase();
+
+        const buttonColor =
+            correctedColors[name] || button.dataset.color;
+
+        // Restore previously selected colour
+        if (buttonColor === selectedColor) {
+            button.classList.add("active");
+        }
 
         button.addEventListener("click", function () {
 
-            const name = button.textContent.trim().toLowerCase();
-
-            selectedColor =
-                correctedColors[name] || button.dataset.color;
+            selectedColor = buttonColor;
 
             colorButtons.forEach(function (item) {
-                item.classList.remove("selected");
+                item.classList.remove("active");
             });
 
-            button.classList.add("selected");
+            button.classList.add("active");
+
+            sessionStorage.setItem(
+                "careerFitSelectedColor",
+                selectedColor
+            );
 
             if (colorPreviewHeading) {
                 colorPreviewHeading.style.color = selectedColor;

@@ -465,6 +465,20 @@ document.getElementById("backBtn").addEventListener("click", () => {
   window.location.href = "../extract_resume/extract_resume.html";
 });
 
+/// SAVE CHANGES & CONTINUE
+const editForm = document.querySelector("form");
+
+if (editForm) {
+    editForm.addEventListener("submit", function (event) {
+
+        event.preventDefault();
+
+        // Save the edited information here if required.
+
+        window.location.href = "../template_selection/template_selection.html";
+
+    });
+}
 // Photo selection.
 document.getElementById("photoInput").addEventListener("change", event => {
   if (event.target.files.length > 0) {

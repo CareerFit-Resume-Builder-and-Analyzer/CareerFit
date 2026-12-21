@@ -1,0 +1,269 @@
+/* CareerFit Template 4
+   Two-column resume inspired by the supplied reference.
+   Clean typography, muted gold headings, white page and circular photo holder.
+*/
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  background: #eeeeee;
+}
+
+body {
+  margin: 0;
+  padding: 20px 12px;
+  color: #171717;
+  background: #eeeeee;
+  font-family: Arial, Calibri, sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.42;
+}
+
+.resume {
+  position: relative;
+  width: 100%;
+  max-width: 900px;
+  min-height: 1120px;
+  margin: 0 auto;
+  padding: 28px 30px 38px;
+  background: #ffffff;
+}
+
+.top-header {
+  position: relative;
+  min-height: 136px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 150px 16px;
+  border-bottom: 2px solid #777777;
+}
+
+.full-name {
+  margin: 0;
+  color: #806719;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27pt;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.photo-placeholder {
+  position: absolute;
+  z-index: 2;
+  top: 10px;
+  right: 16px;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #d4d4d4;
+  border-radius: 50%;
+  background: #f7f7f7;
+  color: #777777;
+  font-size: 9pt;
+  letter-spacing: 1px;
+}
+
+.resume-columns {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  align-items: stretch;
+}
+
+.left-column {
+  border-right: 2px solid #777777;
+  padding: 0 17px 0 0;
+}
+
+.right-column {
+  min-width: 0;
+  padding: 0 0 0 21px;
+}
+
+.section {
+  padding: 14px 0 15px;
+  border-bottom: 1px solid #777777;
+  break-inside: auto;
+}
+
+.section:last-child {
+  border-bottom: 0;
+}
+
+.section h2 {
+  margin: 0 0 12px;
+  color: #806719;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 14.5pt;
+  line-height: 1.2;
+  font-weight: 700;
+  text-align: center;
+}
+
+.right-column .section h2 {
+  text-align: left;
+}
+
+.section p {
+  margin: 4px 0;
+  overflow-wrap: anywhere;
+}
+
+.section ul {
+  margin: 5px 0 0 18px;
+  padding: 0;
+}
+
+.section li {
+  margin: 5px 0;
+  padding-left: 2px;
+}
+
+.entry {
+  margin: 0 0 13px;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.entry:last-child {
+  margin-bottom: 0;
+}
+
+.entry h3 {
+  margin: 0 0 5px;
+  font-size: 11pt;
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.entry-emphasis {
+  font-weight: 600;
+}
+
+.light-text {
+  font-weight: 400;
+  font-size: 9.5pt;
+}
+
+.subsection-title {
+  margin: 13px 0 8px;
+  color: #806719;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 12pt;
+  line-height: 1.25;
+}
+
+.skills-list li {
+  margin: 6px 0;
+}
+
+.compact-entry {
+  margin-bottom: 7px;
+}
+
+/* Narrow screens */
+@media screen and (max-width: 680px) {
+  body {
+    padding: 0;
+    background: #ffffff;
+  }
+
+  .resume {
+    min-height: 0;
+    padding: 20px 17px;
+  }
+
+  .top-header {
+    min-height: 112px;
+    justify-content: flex-start;
+    padding: 0 105px 14px 0;
+  }
+
+  .full-name {
+    font-size: 20pt;
+    letter-spacing: 1px;
+    text-align: left;
+  }
+
+  .photo-placeholder {
+    width: 82px;
+    height: 82px;
+    right: 0;
+    top: 8px;
+  }
+
+  .resume-columns {
+    grid-template-columns: 1fr;
+  }
+
+  .left-column {
+    border-right: 0;
+    border-bottom: 2px solid #777777;
+    padding: 0;
+  }
+
+  .right-column {
+    padding: 0;
+  }
+
+  .section h2,
+  .right-column .section h2 {
+    text-align: left;
+  }
+}
+
+/* A4 print / PDF */
+@page {
+  size: A4;
+  margin: 10mm;
+}
+
+@media print {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #000000;
+    font-size: 9.5pt;
+    line-height: 1.32;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .resume {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+
+  .full-name,
+  .section h2,
+  .subsection-title {
+    color: #000000;
+  }
+
+  .section,
+  .entry {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .entry {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .photo-placeholder {
+    background: #ffffff;
+  }
+}

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CareerFit | Choose a Template</title>
+<link rel="stylesheet" href="template_selection.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="../../index.html" aria-label="CareerFit home">
+    <svg class="brand-icon" viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M20 17v-5.5A7.5 7.5 0 0 1 27.5 4h9A7.5 7.5 0 0 1 44 11.5V17h7.5A7.5 7.5 0 0 1 59 24.5v27A7.5 7.5 0 0 1 51.5 59h-39A7.5 7.5 0 0 1 5 51.5v-27A7.5 7.5 0 0 1 12.5 17H20zm6 0h12v-5.5A1.5 1.5 0 0 0 36.5 10h-9a1.5 1.5 0 0 0-1.5 1.5V17z" fill="currentColor"/>
+      <path d="M5 30h54v8H5z" fill="#fff"/>
+      <path d="M27 30h10v11H27z" fill="#fff"/>
+    </svg>
+    <span>CareerFit</span>
+  </a>
+
+  <nav class="topnav">
+    <a class="home-link" href="../../index.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
+      </svg>
+      <span>Home</span>
+    </a>
+
+    <a class="logout-link" href="../../login.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+      </svg>
+      <span>Logout</span>
+    </a>
+  </nav>
+</header>
+
+<main class="page">
+
+  <section class="progress" aria-label="Resume modification progress">
+
+    <div class="step done"><span>✓</span><b>Upload Resume</b></div>
+    <div class="step done"><span>✓</span><b>View Details</b></div>
+    <div class="step done"><span>✓</span><b>Extracted Info</b></div>
+    <div class="step done"><span>✓</span><b>Edit Resume</b></div>
+    <div class="step active"><span>5</span><b>Choose Template</b></div>
+    <div class="step"><span>6</span><b>Preview &amp; Download</b></div>
+
+  </section>
+
+  <section class="workspace">
+
+    <section class="main-panel">
+
+      <div class="heading">
+
+        <div class="heading-icon">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="3" width="16" height="18" rx="2"/>
+            <path d="M8 7h8M8 11h8M8 15h5M16 15l2 2 3-4"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1>Choose a Template</h1>
+          <p>Select one of your six CareerFit resume templates</p>
+        </div>
+
+      </div>
+
+      <div class="template-grid" id="templateGrid">
+
+        <div class="template-card selected" data-template="1" aria-pressed="true" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 1 preview" src="templates/template 1.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 1</span>
+        </div>
+
+        <div class="template-card" data-template="2" aria-pressed="false" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 2 preview" src="templates/template 2.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 2</span>
+        </div>
+
+        <div class="template-card" data-template="3" aria-pressed="false" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 3 preview" src="templates/template 3.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 3</span>
+        </div>
+
+        <div class="template-card" data-template="4" aria-pressed="false" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 4 preview" src="templates/template 4.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 4</span>
+        </div>
+
+        <div class="template-card" data-template="5" aria-pressed="false" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 5 preview" src="templates/template 5.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 5</span>
+        </div>
+
+        <div class="template-card" data-template="6" aria-pressed="false" role="button" tabindex="0">
+          <span class="selected-mark" aria-hidden="true">✓</span>
+          <span class="template-preview">
+            <iframe title="Template 6 preview" src="templates/template 6.html" tabindex="-1"></iframe>
+          </span>
+          <span class="template-name">Template 6</span>
+        </div>
+
+      </div>
+    </section>
+  </section>
+</main>
+
+<footer class="bottom-actions">
+  <a class="back-button" href="../edit_resume/edit_resume.html">
+    <span>←</span> Back
+  </a>
+
+  <button class="next-button" id="nextButton" type="button">
+    Next: Preview Resume <span>→</span>
+  </button>
+</footer>
+
+<script src="template_selection.js"></script>
+</body>
+</html>
