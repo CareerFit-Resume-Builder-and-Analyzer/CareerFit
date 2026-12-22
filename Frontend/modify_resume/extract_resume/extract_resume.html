@@ -102,7 +102,7 @@
       <section class="details-card">
         <div class="card-heading">
           <div>
-            <span class="section-kicker">PERSONAL INFORMATION</span>
+            <span class="section-kicker">1. PERSONAL DETAILS</span>
             <h2>Basic details</h2>
           </div>
           <span class="status-pill"><span></span> Extracted</span>
@@ -139,14 +139,30 @@
           </div>
 
           <div class="detail-field">
-            <label>LinkedIn</label>
+            <label>LinkedIn (Optional)</label>
             <p class="link-value" id="linkedin">Not detected</p>
           </div>
 
           <div class="detail-field">
-            <label>GitHub</label>
+            <label>GitHub (Optional)</label>
             <p class="link-value" id="github">Not detected</p>
           </div>
+
+          <div class="detail-field">
+            <label>Portfolio website (Optional)</label>
+            <p id="portfolio">Not detected</p>
+          </div>
+
+          <div class="detail-field">
+            <label>Personal blog (Optional)</label>
+            <p id="blog">Not detected</p>
+          </div>
+
+          <div class="detail-field">
+            <label>Profile photo (Optional)</label>
+            <p id="photo">Not detected</p>
+          </div>
+
 
         </div>
       </section>
@@ -189,82 +205,8 @@
       </aside>
     </div>
 
-    <!-- SUMMARY AND SKILLS -->
-
-    <section class="details-card section-card">
-
-      <div class="card-heading">
-        <div>
-          <span class="section-kicker">PROFESSIONAL PROFILE</span>
-          <h2>Summary &amp; skills</h2>
-        </div>
-        <span class="status-pill"><span></span> Extracted</span>
-      </div>
-
-      <div class="summary-block">
-        <label>Professional summary</label>
-        <p id="summary">Waiting for resume extraction...</p>
-      </div>
-
-      <div class="skills-block">
-        <label>Skills detected</label>
-        <div class="skill-list" id="skillsList">
-          <span>Waiting for extraction...</span>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- EDUCATION -->
-
-    <section class="details-card section-card">
-
-      <div class="card-heading">
-        <div>
-          <span class="section-kicker">EDUCATION</span>
-          <h2>Education details</h2>
-        </div>
-        <span class="count-label">Extracted information</span>
-      </div>
-
-      <div class="entry-row">
-        <div class="entry-marker"><span>ED</span></div>
-        <div class="entry-content" id="educationEntry">
-          <h3>Waiting for extraction...</h3>
-        </div>
-      </div>
-
-    </section>
-
-    <!-- PROJECTS AND EXPERIENCE -->
-
-    <section class="details-card section-card">
-
-      <div class="card-heading">
-        <div>
-          <span class="section-kicker">PROJECTS &amp; EXPERIENCE</span>
-          <h2>Other information</h2>
-        </div>
-        <span class="count-label">Extracted information</span>
-      </div>
-
-      <div class="entry-row">
-        <div class="entry-marker project-marker"><span>PR</span></div>
-        <div class="entry-content" id="projectEntry">
-          <h3>Waiting for extraction...</h3>
-        </div>
-      </div>
-
-      <div class="entry-separator"></div>
-
-      <div class="entry-row">
-        <div class="entry-marker experience-marker"><span>EX</span></div>
-        <div class="entry-content" id="experienceEntry">
-          <h3>Waiting for extraction...</h3>
-        </div>
-      </div>
-
-    </section>
+    <!-- SECTIONS 2-9 (filled by extract_resume.js) -->
+    <div id="standardizedExtractionOutput"></div>
 
     <!-- BOTTOM NAVIGATION -->
 

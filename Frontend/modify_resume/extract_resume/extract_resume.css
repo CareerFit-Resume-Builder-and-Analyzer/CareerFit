@@ -1050,3 +1050,9 @@ body {
   font-weight: 600;
   font-size: 12px;
 }
+/* Nine-section extraction view */
+.detail-field label { font-weight: 700; }
+.detail-field p { font-weight: 400; overflow-wrap: anywhere; }
+#standardizedExtractionOutput h4 { margin: 18px 0 10px; font-weight: 700; }
+.extracted-record + .extracted-record { border-top: 1px solid #e9e2f8; }
+.extraction-helper { margin-top: 14px; font-size: 13px; opacity: .75; }

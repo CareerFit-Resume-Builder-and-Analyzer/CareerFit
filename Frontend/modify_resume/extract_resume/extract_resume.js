@@ -1,217 +1,350 @@
-document.addEventListener("DOMContentLoaded", () => {
+/*
+ * CareerFit - Modify Resume
+ * Page 3: Extract Resume
+ *
+ * Updated structured extraction system.
+ * Supports text-based PDFs using PDF.js.
+ * Scanned PDFs require OCR, which is not included here.
+ */
 
-  // 1. ELEMENT REFERENCES
+(() => {
+  "use strict";
 
-  const elements = {
-    name: document.getElementById("extractedName"),
-    status: document.getElementById("profileStatus"),
-    fullName: document.getElementById("fullName"),
-    email: document.getElementById("email"),
-    phone: document.getElementById("phone"),
-    location: document.getElementById("location"),
-    linkedin: document.getElementById("linkedin"),
-    github: document.getElementById("github"),
-    summary: document.getElementById("summary"),
-    skills: document.getElementById("skillsList"),
-    education: document.getElementById("educationEntry"),
-    projects: document.getElementById("projectEntry"),
-    experience: document.getElementById("experienceEntry"),
-    uploadedFileName: document.getElementById("uploadedFileName"),
-    uploadedFileSize: document.getElementById("uploadedFileSize"),
-    detailsCount: document.getElementById("detailsCount"),
-    extractionMessage: document.getElementById("extractionMessage"),
-    continueButton: document.querySelector(".primary-button")
-  };
+  // ==========================================
+  // 1. CONFIGURATION
+  // ==========================================
 
-  const STORAGE_KEY = "careerFitModifiedResumeData";
-  const DATABASE_NAME = "CareerFitModifyResume";
+  const DB_NAME = "CareerFitModifyResume";
   const STORE_NAME = "uploads";
   const RECORD_KEY = "currentResume";
 
-  let extractedData = null;
+  const SESSION_KEY = "careerFitModifiedResumeData";
 
-  // 2. GENERAL HELPERS
+  const PDFJS_VERSION = "3.11.174";
 
-  function cleanText(value) {
-    return String(value || "")
+  const NOT_DETECTED = "Not detected";
+
+  // ==========================================
+  // 2. GENERAL TEXT HELPERS
+  // ==========================================
+
+  function clean(value) {
+    return String(value ?? "")
       .replace(/\u00a0/g, " ")
       .replace(/[ \t]+/g, " ")
-      .replace(/\s+([,.;:])/g, "$1")
-      .trim();
-  }
-
-  function normalizeHeading(value) {
-    return cleanText(value)
-      .toLowerCase()
-      .replace(/&/g, " and ")
-      .replace(/[^\w\s]/g, " ")
       .replace(/\s+/g, " ")
       .trim();
   }
 
-  function isEmail(text) {
-    return /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(text);
+  function normalize(value) {
+    return clean(value)
+      .toLowerCase()
+      .replace(/[&]/g, "and")
+      .replace(/[^a-z0-9 ]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
-  function isDateLine(text) {
-    return /\b(19|20)\d{2}\b/.test(text) &&
-      /[-–—]|to|present|current/i.test(text);
+  function unique(values) {
+    return [...new Set(
+      values.map(clean).filter(Boolean)
+    )];
   }
 
-  function isContactLine(text) {
-    return isEmail(text) ||
-      /(\+?\d[\d\s().-]{7,}\d)/.test(text) ||
-      /linkedin\.com|github\.com|www\./i.test(text);
+  function isEmpty(value) {
+    return !value || clean(value) === "";
   }
 
-  function setText(element, value, fallback = "Not detected") {
-    if (!element) return;
-    element.textContent = value || fallback;
-    element.style.whiteSpace = "pre-line";
-    element.style.overflowWrap = "anywhere";
+  function valueOrFallback(value) {
+    return isEmpty(value) ? NOT_DETECTED : clean(value);
   }
 
-  function formatFileSize(bytes) {
-    if (!Number.isFinite(bytes)) return "";
-
-    return bytes >= 1024 * 1024
-      ? `${(bytes / (1024 * 1024)).toFixed(2)} MB`
-      : `${(bytes / 1024).toFixed(1)} KB`;
+  function joinValues(values, separator = ", ") {
+    return unique(values).join(separator) || NOT_DETECTED;
   }
 
-  function showMessage(message, isError = false) {
-    if (!elements.extractionMessage) return;
-
-    elements.extractionMessage.textContent = message;
-    elements.extractionMessage.style.color =
-      isError ? "#c0392b" : "";
+  function escapeHTML(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
   }
 
-  function disableContinue() {
-    if (!elements.continueButton) return;
-
-    elements.continueButton.setAttribute("aria-disabled", "true");
-    elements.continueButton.style.opacity = "0.5";
-    elements.continueButton.style.pointerEvents = "none";
+  function isPageNumber(line) {
+    return /^(page\s*)?\d+\s*(of|\/)\s*\d+$/i.test(clean(line)) ||
+      /^page\s+\d+$/i.test(clean(line));
   }
 
-  function enableContinue() {
-    if (!elements.continueButton) return;
+  function isNoise(line) {
+    const value = normalize(line);
 
-    elements.continueButton.removeAttribute("aria-disabled");
-    elements.continueButton.style.opacity = "";
-    elements.continueButton.style.pointerEvents = "";
+    if (!value) return true;
+    if (isPageNumber(line)) return true;
+
+    return [
+      "curriculum vitae",
+      "resume",
+      "references available upon request"
+    ].includes(value);
   }
 
-  // 3. RETRIEVE UPLOADED PDF FROM INDEXEDDB
+  function isEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean(value));
+  }
 
-  function getUploadedResume() {
+  function isPhone(value) {
+    const digits = clean(value).replace(/\D/g, "");
+    return digits.length >= 10 && digits.length <= 15;
+  }
+
+  function isURL(value) {
+    return /^(https?:\/\/)?(www\.)?[\w.-]+\.[a-z]{2,}(\/.*)?$/i
+      .test(clean(value));
+  }
+
+  // ==========================================
+  // 3. INDEXEDDB CONNECTION
+  // ==========================================
+
+  function openDatabase() {
     return new Promise((resolve, reject) => {
-      const request = indexedDB.open(DATABASE_NAME);
+      if (!window.indexedDB) {
+        reject(new Error("IndexedDB is not supported."));
+        return;
+      }
 
-      request.onerror = () => {
-        reject(new Error("Unable to open the uploaded resume database."));
-      };
+      const request = indexedDB.open(DB_NAME);
 
       request.onsuccess = () => {
-        const database = request.result;
+        resolve(request.result);
+      };
 
-        if (!database.objectStoreNames.contains(STORE_NAME)) {
-          database.close();
-          reject(new Error("Uploaded resume was not found."));
-          return;
-        }
-
-        const transaction = database.transaction(
-          STORE_NAME,
-          "readonly"
+      request.onerror = () => {
+        reject(
+          request.error ||
+          new Error("Unable to open the resume database.")
         );
+      };
 
-        const store = transaction.objectStore(STORE_NAME);
-        const getRequest = store.get(RECORD_KEY);
+      request.onupgradeneeded = () => {
+        const db = request.result;
 
-        getRequest.onsuccess = () => {
-          const record = getRequest.result;
-          database.close();
-
-          if (!record) {
-            reject(new Error("Please upload a resume first."));
-            return;
-          }
-
-          const file = record instanceof Blob
-            ? record
-            : record.file || record.blob ||
-              record.resumeFile || record.data;
-
-          if (!(file instanceof Blob)) {
-            reject(new Error("The uploaded PDF could not be read."));
-            return;
-          }
-
-          if (
-            file.type &&
-            file.type !== "application/pdf" &&
-            !file.name?.toLowerCase().endsWith(".pdf")
-          ) {
-            reject(new Error("The uploaded file is not a PDF."));
-            return;
-          }
-
-          resolve({
-            file,
-            fileName:
-              record.name ||
-              record.fileName ||
-              file.name ||
-              "Uploaded resume.pdf"
-          });
-        };
-
-        getRequest.onerror = () => {
-          database.close();
-          reject(new Error("Could not retrieve the uploaded PDF."));
-        };
+        if (!db.objectStoreNames.contains(STORE_NAME)) {
+          db.createObjectStore(STORE_NAME);
+        }
       };
     });
   }
-  // 4. EXTRACT PDF TEXT WITH POSITIONS
 
-  async function extractPDFLayout(file) {
-    if (!window.pdfjsLib) {
-      throw new Error("PDF.js could not be loaded.");
-    }
+  // ==========================================
+  // 4. RETRIEVE UPLOADED RESUME
+  // ==========================================
+
+  async function getUploadedFile() {
+    const db = await openDatabase();
+
+    return new Promise((resolve, reject) => {
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        db.close();
+
+        reject(
+          new Error("Uploaded resume storage was not found.")
+        );
+
+        return;
+      }
+
+      const transaction = db.transaction(
+        STORE_NAME,
+        "readonly"
+      );
+
+      const store = transaction.objectStore(STORE_NAME);
+      const request = store.get(RECORD_KEY);
+
+      request.onsuccess = () => {
+        const record = request.result;
+
+        db.close();
+
+        if (!record) {
+          reject(
+            new Error(
+              "No uploaded resume was found. Please upload your PDF again."
+            )
+          );
+
+          return;
+        }
+
+        let file = record;
+
+        if (!(file instanceof Blob)) {
+          file =
+            record.file ||
+            record.blob ||
+            record.resume ||
+            record.data ||
+            null;
+        }
+
+        if (file instanceof ArrayBuffer) {
+          file = new Blob(
+            [file],
+            { type: "application/pdf" }
+          );
+        }
+
+        if (
+          file &&
+          file.buffer instanceof ArrayBuffer &&
+          !(file instanceof Blob)
+        ) {
+          file = new Blob(
+            [file.buffer],
+            { type: "application/pdf" }
+          );
+        }
+
+        if (!(file instanceof Blob)) {
+          reject(
+            new Error(
+              "The stored resume could not be read as a PDF file."
+            )
+          );
+
+          return;
+        }
+
+        if (file.size === 0) {
+          reject(
+            new Error("The uploaded PDF is empty.")
+          );
+
+          return;
+        }
+
+        resolve({
+          file,
+          fileName:
+            record.fileName ||
+            record.name ||
+            file.name ||
+            "Uploaded Resume.pdf"
+        });
+      };
+
+      request.onerror = () => {
+        db.close();
+
+        reject(
+          request.error ||
+          new Error("Unable to retrieve the uploaded resume.")
+        );
+      };
+    });
+  }
+
+  // ==========================================
+  // 5. LOAD PDF.JS
+  // ==========================================
+
+  function loadPDFJS() {
+    return new Promise((resolve, reject) => {
+      if (window.pdfjsLib) {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+
+        resolve(window.pdfjsLib);
+        return;
+      }
+
+      const script = document.createElement("script");
+
+      script.src =
+        `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.min.js`;
+
+      script.onload = () => {
+        if (!window.pdfjsLib) {
+          reject(
+            new Error("PDF.js could not be initialized.")
+          );
+          return;
+        }
+
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc =
+          `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VERSION}/pdf.worker.min.js`;
+
+        resolve(window.pdfjsLib);
+      };
+
+      script.onerror = () => {
+        reject(
+          new Error("Unable to load the PDF extraction library.")
+        );
+      };
+
+      document.head.appendChild(script);
+    });
+  }
+
+  // ==========================================
+  // 6. EXTRACT TEXT WITH POSITION INFORMATION
+  // ==========================================
+
+  async function extractPDF(file) {
+    const pdfjs = await loadPDFJS();
 
     const buffer = await file.arrayBuffer();
 
-    const pdf = await pdfjsLib.getDocument({
+    const loadingTask = pdfjs.getDocument({
       data: new Uint8Array(buffer)
-    }).promise;
+    });
+
+    const pdf = await loadingTask.promise;
 
     const pages = [];
 
-    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+    for (let pageNumber = 1;
+      pageNumber <= pdf.numPages;
+      pageNumber++) {
+
       const page = await pdf.getPage(pageNumber);
+
       const content = await page.getTextContent();
-      const viewport = page.getViewport({ scale: 1 });
+
+      const viewport = page.getViewport({
+        scale: 1
+      });
 
       const items = content.items
-        .filter(item => item.str && item.str.trim())
+        .filter(item => item.str && clean(item.str))
         .map(item => {
           const transform = item.transform || [];
 
+          const x = transform[4] || 0;
+          const y = transform[5] || 0;
+
+          const fontName = item.fontName || "";
+
           return {
-            text: cleanText(item.str),
-            x: transform[4] || 0,
-            y: transform[5] || 0,
+            text: clean(item.str),
+            x,
+            y,
             width: item.width || 0,
-            height: Math.abs(transform[3]) || 10,
-            fontSize: Math.abs(transform[3]) || 10,
-            fontName: item.fontName || ""
+            height: item.height || 0,
+            fontName,
+            bold: /bold|black|heavy|demi/i.test(fontName),
+            page: pageNumber,
+            pageWidth: viewport.width,
+            pageHeight: viewport.height
           };
         });
 
       pages.push({
+        pageNumber,
         width: viewport.width,
         height: viewport.height,
         items
@@ -221,92 +354,69 @@ document.addEventListener("DOMContentLoaded", () => {
     return pages;
   }
 
-  // 5. RECONSTRUCT LINES AND COLUMNS
+  // ==========================================
+  // 7. GROUP TEXT ITEMS INTO VISUAL LINES
+  // ==========================================
 
-  function reconstructLines(pages) {
+  function buildVisualLines(pages) {
     const allLines = [];
 
-    pages.forEach((page, pageIndex) => {
-      const sortedItems = [...page.items].sort((a, b) => {
-        if (Math.abs(b.y - a.y) > 3) {
+    pages.forEach(page => {
+      const sorted = [...page.items].sort((a, b) => {
+        if (Math.abs(a.y - b.y) > 3) {
           return b.y - a.y;
         }
+
         return a.x - b.x;
       });
 
-      const rows = [];
+      const lines = [];
 
-      sortedItems.forEach(item => {
-        let row = rows.find(
-          candidate => Math.abs(candidate.y - item.y) <= 3
+      sorted.forEach(item => {
+        let line = lines.find(existing =>
+          Math.abs(existing.y - item.y) <= 3
         );
 
-        if (!row) {
-          row = { y: item.y, items: [] };
-          rows.push(row);
+        if (!line) {
+          line = {
+            y: item.y,
+            items: []
+          };
+
+          lines.push(line);
         }
 
-        row.items.push(item);
+        line.items.push(item);
       });
 
-      rows.sort((a, b) => b.y - a.y);
+      lines.sort((a, b) => b.y - a.y);
 
-      rows.forEach(row => {
-        row.items.sort((a, b) => a.x - b.x);
+      lines.forEach(line => {
+        line.items.sort((a, b) => a.x - b.x);
 
-        const segments = [];
-        let current = [];
-        let previousRight = null;
+        const text = line.items
+          .map(item => item.text)
+          .join(" ")
+          .replace(/\s+/g, " ")
+          .trim();
 
-        row.items.forEach(item => {
-          const gap = previousRight === null
-            ? 0
-            : item.x - previousRight;
+        if (!text || isNoise(text)) return;
 
-          const splitThreshold = Math.max(45, page.width * 0.075);
+        allLines.push({
+          text,
+          y: line.y,
+          x: line.items[0]?.x || 0,
+          items: line.items,
+          page: page.pageNumber,
+          pageWidth: page.width,
+          pageHeight: page.height,
 
-          if (current.length && gap > splitThreshold) {
-            segments.push(current);
-            current = [];
-          }
+          bold: line.items.some(item => item.bold),
 
-          current.push(item);
-          previousRight = item.x + item.width;
-        });
-
-        if (current.length) segments.push(current);
-
-        segments.forEach(segment => {
-          const text = cleanText(
-            segment.map(item => item.text).join(" ")
-          );
-
-          if (!text) return;
-
-          const xStart = Math.min(...segment.map(item => item.x));
-          const xEnd = Math.max(
-            ...segment.map(item => item.x + item.width)
-          );
-
-          const fontSize =
-            segment.reduce((sum, item) => sum + item.fontSize, 0) /
-            segment.length;
-
-          const fontName = segment
-            .map(item => item.fontName)
-            .join(" ")
-            .toLowerCase();
-
-          allLines.push({
-            text,
-            xStart,
-            xEnd,
-            center: (xStart + xEnd) / 2,
-            y: row.y,
-            page: pageIndex,
-            fontSize,
-            bold: /bold|black|heavy|semibold/i.test(fontName)
-          });
+          maxFontHeight: Math.max(
+            0,
+            ...line.items.map(item => item.height)
+          )
         });
       });
     });
@@ -314,698 +424,1584 @@ document.addEventListener("DOMContentLoaded", () => {
     return allLines;
   }
 
-  function getRawText(lines) {
-    return lines.map(line => line.text).join("\n");
-  }
+  // ==========================================
+  // END OF PART 1
+  // ==========================================
+  // ==========================================
+  // PART 2: SECTION DETECTION AND ORGANIZATION
+  // ==========================================
 
-  // 6. RESUME SECTION HEADING RECOGNITION
+  const SECTION_DEFINITIONS = {
+    personal: {
+      title: "PERSONAL DETAILS",
+      aliases: [
+        "personal details",
+        "personal information",
+        "contact details",
+        "contact information",
+        "about me"
+      ]
+    },
 
-  const SECTION_ALIASES = {
-    summary: [
-      "professional summary",
-      "profile summary",
-      "career summary",
-      "summary",
-      "profile",
-      "career objective",
-      "objective",
-      "about me"
-    ],
+    summary: {
+      title: "CAREER OBJECTIVE / PROFESSIONAL SUMMARY",
+      aliases: [
+        "career objective",
+        "career objectives",
+        "professional summary",
+        "profile summary",
+        "summary",
+        "objective",
+        "career profile",
+        "about me"
+      ]
+    },
 
-    education: [
-      "education",
-      "educational qualifications",
-      "educational qualification",
-      "academic background",
-      "academic qualifications",
-      "academic qualification"
-    ],
+    education: {
+      title: "EDUCATION",
+      aliases: [
+        "education",
+        "educational qualifications",
+        "academic qualifications",
+        "academic background",
+        "education details",
+        "educational background"
+      ]
+    },
 
-    projects: [
-      "projects",
-      "academic projects",
-      "personal projects",
-      "technical projects",
-      "project experience"
-    ],
+    skills: {
+      title: "SKILLS",
+      aliases: [
+        "skills",
+        "technical skills",
+        "key skills",
+        "core competencies",
+        "technical competencies",
+        "skill set",
+        "competencies"
+      ]
+    },
 
-    experience: [
-      "experience",
-      "work experience",
-      "professional experience",
-      "employment history",
-      "internship experience",
-      "internships"
-    ],
+    projects: {
+      title: "PROJECTS",
+      aliases: [
+        "projects",
+        "academic projects",
+        "personal projects",
+        "project experience",
+        "project details",
+        "key projects"
+      ]
+    },
 
-    training: [
-      "training and certifications",
-      "training certifications",
-      "trainings and certifications",
-      "training",
-      "certifications",
-      "certificates",
-      "courses",
-      "courses and certifications",
-      "professional development"
-    ],
+    openSource: {
+      title: "OPEN-SOURCE PROJECTS & CONTRIBUTIONS",
+      aliases: [
+        "open source",
+        "open-source",
+        "open source contributions",
+        "open-source contributions",
+        "open source projects",
+        "open-source projects",
+        "open source projects and contributions"
+      ]
+    },
 
-    skills: [
-      "technical skills",
-      "skills",
-      "core skills",
-      "key skills",
-      "technical competencies",
-      "competencies"
-    ],
+    experience: {
+      title: "PROFESSIONAL / INTERNSHIP EXPERIENCE",
+      aliases: [
+        "experience",
+        "work experience",
+        "professional experience",
+        "employment history",
+        "internship",
+        "internships",
+        "internship experience",
+        "work history",
+        "professional background"
+      ]
+    },
 
-    extracurricular: [
-      "extra curricular activities",
-      "extracurricular activities",
-      "co curricular activities",
-      "co curricular",
-      "extra curricular",
-      "activities",
-      "clubs and activities"
-    ],
+    responsibility: {
+      title: "POSITIONS OF RESPONSIBILITY",
+      aliases: [
+        "positions of responsibility",
+        "position of responsibility",
+        "leadership experience",
+        "leadership",
+        "extracurricular activities",
+        "extra curricular activities",
+        "co curricular activities",
+        "co-curricular activities",
+        "volunteer experience",
+        "volunteering",
+        "activities and responsibilities"
+      ]
+    },
 
-    responsibility: [
-      "positions of responsibility",
-      "leadership",
-      "leadership experience",
-      "responsibilities"
-    ],
+    certifications: {
+      title: "CERTIFICATIONS & ACHIEVEMENTS",
+      aliases: [
+        "certifications",
+        "certificates",
+        "certification",
+        "trainings and certifications",
+        "training and certifications",
+        "courses and certifications",
+        "courses",
+        "professional certifications"
+      ]
+    },
 
-    achievements: [
-      "achievements",
-      "awards",
-      "honors and awards",
-      "honours and awards"
-    ],
+    achievements: {
+      title: "ACHIEVEMENTS & AWARDS",
+      aliases: [
+        "achievements",
+        "awards",
+        "honors and awards",
+        "honours and awards",
+        "achievements and awards",
+        "awards and achievements",
+        "accomplishments"
+      ]
+    },
 
-    additional: [
-      "additional information",
-      "personal information",
-      "interests",
-      "hobbies",
-      "languages"
-    ]
+    additional: {
+      title: "ADDITIONAL INFORMATION",
+      aliases: [
+        "additional information",
+        "additional details",
+        "other information",
+        "languages",
+        "languages known",
+        "areas of interest",
+        "interests",
+        "hobbies",
+        "personal interests"
+      ]
+    }
   };
 
-  const ALL_HEADINGS = Object.entries(SECTION_ALIASES)
-    .flatMap(([section, aliases]) =>
-      aliases.map(alias => ({
-        section,
-        alias: normalizeHeading(alias)
-      }))
-    )
-    .sort((a, b) => b.alias.length - a.alias.length);
+  const SECTION_ORDER = [
+    "personal",
+    "summary",
+    "education",
+    "skills",
+    "projects",
+    "openSource",
+    "experience",
+    "responsibility",
+    "certifications",
+    "achievements",
+    "additional"
+  ];
 
-  function identifyHeading(lineText) {
-    const normalized = normalizeHeading(lineText);
+  function normalizeHeading(value) {
+    return clean(value)
+      .toLowerCase()
+      .replace(/[•▪●◆■►➤]/g, "")
+      .replace(/&/g, "and")
+      .replace(/[^a-z0-9\s-]/g, " ")
+      .replace(/[-_]+/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    for (const heading of ALL_HEADINGS) {
-      if (normalized === heading.alias) {
-        return heading.section;
-      }
+  function isSectionHeading(line) {
+    if (!line || !line.text) return null;
 
-      if (
-        normalized.startsWith(heading.alias + " ") &&
-        normalized.length - heading.alias.length < 12
-      ) {
-        return heading.section;
+    const normalized = normalizeHeading(line.text);
+
+    if (!normalized || normalized.length > 65) return null;
+
+    for (const key of SECTION_ORDER) {
+      const definition = SECTION_DEFINITIONS[key];
+
+      for (const alias of definition.aliases) {
+        const normalizedAlias = normalizeHeading(alias);
+
+        if (normalized === normalizedAlias) {
+          return key;
+        }
       }
     }
 
     return null;
   }
 
-  function buildSections(lines) {
-    const sections = {};
-    const sectionStarts = [];
+  function isSubsectionHeading(line) {
+    if (!line || !line.text) return null;
 
-    lines.forEach((line, index) => {
-      const section = identifyHeading(line.text);
+    const value = normalizeHeading(line.text);
 
-      if (section) {
-        sectionStarts.push({ section, index });
-      }
-    });
+    const headings = {
+      projects: [
+        "projects",
+        "project",
+        "academic projects",
+        "personal projects"
+      ],
 
-    sectionStarts.forEach((start, position) => {
-      const next = sectionStarts[position + 1];
-      const endIndex = next ? next.index : lines.length;
+      openSource: [
+        "open source",
+        "open source projects",
+        "open source contributions"
+      ],
 
-      const content = lines
-        .slice(start.index + 1, endIndex)
-        .map(line => line.text)
-        .filter(Boolean);
+      certifications: [
+        "certifications",
+        "certificates",
+        "trainings and certifications"
+      ],
 
-      if (!sections[start.section]) {
-        sections[start.section] = [];
-      }
+      achievements: [
+        "achievements",
+        "awards",
+        "achievements and awards"
+      ]
+    };
 
-      sections[start.section].push(...content);
-    });
-
-    return sections;
-  }
-  // 7. PERSONAL DETAILS
-
-  function extractEmail(text) {
-    return text.match(
-      /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
-    )?.[0] || "";
-  }
-
-  function extractPhone(text) {
-    const matches = text.match(
-      /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{2,5}\)?[\s.-]?)?\d{5}[\s.-]?\d{4}/g
-    ) || [];
-
-    return matches.find(match => {
-      const digits = match.replace(/\D/g, "");
-      return digits.length >= 10 && digits.length <= 13;
-    }) || "";
-  }
-
-  function extractLink(text, type) {
-    const pattern = type === "linkedin"
-      ? /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[^\s,)]+/i
-      : /(?:https?:\/\/)?(?:www\.)?github\.com\/[^\s,)]+/i;
-
-    return text.match(pattern)?.[0] || "";
-  }
-
-  function extractName(lines) {
-    const excluded = [
-      "resume",
-      "curriculum vitae",
-      "curriculum",
-      "profile",
-      "contact",
-      "education",
-      "experience",
-      "projects",
-      "skills",
-      "objective",
-      "summary"
-    ];
-
-    const topLines = lines
-      .filter(line => line.page === 0)
-      .sort((a, b) => b.y - a.y)
-      .slice(0, 12);
-
-    const candidates = topLines.filter(line => {
-      const text = line.text;
-
-      if (
-        text.length < 4 ||
-        text.length > 65 ||
-        isEmail(text) ||
-        isContactLine(text) ||
-        isDateLine(text)
-      ) {
-        return false;
-      }
-
-      const normalized = normalizeHeading(text);
-
-      if (excluded.includes(normalized)) return false;
-
-      if (/^\d/.test(text) || /@|https?:\/\//i.test(text)) {
-        return false;
-      }
-
-      const words = text.split(/\s+/);
-
-      return (
-        words.length >= 2 &&
-        words.length <= 5 &&
-        words.every(word => /^[A-Z][A-Za-z.'-]*$/.test(word))
-      );
-    });
-
-    candidates.sort((a, b) => {
-      const scoreA = a.fontSize + (a.bold ? 5 : 0) + a.y * 0.01;
-      const scoreB = b.fontSize + (b.bold ? 5 : 0) + b.y * 0.01;
-
-      return scoreB - scoreA;
-    });
-
-    return candidates[0]?.text || "";
-  }
-
-  function extractLocation(lines) {
-    const firstPage = lines
-      .filter(line => line.page === 0)
-      .sort((a, b) => b.y - a.y);
-
-    for (const line of firstPage.slice(0, 18)) {
-      const match = line.text.match(
-        /(?:location|address|based in|residing in)\s*[:|-]\s*(.+)$/i
-      );
-
-      if (match && !isContactLine(match[1])) {
-        return cleanText(match[1]);
+    for (const [key, aliases] of Object.entries(headings)) {
+      if (aliases.some(alias => normalizeHeading(alias) === value)) {
+        return key;
       }
     }
 
-    for (const line of firstPage.slice(0, 12)) {
-      const text = line.text;
+    return null;
+  }
 
-      if (
-        isContactLine(text) ||
-        isDateLine(text) ||
-        text.length > 45 ||
-        /\b(university|college|school|institute|department|degree)\b/i.test(text)
-      ) {
+  function getLineText(line) {
+    return clean(line && line.text ? line.text : "");
+  }
+
+  function getLinePosition(line) {
+    return {
+      x: Number.isFinite(line.x) ? line.x : 0,
+      y: Number.isFinite(line.y) ? line.y : 0,
+      width: Number.isFinite(line.width) ? line.width : 0,
+      height: Number.isFinite(line.height) ? line.height : 0
+    };
+  }
+
+  function sortVisualLines(lines) {
+    return [...lines].sort((a, b) => {
+      const positionA = getLinePosition(a);
+      const positionB = getLinePosition(b);
+
+      if (Math.abs(positionA.y - positionB.y) > 3) {
+        return positionB.y - positionA.y;
+      }
+
+      return positionA.x - positionB.x;
+    });
+  }
+
+  function getDocumentWidth(lines) {
+    let maximum = 0;
+
+    for (const line of lines) {
+      const position = getLinePosition(line);
+      maximum = Math.max(maximum, position.x + position.width);
+    }
+
+    return maximum;
+  }
+
+  function detectColumnLayout(lines) {
+    if (!lines || lines.length < 6) {
+      return {
+        isTwoColumn: false,
+        splitX: null
+      };
+    }
+
+    const pageWidth = getDocumentWidth(lines);
+
+    if (!pageWidth) {
+      return {
+        isTwoColumn: false,
+        splitX: null
+      };
+    }
+
+    const leftLines = [];
+    const rightLines = [];
+
+    for (const line of lines) {
+      const position = getLinePosition(line);
+      const center = position.x + position.width / 2;
+
+      if (center < pageWidth * 0.47) {
+        leftLines.push(line);
+      } else if (center > pageWidth * 0.53) {
+        rightLines.push(line);
+      }
+    }
+
+    if (leftLines.length < 3 || rightLines.length < 3) {
+      return {
+        isTwoColumn: false,
+        splitX: null
+      };
+    }
+
+    const leftMaximum = Math.max(
+      ...leftLines.map(line => {
+        const position = getLinePosition(line);
+        return position.x + position.width;
+      })
+    );
+
+    const rightMinimum = Math.min(
+      ...rightLines.map(line => getLinePosition(line).x)
+    );
+
+    const gap = rightMinimum - leftMaximum;
+
+    if (gap < pageWidth * 0.025) {
+      return {
+        isTwoColumn: false,
+        splitX: null
+      };
+    }
+
+    return {
+      isTwoColumn: true,
+      splitX: (leftMaximum + rightMinimum) / 2
+    };
+  }
+
+  function splitVisualColumns(lines) {
+    const layout = detectColumnLayout(lines);
+
+    if (!layout.isTwoColumn) {
+      return {
+        isTwoColumn: false,
+        left: sortVisualLines(lines),
+        right: []
+      };
+    }
+
+    const left = [];
+    const right = [];
+
+    for (const line of lines) {
+      const position = getLinePosition(line);
+      const center = position.x + position.width / 2;
+
+      if (center < layout.splitX) {
+        left.push(line);
+      } else {
+        right.push(line);
+      }
+    }
+
+    return {
+      isTwoColumn: true,
+      left: sortVisualLines(left),
+      right: sortVisualLines(right)
+    };
+  }
+
+  function createEmptySectionMap() {
+    const sections = {};
+
+    for (const key of SECTION_ORDER) {
+      sections[key] = [];
+    }
+
+    return sections;
+  }
+
+  function detectSections(lines) {
+    const sections = createEmptySectionMap();
+
+    let currentSection = null;
+
+    const sortedLines = sortVisualLines(lines);
+
+    for (const line of sortedLines) {
+      const text = getLineText(line);
+
+      if (!text || isNoise(text)) continue;
+
+      const detectedHeading = isSectionHeading(line);
+
+      if (detectedHeading) {
+        currentSection = detectedHeading;
         continue;
       }
 
-      if (
-        /^[A-Z][A-Za-z .'-]+(?:,\s*[A-Z][A-Za-z .'-]+)?$/.test(text) &&
-        text.split(/\s+/).length <= 5
-      ) {
-        return text;
+      if (!currentSection) continue;
+
+      sections[currentSection].push(line);
+    }
+
+    return sections;
+  }
+
+  function getSectionText(sectionLines) {
+    if (!Array.isArray(sectionLines)) return "";
+
+    return sectionLines
+      .map(getLineText)
+      .filter(Boolean)
+      .join("\n")
+      .trim();
+  }
+
+  function getSectionLines(sectionMap, sectionName) {
+    if (!sectionMap || !Array.isArray(sectionMap[sectionName])) {
+      return [];
+    }
+
+    return sectionMap[sectionName];
+  }
+
+  function getFirstMatchingSection(sectionMap, sectionNames) {
+    for (const name of sectionNames) {
+      const lines = getSectionLines(sectionMap, name);
+
+      if (lines.length) return lines;
+    }
+
+    return [];
+  }
+
+  function groupLinesByColumn(lines) {
+    const columns = splitVisualColumns(lines);
+
+    return {
+      isTwoColumn: columns.isTwoColumn,
+      left: columns.left,
+      right: columns.right
+    };
+  }
+
+  function removeDuplicateLines(lines) {
+    const seen = new Set();
+
+    return lines.filter(line => {
+      const text = normalizeHeading(getLineText(line));
+
+      if (!text || seen.has(text)) return false;
+
+      seen.add(text);
+      return true;
+    });
+  }
+
+  // ==========================================
+  // END OF PART 2
+  // ==========================================
+  // ==========================================
+  // PART 3: DATA EXTRACTION
+  // ==========================================
+
+  function findLabelValue(lines, labels) {
+    const normalizedLabels = labels.map(normalizeHeading);
+
+    for (let i = 0; i < lines.length; i++) {
+      const current = getLineText(lines[i]);
+
+      if (!current) continue;
+
+      const separatorIndex = current.search(/[:：]/);
+
+      if (separatorIndex !== -1) {
+        const label = normalizeHeading(current.slice(0, separatorIndex));
+        const value = clean(current.slice(separatorIndex + 1));
+
+        if (normalizedLabels.includes(label) && value) {
+          return value;
+        }
+      }
+
+      const normalizedCurrent = normalizeHeading(current);
+
+      if (normalizedLabels.includes(normalizedCurrent)) {
+        const next = lines[i + 1];
+
+        if (next) {
+          const nextValue = getLineText(next);
+
+          if (nextValue && !isSectionHeading(next)) {
+            return nextValue;
+          }
+        }
       }
     }
 
     return "";
   }
 
-  // 8. EDUCATION FORMATTING
+  function extractEmailFromLines(lines) {
+    for (const line of lines) {
+      const match = getLineText(line).match(
+        /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
+      );
 
-  function formatEducation(lines) {
-    if (!lines.length) return "";
+      if (match) return match[0];
+    }
 
-    const cleaned = lines.map(cleanText).filter(Boolean);
+    return "";
+  }
 
-    const entries = [];
-    let current = [];
+  function extractPhoneFromLines(lines) {
+    for (const line of lines) {
+      const matches = getLineText(line).match(
+        /(?:\+?\d[\d\s().-]{7,}\d)/g
+      );
 
-    const qualificationPattern =
-      /\b(b\.?\s?tech|bachelor|b\.?\s?e\.?|b\.?\s?sc|m\.?\s?tech|master|diploma|senior secondary|higher secondary|class\s*xii|class\s*12|class\s*x|class\s*10|sslc|hsc|undergraduate|postgraduate|ph\.?\s?d)\b/i;
+      if (!matches) continue;
 
-    cleaned.forEach(line => {
-      const startsNewEntry = qualificationPattern.test(line);
+      for (const match of matches) {
+        const digits = match.replace(/\D/g, "");
 
-      if (startsNewEntry && current.length) {
-        entries.push(current);
-        current = [];
+        if (digits.length >= 10 && digits.length <= 15) {
+          return clean(match);
+        }
       }
-
-      current.push(line);
-    });
-
-    if (current.length) entries.push(current);
-
-    return entries
-      .map(entry => entry.join("\n"))
-      .join("\n\n");
-  }
-
-  // 9. PROJECT SEPARATION
-
-  function isLikelyProjectTitle(line) {
-    const text = line.text;
-
-    if (
-      !text ||
-      text.length < 5 ||
-      text.length > 100 ||
-      isDateLine(text) ||
-      isContactLine(text)
-    ) {
-      return false;
     }
 
-    if (
-      /^(developed|implemented|created|designed|built|used|worked|responsible|technologies|tools)\b/i.test(text)
-    ) {
-      return false;
+    return "";
+  }
+
+  function extractURLByType(lines, type) {
+    const patterns = {
+      linkedin: /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/[^\s,;]+/i,
+      github: /(?:https?:\/\/)?(?:www\.)?github\.com\/[^\s,;]+/i,
+      portfolio: /(?:https?:\/\/)?[^\s,;]+\.(?:dev|me|io|com|in|net)\/?[^\s,;]*/i
+    };
+
+    const pattern = patterns[type];
+
+    if (!pattern) return "";
+
+    for (const line of lines) {
+      const match = getLineText(line).match(pattern);
+
+      if (match) return match[0].replace(/[.)]+$/, "");
     }
 
-    return (
-      line.bold ||
-      line.fontSize >= 11 ||
-      /^[A-Z0-9][A-Za-z0-9 :&'()/-]+$/.test(text)
-    );
+    return "";
   }
 
-  function formatProjects(lines) {
-    if (!lines.length) return "";
+  function extractNameFromLines(lines, email, phone) {
+    const excluded = [
+      "resume",
+      "curriculum vitae",
+      "cv",
+      "profile",
+      "personal details",
+      "contact details",
+      "contact information"
+    ];
 
-    const projectLines = lines
-      .map((text, index) => ({
-        text: cleanText(text),
-        index
-      }))
-      .filter(line => line.text);
+    const candidates = lines
+      .filter(line => {
+        const value = getLineText(line);
 
-    const titleCandidates = [];
+        if (!value || value.length > 65) return false;
+        if (isNoise(value)) return false;
+        if (isSectionHeading(line)) return false;
+        if (excluded.includes(normalizeHeading(value))) return false;
+        if (email && value.includes(email)) return false;
+        if (phone && value.includes(phone)) return false;
+        if (/@/.test(value)) return false;
+        if (/https?:\/\//i.test(value)) return false;
+        if (/\d{5,}/.test(value)) return false;
 
-    projectLines.forEach((line, index) => {
-      if (isLikelyProjectTitle({
-        text: line.text,
-        bold: false,
-        fontSize: 12
-      })) {
-        titleCandidates.push(index);
-      }
-    });
+        return /^[A-Za-z][A-Za-z .'-]*$/.test(value);
+      })
+      .slice(0, 12);
 
-    titleCandidates.forEach(index => {
-      const next = projectLines[index + 1];
+    if (!candidates.length) return "";
 
-      if (next && isDateLine(next.text)) {
-        projectLines[index].isProjectTitle = true;
-      }
-    });
+    const boldCandidate = candidates.find(line => line.bold);
 
-    titleCandidates.forEach(index => {
-      const line = projectLines[index];
-      const next = projectLines[index + 1];
-      const previous = projectLines[index - 1];
+    if (boldCandidate) return getLineText(boldCandidate);
 
-      if (
-        (next && isDateLine(next.text)) ||
-        (previous && isDateLine(previous.text))
-      ) {
-        line.isProjectTitle = true;
-      }
-    });
-
-    if (!projectLines.some(line => line.isProjectTitle)) {
-      return projectLines.map(line => line.text).join("\n");
-    }
-
-    const entries = [];
-    let current = [];
-
-    projectLines.forEach(line => {
-      if (line.isProjectTitle && current.length) {
-        entries.push(current);
-        current = [];
-      }
-
-      current.push(line.text);
-    });
-
-    if (current.length) entries.push(current);
-
-    return entries
-      .map(entry => entry.join("\n"))
-      .join("\n\n");
+    return getLineText(candidates[0]);
   }
 
-  // 10. OTHER SECTION FORMATTING
+  function extractLocationFromLines(lines) {
+    const labels = [
+      "location",
+      "address",
+      "current location",
+      "residence",
+      "based in"
+    ];
 
-  function formatListSection(lines) {
-    if (!lines.length) return "";
+    const labelled = findLabelValue(lines, labels);
 
-    return lines.map(cleanText).filter(Boolean).join("\n");
+    if (labelled) return labelled;
+
+    // Do not guess a location from a college, company,
+    // training provider, certification provider or university.
+    // An unlabelled location is intentionally left undetected.
+    return "";
   }
 
-  function extractSkills(lines) {
-    return formatListSection(lines);
-  }
-  // 11. CREATE ADDITIONAL SECTION CARDS
+  function extractPersonalDetails(lines) {
+    const email = extractEmailFromLines(lines);
+    const phone = extractPhoneFromLines(lines);
 
-  function findSectionContainer() {
-    return (
-      document.querySelector(".details-grid") ||
-      document.querySelector(".details-container") ||
-      document.querySelector(".extracted-details") ||
-      document.querySelector(".details-content") ||
-      elements.experience?.parentElement?.parentElement ||
-      elements.education?.parentElement?.parentElement ||
-      document.querySelector("main")
-    );
-  }
-
-  function createExtraSection(id, heading, content) {
-    if (!content) return;
-
-    const existing = document.getElementById(id);
-
-    if (existing) {
-      setText(existing, content);
-      return;
-    }
-
-    const container = findSectionContainer();
-    if (!container) return;
-
-    const card = document.createElement("section");
-    card.id = id;
-    card.className = "extracted-extra-section";
-
-    card.style.padding = "18px";
-    card.style.marginTop = "16px";
-    card.style.borderRadius = "12px";
-    card.style.background = "#ffffff";
-    card.style.border = "1px solid #e7e1f5";
-
-    const title = document.createElement("h3");
-    title.textContent = heading;
-    title.style.margin = "0 0 12px";
-    title.style.fontSize = "16px";
-
-    const body = document.createElement("p");
-    body.textContent = content;
-    body.style.margin = "0";
-    body.style.whiteSpace = "pre-line";
-    body.style.lineHeight = "1.7";
-    body.style.overflowWrap = "anywhere";
-
-    card.append(title, body);
-    container.appendChild(card);
-  }
-
-  // 12. DISPLAY EXTRACTED INFORMATION
-
-  function displayData(data) {
-    setText(elements.name, data.fullName);
-    setText(elements.fullName, data.fullName);
-    setText(elements.email, data.email);
-    setText(elements.phone, data.phone);
-    setText(elements.location, data.location);
-    setText(elements.linkedin, data.linkedin);
-    setText(elements.github, data.github);
-
-    setText(elements.summary, data.summary);
-    setText(elements.education, data.education);
-    setText(elements.projects, data.projects);
-    setText(elements.experience, data.experience);
-    setText(elements.skills, data.skills);
-
-    createExtraSection(
-      "trainingCertificationEntry",
-      "Training & Certifications",
-      data.training
-    );
-
-    createExtraSection(
-      "extracurricularEntry",
-      "Extracurricular Activities",
-      data.extracurricular
-    );
-
-    createExtraSection(
-      "responsibilityEntry",
-      "Positions of Responsibility",
-      data.responsibility
-    );
-
-    createExtraSection(
-      "achievementsEntry",
-      "Achievements & Awards",
-      data.achievements
-    );
-
-    createExtraSection(
-      "additionalInformationEntry",
-      "Additional Information",
-      data.additional
-    );
-
-    if (elements.detailsCount) {
-      const count = [
-        data.fullName,
-        data.email,
-        data.phone,
-        data.location,
-        data.linkedin,
-        data.github,
-        data.summary,
-        data.education,
-        data.projects,
-        data.experience,
-        data.training,
-        data.skills,
-        data.extracurricular,
-        data.responsibility,
-        data.achievements,
-        data.additional
-      ].filter(Boolean).length;
-
-      elements.detailsCount.textContent = count;
-    }
-
-    if (elements.status) {
-      elements.status.textContent = "Extraction completed";
-    }
-  }
-
-  // 13. BUILD EXTRACTED DATA
-
-  function buildExtractedData(
-    lines,
-    sections,
-    rawText,
-    fileName,
-    fileSize
-  ) {
-    const email = extractEmail(rawText);
-    const phone = extractPhone(rawText);
-    const linkedin = extractLink(rawText, "linkedin");
-    const github = extractLink(rawText, "github");
-
-    const fullName = extractName(lines);
-    const location = extractLocation(lines);
+    const personalLines = lines.slice(0, 18);
 
     return {
-      fullName,
-      email,
-      phone,
-      location,
-      linkedin,
-      github,
+      fullName:
+        findLabelValue(lines, ["full name", "name"]) ||
+        extractNameFromLines(personalLines, email, phone),
 
-      summary: formatListSection(sections.summary || []),
-      education: formatEducation(sections.education || []),
-      projects: formatProjects(sections.projects || []),
-      experience: formatListSection(sections.experience || []),
-      training: formatListSection(sections.training || []),
-      skills: extractSkills(sections.skills || []),
+      email:
+        findLabelValue(lines, ["email", "email address", "e-mail"]) ||
+        email,
 
-      extracurricular: formatListSection(
-        sections.extracurricular || []
-      ),
+      phone:
+        findLabelValue(lines, ["phone", "phone number", "mobile", "contact number"]) ||
+        phone,
 
-      responsibility: formatListSection(
-        sections.responsibility || []
-      ),
+      location: extractLocationFromLines(lines),
 
-      achievements: formatListSection(
-        sections.achievements || []
-      ),
+      linkedin:
+        findLabelValue(lines, ["linkedin", "linkedin profile"]) ||
+        extractURLByType(lines, "linkedin"),
 
-      additional: formatListSection(
-        sections.additional || []
-      ),
+      github:
+        findLabelValue(lines, ["github", "github profile"]) ||
+        extractURLByType(lines, "github"),
 
-      rawText,
-      fileName,
-      fileSize,
-      extractedAt: new Date().toISOString()
+      portfolio:
+        findLabelValue(lines, ["portfolio", "portfolio website"]) ||
+        "",
+
+      blog:
+        findLabelValue(lines, ["blog", "personal blog", "website"]) ||
+        "",
+
+      profilePhoto: NOT_DETECTED
     };
   }
 
-  // 14. MAIN EXTRACTION PROCESS
+  function extractSummary(sectionMap, allLines) {
+    const summaryLines = getSectionLines(sectionMap, "summary");
 
-  async function startExtraction() {
-    disableContinue();
-    showMessage("Reading your uploaded resume...");
-
-    try {
-      const uploaded = await getUploadedResume();
-
-      if (elements.uploadedFileName) {
-        elements.uploadedFileName.textContent = uploaded.fileName;
-      }
-
-      if (elements.uploadedFileSize) {
-        elements.uploadedFileSize.textContent =
-          formatFileSize(uploaded.file.size);
-      }
-
-      showMessage("Extracting text and identifying resume sections...");
-
-      const pages = await extractPDFLayout(uploaded.file);
-      const lines = reconstructLines(pages);
-      const rawText = getRawText(lines);
-
-      if (!rawText.trim()) {
-        throw new Error(
-          "No selectable text was found. This may be a scanned PDF. OCR support is required."
-        );
-      }
-
-      const sections = buildSections(lines);
-
-      extractedData = buildExtractedData(
-        lines,
-        sections,
-        rawText,
-        uploaded.fileName,
-        uploaded.file.size
-      );
-
-      displayData(extractedData);
-
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(extractedData)
-      );
-
-      enableContinue();
-
-      showMessage(
-        "Resume details extracted. Please review them carefully before continuing."
-      );
-
-    } catch (error) {
-      console.error("CareerFit extraction error:", error);
-
-      extractedData = null;
-      sessionStorage.removeItem(STORAGE_KEY);
-
-      showMessage(
-        error.message ||
-        "Something went wrong while extracting your resume.",
-        true
-      );
-
-      disableContinue();
+    if (summaryLines.length) {
+      return getSectionText(summaryLines);
     }
+
+    const labelled = findLabelValue(allLines, [
+      "career objective",
+      "professional summary",
+      "objective",
+      "profile summary"
+    ]);
+
+    return labelled || "";
   }
 
-  // 15. CONTINUE TO EDIT RESUME
+  function classifyEducationLevel(text) {
+    const value = normalizeHeading(text);
 
-  if (elements.continueButton) {
-    elements.continueButton.addEventListener("click", event => {
-      if (!extractedData) {
-        event.preventDefault();
-        showMessage(
-          "Please wait until resume extraction is completed.",
-          true
+    if (/\b(phd|doctorate|doctoral)\b/.test(value)) return "PhD";
+    if (/\b(postgraduate|post graduate|masters|master of|mtech|mba|msc|ma)\b/.test(value)) {
+      return "Postgraduate";
+    }
+    if (/\b(undergraduate|btech|b e|b e |bachelor|bsc|bca|degree)\b/.test(value)) {
+      return "Undergraduate";
+    }
+    if (/\b(diploma)\b/.test(value)) return "Diploma";
+    if (/\b(12th|xii|higher secondary|senior secondary|plus two|hss)\b/.test(value)) {
+      return "12th";
+    }
+    if (/\b(10th|x|sslc|secondary school)\b/.test(value)) return "10th";
+
+    return NOT_DETECTED;
+  }
+
+  function extractEducationEntries(lines) {
+    if (!lines.length) return [];
+
+    const entries = [];
+    let current = [];
+
+    const datePattern =
+      /\b(?:19|20)\d{2}\b(?:\s*[-–—to]+\s*(?:present|current|(?:19|20)\d{2}))?/i;
+
+    function saveCurrent() {
+      const content = current.map(getLineText).filter(Boolean);
+
+      if (!content.length) return;
+
+      const combined = content.join(" | ");
+
+      const years = combined.match(
+        /\b(?:19|20)\d{2}\b/g
+      ) || [];
+
+      const cgpa = combined.match(
+        /\b(?:CGPA|GPA|percentage|percent|score)\s*[:=-]?\s*\d+(?:\.\d+)?\s*(?:\/\s*\d+|%)?/i
+      );
+
+      const degreeLine = content.find(text =>
+        /\b(btech|b\.tech|bachelor|b\.e|bca|bsc|mtech|mba|msc|diploma|higher secondary|senior secondary|sslc|12th|10th|phd)\b/i.test(text)
+      ) || "";
+
+      const institutionLine = content.find(text =>
+        /\b(college|university|school|institute|institution|academy)\b/i.test(text)
+      ) || "";
+
+      entries.push({
+        educationLevel: classifyEducationLevel(degreeLine || combined),
+        institutionName: institutionLine || NOT_DETECTED,
+        boardUniversity: NOT_DETECTED,
+        courseDegree: degreeLine || NOT_DETECTED,
+        specialization: NOT_DETECTED,
+        startYear: years.length > 1 ? years[0] : NOT_DETECTED,
+        endYear: years.length ? years[years.length - 1] : NOT_DETECTED,
+        cgpaPercentage: cgpa ? cgpa[0] : NOT_DETECTED,
+        rawText: combined
+      });
+
+      current = [];
+    }
+
+    for (let i = 0; i < lines.length; i++) {
+      const text = getLineText(lines[i]);
+
+      if (!text) continue;
+
+      const isNewEntry =
+        current.length > 0 &&
+        (
+          datePattern.test(text) ||
+          /\b(btech|b\.tech|bachelor|bca|bsc|mtech|mba|msc|diploma|higher secondary|senior secondary|sslc)\b/i.test(text)
+        ) &&
+        current.some(item =>
+          /\b(?:19|20)\d{2}\b/.test(getLineText(item))
         );
-        return;
+
+      if (isNewEntry) saveCurrent();
+
+      current.push(lines[i]);
+    }
+
+    saveCurrent();
+
+    return entries;
+  }
+
+  function extractSkills(lines) {
+    const result = {
+      programmingLanguages: [],
+      webTechnologies: [],
+      databases: [],
+      frameworksLibraries: [],
+      toolsPlatforms: [],
+      softSkills: [],
+      otherSkills: []
+    };
+
+    const categories = [
+      {
+        key: "programmingLanguages",
+        pattern: /\b(java|python|c\+\+|c programming|javascript|typescript|c#|ruby|php|kotlin|swift|go|rust)\b/i
+      },
+      {
+        key: "webTechnologies",
+        pattern: /\b(html|html5|css|css3|javascript|react|angular|vue|node\.?js|bootstrap|tailwind)\b/i
+      },
+      {
+        key: "databases",
+        pattern: /\b(sql|mysql|postgresql|mongodb|oracle|sqlite|firebase|redis)\b/i
+      },
+      {
+        key: "frameworksLibraries",
+        pattern: /\b(spring|django|flask|express|react|tensorflow|pytorch|pandas|numpy|streamlit)\b/i
+      },
+      {
+        key: "toolsPlatforms",
+        pattern: /\b(git|github|docker|linux|windows|vscode|visual studio|arduino|aws|azure|figma)\b/i
+      },
+      {
+        key: "softSkills",
+        pattern: /\b(communication|leadership|teamwork|problem solving|adaptability|time management|creativity|collaboration)\b/i
+      }
+    ];
+
+    const source = lines.map(getLineText).join(", ");
+
+    const items = source
+      .split(/[,;|•\n]+/)
+      .map(clean)
+      .filter(Boolean);
+
+    for (const item of items) {
+      let matched = false;
+
+      for (const category of categories) {
+        if (category.pattern.test(item)) {
+          result[category.key].push(item);
+          matched = true;
+          break;
+        }
       }
 
-      sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(extractedData)
+      if (!matched) result.otherSkills.push(item);
+    }
+
+    for (const key of Object.keys(result)) {
+      result[key] = unique(result[key]);
+    }
+
+    return result;
+  }
+
+  function splitProjectBlocks(lines) {
+    if (!lines.length) return [];
+
+    const columns = groupLinesByColumn(lines);
+
+    const sourceGroups = columns.isTwoColumn
+      ? [columns.left, columns.right]
+      : [sortVisualLines(lines)];
+
+    const blocks = [];
+
+    for (const group of sourceGroups) {
+      let current = [];
+
+      function saveBlock() {
+        if (!current.length) return;
+
+        const content = current.map(getLineText).filter(Boolean);
+
+        if (content.length) blocks.push(content);
+
+        current = [];
+      }
+
+      for (const line of group) {
+        const text = getLineText(line);
+
+        if (!text) continue;
+
+        const datePresent =
+          /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+\d{4}\b/i.test(text) ||
+          /\b(?:19|20)\d{2}\s*[-–—]\s*(?:present|current|(?:19|20)\d{2})\b/i.test(text);
+
+        const titleLike =
+          line.bold === true ||
+          (
+            text.length < 95 &&
+            /^[A-Z0-9][A-Z0-9\s&:+()./'-]{4,}$/.test(text)
+          );
+
+        const hasContent = current.some(item =>
+          getLineText(item).length > 20
+        );
+
+        if (current.length && titleLike && hasContent) {
+          saveBlock();
+        }
+
+        current.push(line);
+
+        if (datePresent && current.length > 1) {
+          // Keep date with the project heading.
+          // Do not split the project at its date.
+        }
+      }
+
+      saveBlock();
+    }
+
+    return blocks;
+  }
+
+  function extractProjectTitle(block) {
+    if (!block.length) return "";
+
+    const candidate = block.find(text => {
+      if (text.length > 120) return false;
+
+      return (
+        /^[A-Z0-9][A-Z0-9\s&:+()./'-]{4,}$/.test(text) ||
+        /\bproject\b/i.test(text)
       );
+    });
+
+    return candidate || block[0] || "";
+  }
+
+  function extractProjectDate(block) {
+    const text = block.join(" ");
+
+    const match = text.match(
+      /\b(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}|\d{1,2}[/-]\d{4}|(?:19|20)\d{2})\s*(?:[-–—]\s*(?:Present|Current|(?:19|20)\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}))?/i
+    );
+
+    return match ? match[0] : NOT_DETECTED;
+  }
+
+  function extractProjectTechnologies(text) {
+    const match = text.match(
+      /(?:technologies|tech stack|tools used|developed using|built using)\s*[:=-]\s*([^.;\n]+)/i
+    );
+
+    return match ? clean(match[1]) : NOT_DETECTED;
+  }
+
+  function extractProjects(lines) {
+    const blocks = splitProjectBlocks(lines);
+
+    return blocks
+      .map(block => {
+        const title = extractProjectTitle(block);
+        const rawText = block.join("\n");
+
+        return {
+          projectName: title || NOT_DETECTED,
+          projectType: NOT_DETECTED,
+          technologiesUsed: extractProjectTechnologies(rawText),
+          projectURL: NOT_DETECTED,
+          projectDescription: block
+            .filter(text => text !== title)
+            .join(" ") || NOT_DETECTED,
+          role: NOT_DETECTED,
+          outcome: NOT_DETECTED,
+          date: extractProjectDate(block),
+          rawText
+        };
+      })
+      .filter(project =>
+        project.rawText &&
+        project.rawText.length > 5
+      );
+  }
+
+  // ==========================================
+  // END OF PART 3
+  // ==========================================
+// ==========================================
+  // PART 4: REMAINING EXTRACTION, RENDERING
+  // AND INITIALIZATION
+  // ==========================================
+
+  function extractOpenSourceProjects(lines) {
+    const blocks = splitProjectBlocks(lines);
+
+    return blocks.map(block => {
+      const rawText = block.join("\n");
+
+      const urlMatch = rawText.match(
+        /https?:\/\/[^\s]+/i
+      );
+
+      const organizationMatch = rawText.match(
+        /(?:organization|organisation|company)\s*[:=-]\s*([^\n]+)/i
+      );
+
+      const contributionMatch = rawText.match(
+        /(?:contribution|contribution type)\s*[:=-]\s*([^\n]+)/i
+      );
+
+      return {
+        repositoryName: extractProjectTitle(block) || NOT_DETECTED,
+        organization: organizationMatch ? clean(organizationMatch[1]) : NOT_DETECTED,
+        projectURL: urlMatch ? urlMatch[0] : NOT_DETECTED,
+        contributionType: contributionMatch ? clean(contributionMatch[1]) : NOT_DETECTED,
+        technologiesUsed: extractProjectTechnologies(rawText),
+        description: rawText,
+        outcome: NOT_DETECTED,
+        rawText
+      };
     });
   }
 
-  // 16. START
+  function extractExperience(lines) {
+    if (!lines.length) return [];
 
-  disableContinue();
-  startExtraction();
+    const blocks = splitProjectBlocks(lines);
 
-});
+    return blocks.map(block => {
+      const rawText = block.join("\n");
+
+      const dateMatch = rawText.match(
+        /\b(?:(?:19|20)\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4})\s*(?:[-–—]\s*(?:Present|Current|(?:19|20)\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4}))?/i
+      );
+
+      const title = block[0] || "";
+
+      return {
+        company: NOT_DETECTED,
+        position: title || NOT_DETECTED,
+        employmentType: /\bintern(ship)?\b/i.test(rawText) ? "Internship" : NOT_DETECTED,
+        startDate: dateMatch ? dateMatch[0].split(/[-–—]/)[0].trim() : NOT_DETECTED,
+        endDate: dateMatch && /[-–—]/.test(dateMatch[0])
+          ? dateMatch[0].split(/[-–—]/).slice(1).join("-").trim()
+          : NOT_DETECTED,
+        responsibilities: block.slice(1).join(" ") || NOT_DETECTED,
+        rawText
+      };
+    });
+  }
+
+  function extractResponsibilities(lines) {
+    if (!lines.length) return [];
+
+    const blocks = splitProjectBlocks(lines);
+
+    return blocks.map(block => ({
+      designation: block[0] || NOT_DETECTED,
+      organization: NOT_DETECTED,
+      startDate: NOT_DETECTED,
+      endDate: NOT_DETECTED,
+      contributions: block.slice(1).join(" ") || NOT_DETECTED,
+      rawText: block.join("\n")
+    }));
+  }
+
+  function extractCertifications(lines) {
+    if (!lines.length) return [];
+
+    const blocks = splitProjectBlocks(lines);
+
+    return blocks.map(block => {
+      const rawText = block.join("\n");
+
+      const dateMatch = rawText.match(
+        /\b(?:(?:19|20)\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{4})\b/i
+      );
+
+      const organizationMatch = rawText.match(
+        /(?:issued by|issuing organization|provider|organization)\s*[:=-]\s*([^\n]+)/i
+      );
+
+      const urlMatch = rawText.match(/https?:\/\/[^\s]+/i);
+
+      return {
+        certificationName: block[0] || NOT_DETECTED,
+        issuingOrganization: organizationMatch ? clean(organizationMatch[1]) : NOT_DETECTED,
+        date: dateMatch ? dateMatch[0] : NOT_DETECTED,
+        certificateURL: urlMatch ? urlMatch[0] : NOT_DETECTED,
+        description: block.slice(1).join(" ") || NOT_DETECTED
+      };
+    });
+  }
+
+  function extractAchievements(lines) {
+    if (!lines.length) return [];
+
+    return splitProjectBlocks(lines).map(block => ({
+      achievementName: block[0] || NOT_DETECTED,
+      awardingBody: NOT_DETECTED,
+      date: extractProjectDate(block),
+      description: block.slice(1).join(" ") || NOT_DETECTED
+    }));
+  }
+
+  function extractAdditionalInformation(lines) {
+    const rawText = getSectionText(lines);
+
+    const languages = findLabelValue(lines, [
+      "languages",
+      "languages known",
+      "language proficiency"
+    ]);
+
+    const interests = findLabelValue(lines, [
+      "areas of interest",
+      "interests",
+      "areas of expertise"
+    ]);
+
+    return {
+      languagesKnown: languages || NOT_DETECTED,
+      areasOfInterest: interests || NOT_DETECTED,
+      otherInformation: rawText || NOT_DETECTED
+    };
+  }
+
+  function formatValue(value) {
+    if (Array.isArray(value)) {
+      return value.length
+        ? value.map(item => clean(item)).filter(Boolean).join(", ")
+        : NOT_DETECTED;
+    }
+
+    if (value === null || value === undefined || value === "") {
+      return NOT_DETECTED;
+    }
+
+    return String(value);
+  }
+
+  function renderField(label, value, optional = false) {
+    const displayValue = formatValue(value);
+
+    return `
+      <div class="extracted-field">
+        <strong>${escapeHTML(label)}${optional ? " (Optional)" : ""}:</strong>
+        <span>${escapeHTML(displayValue)}</span>
+      </div>
+    `;
+  }
+
+  function renderRecord(title, fields) {
+    return `
+      <div class="extracted-record">
+        <h4>${escapeHTML(title)}</h4>
+        ${fields.join("")}
+      </div>
+    `;
+  }
+
+  function renderArraySection(items, title, fieldDefinitions) {
+    if (!items || !items.length) {
+      return renderRecord(title, [
+        renderField("Details", NOT_DETECTED)
+      ]);
+    }
+
+    return items.map((item, index) => {
+      const fields = fieldDefinitions.map(field =>
+        renderField(
+          field.label,
+          item[field.key],
+          Boolean(field.optional)
+        )
+      );
+
+      return renderRecord(
+        `${title} ${index + 1}`,
+        fields
+      );
+    }).join("");
+  }
+
+  function renderStandardizedSections(data) {
+    const personal = data.personalDetails;
+    const skills = data.skills;
+    const education = data.education;
+    const projects = data.projects;
+    const openSource = data.openSource;
+    const experience = data.experience;
+    const responsibilities = data.responsibilities;
+    const certifications = data.certifications;
+    const achievements = data.achievements;
+    const additional = data.additionalInformation;
+
+    const sections = [];
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>1. PERSONAL DETAILS</h3>
+        ${renderField("Full Name", personal.fullName)}
+        ${renderField("Email Address", personal.email)}
+        ${renderField("Phone Number", personal.phone)}
+        ${renderField("Location", personal.location)}
+        ${renderField("LinkedIn Profile", personal.linkedin, true)}
+        ${renderField("GitHub Profile", personal.github, true)}
+        ${renderField("Portfolio Website", personal.portfolio, true)}
+        ${renderField("Personal Blog", personal.blog, true)}
+        ${renderField("Profile Photo", personal.profilePhoto, true)}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>2. CAREER OBJECTIVE / PROFESSIONAL SUMMARY</h3>
+        ${renderField("Career Objective / Professional Summary", data.summary)}
+        ${renderField("Description", data.summary)}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>3. EDUCATION</h3>
+        ${renderArraySection(education, "Education", [
+          { label: "Education Level", key: "educationLevel" },
+          { label: "Institution Name", key: "institutionName" },
+          { label: "Board / University", key: "boardUniversity" },
+          { label: "Course / Degree", key: "courseDegree" },
+          { label: "Specialization", key: "specialization" },
+          { label: "Start Year", key: "startYear" },
+          { label: "End / Completion Year", key: "endYear" },
+          { label: "CGPA / Percentage", key: "cgpaPercentage" }
+        ])}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>4. SKILLS</h3>
+        ${renderField("Programming Languages", skills.programmingLanguages)}
+        ${renderField("Web Technologies", skills.webTechnologies)}
+        ${renderField("Databases", skills.databases)}
+        ${renderField("Frameworks & Libraries", skills.frameworksLibraries)}
+        ${renderField("Tools & Platforms", skills.toolsPlatforms)}
+        ${renderField("Soft Skills", skills.softSkills)}
+        ${renderField("Other Skills / Strengths", skills.otherSkills)}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>5. PROJECTS</h3>
+        <h4>Projects</h4>
+        ${renderArraySection(projects, "Project", [
+          { label: "Project Name", key: "projectName" },
+          { label: "Project Type", key: "projectType" },
+          { label: "Technologies Used", key: "technologiesUsed" },
+          { label: "Project URL", key: "projectURL", optional: true },
+          { label: "Project Description", key: "projectDescription" },
+          { label: "Role / Individual Contribution", key: "role" },
+          { label: "Outcome / Results", key: "outcome", optional: true }
+        ])}
+        <h4>Open-Source Projects & Contributions</h4>
+        ${renderArraySection(openSource, "Open-Source Contribution", [
+          { label: "Repository / Project Name", key: "repositoryName" },
+          { label: "Organization", key: "organization" },
+          { label: "Project URL", key: "projectURL" },
+          { label: "Contribution Type", key: "contributionType" },
+          { label: "Technologies Used", key: "technologiesUsed" },
+          { label: "Description", key: "description" },
+          { label: "Outcome / Impact", key: "outcome" }
+        ])}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>6. PROFESSIONAL / INTERNSHIP EXPERIENCE</h3>
+        ${renderArraySection(experience, "Experience", [
+          { label: "Company / Organization", key: "company" },
+          { label: "Position / Job Title", key: "position" },
+          { label: "Employment Type", key: "employmentType" },
+          { label: "Start Date", key: "startDate" },
+          { label: "End Date", key: "endDate" },
+          { label: "Responsibilities & Achievements", key: "responsibilities" }
+        ])}
+        <p class="extraction-helper">
+          STAR method: Situation, Task, Action and Result.
+          Explain responsibilities, challenges, actions taken and measurable outcomes.
+        </p>
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>7. POSITIONS OF RESPONSIBILITY</h3>
+        ${renderArraySection(responsibilities, "Position", [
+          { label: "Designation / Position", key: "designation" },
+          { label: "Club / Organization", key: "organization" },
+          { label: "Start Date", key: "startDate" },
+          { label: "End Date", key: "endDate" },
+          { label: "Responsibilities & Contributions", key: "contributions" }
+        ])}
+        <p class="extraction-helper">
+          STAR method: Explain leadership, teamwork, organizational responsibilities
+          and the results of your contributions.
+        </p>
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>8. CERTIFICATIONS & ACHIEVEMENTS</h3>
+        <h4>Certifications</h4>
+        ${renderArraySection(certifications, "Certification", [
+          { label: "Certification Name", key: "certificationName" },
+          { label: "Issuing Organization", key: "issuingOrganization" },
+          { label: "Date / Year", key: "date" },
+          { label: "Certificate URL", key: "certificateURL", optional: true }
+        ])}
+        <h4>Achievements & Awards</h4>
+        ${renderArraySection(achievements, "Achievement", [
+          { label: "Achievement / Award Name", key: "achievementName" },
+          { label: "Awarding Body", key: "awardingBody" },
+          { label: "Date", key: "date" },
+          { label: "Description", key: "description" }
+        ])}
+      </section>
+    `);
+
+    sections.push(`
+      <section class="standard-section">
+        <h3>9. ADDITIONAL INFORMATION</h3>
+        ${renderField("Languages Known", additional.languagesKnown)}
+        ${renderField("Areas of Interest", additional.areasOfInterest)}
+        ${renderField("Other Relevant Information", additional.otherInformation, true)}
+      </section>
+    `);
+
+    return sections.join("");
+  }
+
+  function renderExtractionOutput(data) {
+    let container = document.getElementById("standardizedExtractionOutput");
+
+    if (!container) {
+      container = document.createElement("div");
+      container.id = "standardizedExtractionOutput";
+      container.className = "standardized-extraction-output";
+
+      const target =
+        document.querySelector(".extraction-content") ||
+        document.querySelector(".details-container") ||
+        document.querySelector("main") ||
+        document.body;
+
+      target.appendChild(container);
+    }
+
+    container.innerHTML = renderStandardizedSections(data);
+  }
+
+  function updateExistingElements(data, file) {
+    const personal = data.personalDetails;
+
+    const assignments = {
+      extractedName: personal.fullName,
+      fullName: personal.fullName,
+      email: personal.email,
+      phone: personal.phone,
+      location: personal.location,
+      linkedin: personal.linkedin,
+      github: personal.github,
+      summary: data.summary,
+      uploadedFileName: file.name || "Uploaded resume",
+      uploadedFileSize: `${(file.size / 1024).toFixed(1)} KB`,
+      detailsCount: String(
+        Object.values(personal).filter(value =>
+          value && value !== NOT_DETECTED
+        ).length
+      )
+    };
+
+    for (const [id, value] of Object.entries(assignments)) {
+      const element = document.getElementById(id);
+
+      if (element) element.textContent = formatValue(value);
+    }
+
+    const profileStatus = document.getElementById("profileStatus");
+
+    if (profileStatus) {
+      profileStatus.textContent = "Extraction completed";
+    }
+
+    const message = document.getElementById("extractionMessage");
+
+    if (message) {
+      message.textContent =
+        "Resume information has been extracted and organized into nine sections.";
+    }
+
+    const skillsList = document.getElementById("skillsList");
+
+    if (skillsList) {
+      skillsList.textContent = formatValue(
+        Object.values(data.skills).flat()
+      );
+    }
+
+    const educationEntry = document.getElementById("educationEntry");
+
+    if (educationEntry) {
+      educationEntry.textContent = data.education
+        .map(item => item.rawText)
+        .join("\n") || NOT_DETECTED;
+    }
+
+    const projectEntry = document.getElementById("projectEntry");
+
+    if (projectEntry) {
+      projectEntry.textContent = data.projects
+        .map(item => item.rawText)
+        .join("\n\n") || NOT_DETECTED;
+    }
+
+    const experienceEntry = document.getElementById("experienceEntry");
+
+    if (experienceEntry) {
+      experienceEntry.textContent = data.experience
+        .map(item => item.rawText)
+        .join("\n\n") || NOT_DETECTED;
+    }
+  }
+
+  function buildExtractionData(lines, file) {
+    const sectionMap = detectSections(lines);
+
+    const personalLines = lines.filter(line => {
+      const text = getLineText(line);
+      return text && !isNoise(text);
+    });
+
+    const personalDetails = extractPersonalDetails(personalLines);
+
+    const skillsLines = getSectionLines(sectionMap, "skills");
+    const educationLines = getSectionLines(sectionMap, "education");
+    const projectLines = getSectionLines(sectionMap, "projects");
+    const openSourceLines = getSectionLines(sectionMap, "openSource");
+    const experienceLines = getSectionLines(sectionMap, "experience");
+    const responsibilityLines = getSectionLines(sectionMap, "responsibility");
+    const certificationLines = getSectionLines(sectionMap, "certifications");
+    const achievementLines = getSectionLines(sectionMap, "achievements");
+    const additionalLines = getSectionLines(sectionMap, "additional");
+
+    const skills = extractSkills(skillsLines);
+
+    const data = {
+      fileName: file.name || "Uploaded resume",
+      extractedAt: new Date().toISOString(),
+
+      personalDetails,
+
+      summary: extractSummary(sectionMap, lines),
+
+      education: extractEducationEntries(educationLines),
+
+      skills,
+
+      projects: extractProjects(projectLines),
+
+      openSource: extractOpenSourceProjects(openSourceLines),
+
+      experience: extractExperience(experienceLines),
+
+      responsibilities: extractResponsibilities(responsibilityLines),
+
+      certifications: extractCertifications(certificationLines),
+
+      achievements: extractAchievements(achievementLines),
+
+      additionalInformation:
+        extractAdditionalInformation(additionalLines),
+
+      sections: sectionMap
+    };
+
+    // Keep legacy properties available for compatibility
+    // with the existing Edit Resume page.
+    data.fullName = personalDetails.fullName;
+    data.email = personalDetails.email;
+    data.phone = personalDetails.phone;
+    data.location = personalDetails.location;
+    data.linkedin = personalDetails.linkedin;
+    data.github = personalDetails.github;
+    data.portfolio = personalDetails.portfolio;
+    data.blog = personalDetails.blog;
+
+    return data;
+  }
+
+  function saveExtractionData(data) {
+    try {
+      sessionStorage.setItem(
+        SESSION_KEY,
+        JSON.stringify(data)
+      );
+
+      return true;
+    } catch (error) {
+      console.error("CareerFit: Could not save extracted data.", error);
+      return false;
+    }
+  }
+
+  function enableContinue() {
+    const continueLink = document.querySelector(".primary-button");
+
+    if (!continueLink) return;
+
+    continueLink.href = "../edit_resume/edit_resume.html";
+    continueLink.removeAttribute("aria-disabled");
+    continueLink.style.pointerEvents = "";
+    continueLink.style.opacity = "";
+  }
+
+  function disableContinue() {
+    const continueLink = document.querySelector(".primary-button");
+
+    if (!continueLink) return;
+
+    continueLink.setAttribute("aria-disabled", "true");
+    continueLink.style.pointerEvents = "none";
+    continueLink.style.opacity = "0.5";
+  }
+
+  function showExtractionError(message) {
+    const status = document.getElementById("profileStatus");
+    const output = document.getElementById("extractionMessage");
+
+    if (status) status.textContent = "Extraction failed";
+    if (output) output.textContent = message;
+
+    console.error("CareerFit extraction:", message);
+  }
+
+  async function runExtraction() {
+    disableContinue();
+
+    try {
+      const file = await getUploadedFile();
+
+      if (!file) {
+        throw new Error(
+          "No uploaded resume was found. Please return to Upload Resume and select a PDF."
+        );
+      }
+
+      const pdfData = await extractPDF(file);
+
+      if (!pdfData || !pdfData.lines || !pdfData.lines.length) {
+        throw new Error(
+          "No readable text was detected in this PDF. Scanned PDFs require OCR."
+        );
+      }
+
+      const data = buildExtractionData(pdfData.lines, file);
+
+      const saved = saveExtractionData(data);
+
+      if (!saved) {
+        throw new Error(
+          "Extracted information could not be saved in this browser session."
+        );
+      }
+
+      renderExtractionOutput(data);
+      updateExistingElements(data, file);
+      enableContinue();
+
+      console.log(
+        "CareerFit: Resume extraction completed.",
+        data
+      );
+
+    } catch (error) {
+      showExtractionError(
+        error.message || "Something went wrong while extracting your resume."
+      );
+    }
+  }
+
+  // ==========================================
+  // PAGE INITIALIZATION
+  // ==========================================
+
+  document.addEventListener("DOMContentLoaded", () => {
+    disableContinue();
+    runExtraction();
+  });
+
+  // ==========================================
+  // END OF PART 4
+  // ==========================================
+
+})();
