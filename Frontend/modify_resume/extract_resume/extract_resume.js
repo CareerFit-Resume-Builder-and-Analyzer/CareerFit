@@ -23,6 +23,12 @@
   };
   // Unknown wording: a short ALL-CAPS line is classified by the key word in it.
   const WORDS = { summary: /OBJECTIVE|SUMMARY|PROFILE/, education: /EDUCATION|ACADEMIC (DETAILS|BACKGROUND|RECORD)|QUALIFICATION/, skills: /SKILL|PROFICIENC|COMPETENC|TECHNOLOGIES/, projects: /PROJECT/, experience: /EXPERIENCE|INTERNSHIP|EMPLOYMENT|WORK HISTORY/, responsibility: /RESPONSIBILIT|LEADERSHIP|ACTIVITIES|VOLUNTEER/, certifications: /CERTIFICA|TRAINING|COURSE/, achievements: /ACHIEVEMENT|AWARD|HONOU?R/, additional: /LANGUAGES|INTEREST|HOBBIES/ };
+  const MORE = { summary: ["executive profile"], education: ["learning journey", "education training"], skills: ["skills tools", "technical expertise", "what i can do"],
+    projects: ["selected work", "selected projects", "project portfolio", "things i have built", "research projects"], openSource: ["open source", "community open source", "community work", "publications open contributions"],
+    experience: ["career history", "work history", "where i have worked"], responsibility: ["positions held", "responsibility", "campus involvement", "leadership service"],
+    certifications: ["certificates", "certifications honours", "credentials recognition", "courses recognition"], achievements: ["honours", "recognition", "awards additional", "awards achievements"],
+    additional: ["other details", "beyond the classroom", "research interests", "additional details", "personal information"] };
+  for (const k in MORE) { for (const other in HEADINGS) HEADINGS[other] = HEADINGS[other].filter(h => !MORE[k].includes(h)); HEADINGS[k].push(...MORE[k]); }
   const headingOf = t => Object.keys(HEADINGS).find(k => HEADINGS[k].includes(norm(t))) ||
     (t === t.toUpperCase() && t.split(/\s+/).length <= 4 && !/[\d–—@.,]|^[•●▪]| - /.test(t) ? Object.keys(WORDS).find(k => WORDS[k].test(t)) : undefined);
 
@@ -63,6 +69,43 @@
       const m = !BULLET.test(s.text) && s.text.match(TRAILING);
       return m ? [{ ...s, text: m[1] }, { ...s, text: m[2], y: s.y - 1 }] : [s];
     });
+  }
+
+  const YEAR = /(19|20)\d{2}/, URLRE = /(?:[\w-]+\.)+[a-z]{2,}\/[^\s|]*/i;
+  // "Title | Organisation | Type | Date" headers, possibly wrapped over two lines, followed by description lines.
+  function pipeRecords(segs) {
+    const out = [];
+    segs.forEach(s => {
+      const last = out[out.length - 1], t = s.text;
+      const wrapped = last && !last.body.length && (/\|\s*$|\b[A-Z][a-z]{2}$/.test(last.head) && !YEAR.test(last.head.slice(-6)) || !YEAR.test(last.head) && (t.includes("|") || DATE.test(t)) || URLRE.test(t) && !/\s/.test(t));
+      if (wrapped) last.head += " " + t;
+      else if (t.includes("|")) out.push({ head: t, body: [], seg: s });
+      else if (last) last.body.push(t);
+      else out.push({ head: t, body: [], seg: s });
+    });
+    return out.map(r => {
+      const parts = r.head.split("|").map(clean).filter(Boolean), body = r.body.join(" ");
+      const date = parts.slice(1).find(x => YEAR.test(x) && !URLRE.test(x)) || "";
+      const [name, extra] = parts[0].split(/\s+[—–]\s+/);
+      const rest = parts.slice(1).filter(x => x !== date && !URLRE.test(x));
+      const say = re => clean(((body.match(re) || [])[1] || ""));
+      return { name, extra: extra || "", rest, date, body, head: r.head, url: (r.head + " " + body).match(URLRE)?.[0] || "",
+        role: say(/(?:role|(?:my |individual )?contribution)\s*:\s*([^.]+)/i), outcome: say(/(?:outcome|result|impact)\s*:\s*([^.]+)/i) };
+    });
+  }
+  const piped = segs => segs.some(s => s.text.includes("|"));
+
+  function pipeEducation(all) {
+    const [first, ...others] = all.split(/[|,]/).map(clean).filter(Boolean);
+    const m = first.match(/^([BM]\.?\s?(?:Tech|Sc|Des|Com|E|A)\.?)\s+(.+)$/i);
+    const year = others.filter(x => YEAR.test(x)).join(" ").match(/(19|20)\d{2}/g) || [];
+    const score = others.find(x => /%|\/\s*10|CGPA/i.test(x)) || "";
+    const words = others.filter(x => !YEAR.test(x) && x !== score);
+    const inst = words.find(x => /college|school|institute|HSS\b|campus|academy/i.test(x) && !/board/i.test(x)) || "";
+    const board = words.find(x => x !== inst && /board|university|DHSE/i.test(x)) || "";
+    const spec = m ? m[2] : words.find(x => x !== inst && x !== board && words.indexOf(x) === 0) || (first.match(/\(([^)]*(?:science|commerce|humanities)[^)]*)\)/i) || [])[1] || "";
+    return { courseDegree: m ? m[1] : first, specialization: spec || ND, institutionName: inst || (/university/i.test(board) && !/anna/i.test(board) ? board : ND), boardUniversity: board || ND,
+      startYear: year.length > 1 ? year[0] : ND, endYear: year[year.length - 1] || ND, cgpaPercentage: clean(score.replace(/CGPA\s*:?/i, "")) || ND };
   }
 
   function blocks(input) {
@@ -117,10 +160,10 @@
   const splitName = t => { const m = t.match(/^(.*?)\s*[–—]\s*(.*)$/); return m ? [m[1], m[2]] : [t, ""]; };
 
   function education(segs) {
-    const degree = /b\.?\s?tech|m\.?\s?tech|bachelor|master|\bbca\b|\bmca\b|b\.?sc\b|m\.?sc\b|\bmba\b|ph\.?d|diploma|secondary|sslc|\bxii\b|\b1[02]th\b|plus two/i;
+    const degree = /b\.?\s?tech|m\.?\s?tech|bachelor|master|\bbca\b|\bmca\b|b\.?sc\b|m\.?sc\b|\bmba\b|ph\.?d|diploma|secondary|sslc|\bxii\b|\b1[02]th\b|plus two|\bhsc\b|pre-university|b\.des|b\.com|b\.e\./i;
     const groups = [];
     segs.forEach(s => {
-      if (degree.test(s.text) && !/school|college/i.test(s.text)) groups.push([s]);
+      if (degree.test(s.text.split(/[|,]/)[0])) groups.push([s]);
       else if (groups.length) groups[groups.length - 1].push(s);
       else groups.push([s]);
     });
@@ -137,31 +180,32 @@
       const years = texts.filter(t => DATE.test(t)).concat(passed || []).join(" ").match(/(19|20)\d{2}/g) || [];
       const level = /ph\.?d/i.test(head) ? "PhD" : /m\.?\s?tech|master|\bmca\b|\bmba\b|m\.?sc/i.test(head) ? "Postgraduate"
         : /b\.?\s?tech|bachelor|\bbca\b|b\.?sc/i.test(head) ? "Undergraduate" : /diploma/i.test(head) ? "Diploma"
-        : /\bxii\b|12th|senior secondary|higher secondary|plus two/i.test(head) ? "12th" : /sslc|10th|secondary/i.test(head) ? "10th" : "Other";
+        : /\bxii\b|12th|senior secondary|higher secondary|plus two|\bhsc\b|pre-university/i.test(head) ? "12th" : /sslc|10th|secondary/i.test(head) ? "10th" : "Other";
+      const fromPipes = all.includes("%") || /\|.*\|/.test(all) ? (texts.some(t => (t.match(/\|/g) || []).length > 1) ? pipeEducation(texts.join(" ")) : {}) : {};
       return {
         educationLevel: level, institutionName: inst || ND, boardUniversity: board || ND, courseDegree: course || ND,
         specialization: (!board && rest) || other || ND, startYear: years.length > 1 ? years[0] : ND,
-        endYear: years[years.length - 1] || ND, cgpaPercentage: score || ND, rawText: all
+        endYear: years[years.length - 1] || ND, cgpaPercentage: score || ND, rawText: all, ...fromPipes
       };
     });
   }
 
   function skills(segs) {
     const groups = {
-      programmingLanguages: /^(java|python|c|c\+\+|c#|c programming|javascript|typescript|kotlin|go|php)$/i,
+      programmingLanguages: /^(java|python|c|c\+\+|c#|c programming|javascript|typescript|kotlin|go|php|sql)( basics)?$/i,
       webTechnologies: /^(html5?|css3?|react(\.js)?|angular|node\.?js|bootstrap)$/i,
       databases: /dbms|database|sql|mongodb|firebase/i,
-      frameworksLibraries: /spring|django|flask|express|tensorflow|pytorch|pandas|numpy|streamlit/i,
-      toolsPlatforms: /^(git|github|docker|linux|vs ?code|arduino|aws|azure|figma)$/i,
+      frameworksLibraries: /spring|rest api|junit|react basics|django|flask|express|tensorflow|pytorch|pandas|numpy|streamlit/i,
+      toolsPlatforms: /^(git|github|github actions|docker|linux|vs ?code|arduino|aws|azure|figma|postman|jupyter.*|tableau.*)$/i,
       softSkills: /communication|leadership|teamwork|problem.solving|adaptability|time management/i,
       otherSkills: /./
     };
     const out = Object.fromEntries(Object.keys(groups).map(k => [k, []]));
-    const labels = [[/programming|languages/i, "programmingLanguages"], [/web/i, "webTechnologies"], [/database/i, "databases"], [/framework|librar/i, "frameworksLibraries"], [/tool|platform|operating|ide/i, "toolsPlatforms"], [/soft/i, "softSkills"], [/./, "otherSkills"]];
+    const labels = [[/programming|languages/i, "programmingLanguages"], [/web|front/i, "webTechnologies"], [/database/i, "databases"], [/framework|librar/i, "frameworksLibraries"], [/tool|platform|operating|ide/i, "toolsPlatforms"], [/soft|people/i, "softSkills"]];
     entries(segs).forEach(({ text }) => {
       const m = text.match(/^([^:]{3,40}):\s*(.*)$/);
       if (!m && /\.$/.test(text) && text.split(" ").length > 3) return out.otherSkills.push(text);
-      const key = m && labels.find(l => l[0].test(m[1]))[1];
+      const key = m && (labels.find(l => l[0].test(m[1])) || [])[1];
       (m ? m[2] : text).replace(/\.$/, "").split(/[,;|•](?![^()]*\))/).map(clean).filter(Boolean)
         .forEach(v => out[key || Object.keys(groups).find(k => groups[k].test(v))].push(v));
     });
@@ -175,25 +219,35 @@
     const top = [];
     let now = null;
     // A column that starts without a heading on page 2+ continues the previous section.
+    let skillsAside = false;
     cols.forEach(col => {
       if (col[0] && col[0].page === 0) now = null;
       col = col || [];
-      col.forEach(s => { const h = headingOf(s.text); if (h) now = h; else (now ? sec[now] : top).push(s); });
+      col.forEach(s => {
+        const raw = s.text.replace(/^\d{1,2}\s+(?=[A-Z])/, ""), h = headingOf(raw);
+        if (h) { now = h; if (norm(raw) === "research interests") { now = "additional"; skillsAside = true; } else skillsAside = false; return; }
+        if (now && now !== "skills" && /^(languages|interests|areas of interest|other)\s*:/i.test(raw)) sec.additional.push(s);
+        else if (now && /^(portfolio|blog)\s*:/i.test(raw)) sec.personal.push(s);
+        else if (skillsAside && now === "additional" && !/:/.test(raw)) sec.additional.push({ ...s, text: "Areas of interest: " + raw });
+        else (now ? sec[now] : top).push(s);
+      });
     });
 
     const header = top.concat(sec.personal), all = segs.map(s => s.text).join(" \n ");
     const find = re => (all.match(re) || [""])[0];
     const links = pages.flatMap(p => p.links || []);
-    const link = re => find(new RegExp(`(https?://)?(www\\.)?${re.source}[^\\s|,]*`, "i")) || links.map(l => l.url).find(u => re.test(u)) || "";
+    const link = re => (headerText.match(new RegExp(`(https?://)?(www\\.)?${re.source}[^\\s|,•]*`, "i")) || [""])[0];
     const biggest = [...header].sort((a, b) => b.h - a.h)[0];
+    const headerText = header.map(s => s.text).join(" \n ");
     const contact = header.flatMap(s => s !== biggest ? s.text.split(/[|•]/) : []).map(clean);
     const labelled = (re) => { const c = contact.find(t => re.test(t)); return c ? clean(c.replace(re, "")) : ""; };
     const email = find(/[\w.+-]+@[\w-]+(\.[\w-]+)+/), phone = clean(find(/\+?\d[\d ()-]{8,}\d/));
-    const location = labelled(/^(location|address)\s*:/i) ||
-      contact.find(t => /^[A-Za-z][A-Za-z .,-]{2,60}$/.test(t) && !/linkedin|github|portfolio|blog|developer|engineer|student/i.test(t)) || "";
+    const places = contact.filter(t => /^[A-Za-z][A-Za-z .,-]{2,60}$/.test(t) && t !== t.toUpperCase() && !/linkedin|github|portfolio|blog|developer|engineer|student/i.test(t));
+    const location = labelled(/^(location|address)\s*:/i) || places.find(t => t.includes(",")) || places[0] || "";
+    const site = labelled(/^portfolio\s*:/i) || contact.find(t => /^(?!linkedin|github)[\w-]+(\.[\w-]+)+$/i.test(t)) || "";
     const personalDetails = {
       fullName: biggest ? biggest.text : "", email, phone, location,
-      linkedin: link(/linkedin\.com/), github: link(/github\.com/), portfolio: "", blog: "", profilePhoto: ND
+      linkedin: link(/linkedin\.com/), github: link(/github\.com/), portfolio: site, blog: labelled(/^blog\s*:/i), profilePhoto: ND
     };
 
     const urlFor = seg => (links.find(l => l.page === seg.page && seg.y >= l.rect[1] - 4 && seg.y <= l.rect[3] + 2 && seg.x < l.rect[2] && seg.right > l.rect[0]) || {}).url || ND;
@@ -231,14 +285,32 @@
           const m = text.match(/^(.*?)\s+of\s+(?:the\s+)?(.*?\bclub\b|.*?\bsociety\b)/i);
           return { designation: m ? m[1] : ND, organization: m ? m[2] : ND, startDate: ND, endDate: ND, contributions: text, rawText: text };
         });
-    const achievements = entries(sec.achievements).map(e => ({ achievementName: e.text, awardingBody: ND, date: ND, description: ND }));
+    if (piped(sec.projects)) projects.splice(0, projects.length, ...pipeRecords(sec.projects).map(r => ({
+      projectName: r.name, projectType: (r.head.match(/personal|academic|team/i) || [ND])[0], technologiesUsed: r.rest.find(x => x.includes(",")) || techIn(r.head), projectURL: r.url || ND,
+      projectDescription: r.body || ND, role: r.role || ND, outcome: r.outcome || ND, date: r.date || ND, rawText: r.head + "\n" + r.body })));
+    // A publication has no "|" details, so it is not an open-source contribution.
+    const papers = piped(sec.openSource) ? sec.openSource.slice(0, sec.openSource.findIndex(x => x.text.includes("|"))) : [];
+    if (piped(sec.openSource)) openSource.splice(0, openSource.length, ...pipeRecords(sec.openSource.slice(papers.length)).map(r => ({
+      repositoryName: r.name, organization: ND, projectURL: r.url || ND, contributionType: (r.head.match(/bug|feature|documentation|testing|triage/i) || [ND])[0],
+      technologiesUsed: r.rest.find(x => /git|markdown|python|java/i.test(x)) || ND, description: r.body || r.head, outcome: r.outcome || ND, rawText: r.head + "\n" + r.body })));
+    if (piped(sec.experience)) experience.splice(0, experience.length, ...pipeRecords(sec.experience).map(r => ({
+      position: r.name, company: r.rest[0] || ND, employmentType: (r.head.match(/full-time|part-time|internship/i) || [ND])[0], ...dates(r.date), responsibilities: r.body || ND, rawText: r.head + "\n" + r.body })));
+    if (piped(sec.responsibility)) responsibilities.splice(0, responsibilities.length, ...pipeRecords(sec.responsibility).map(r => ({
+      designation: r.name, organization: r.rest[0] || ND, ...dates(r.date), contributions: r.body || ND, rawText: r.head + "\n" + r.body })));
+    // Certification lists may contain an "Honours" or "Recognition" sub-heading (routed to achievements above).
+    if (piped(sec.certifications)) certifications.splice(0, certifications.length, ...pipeRecords(sec.certifications.filter(s => !/^courses$|^certifications$/i.test(s.text))).map(r => ({
+      certificationName: r.name, issuingOrganization: r.extra || r.rest[0] || ND, date: r.date || ND, certificateURL: r.url || ND, description: r.body || ND })));
+    const achievements = entries(sec.achievements.filter(s => !/^achievements( (&|and) awards)?$/i.test(s.text))).map(e => ({ achievementName: e.text, awardingBody: ND, date: ND, description: ND }));
     const extra = sec.additional.map(s => s.text).join(" ");
-    const labelValue = re => (sec.additional.map(s => s.text.match(re)).find(Boolean) || [])[1] || ND;
+    const labelValue = re => {
+      const all = [...extra.matchAll(/(Languages(?: known)?|Areas of interest|Interests|Other|References)\s*:\s*(.*?)(?=\s*(?:Languages(?: known)?|Areas of interest|Interests|Other|References)\s*:|$)/gi)];
+      return all.filter(m => re.test(m[1])).map(m => m[2]).join("; ") || ND;
+    };
 
     return {
       ...personalDetails, personalDetails, summary: sec.summary.map(s => s.text).join(" "),
       education: education(sec.education), skills: skills(sec.skills), projects, openSource, experience, responsibilities, certifications, achievements,
-      additionalInformation: { languagesKnown: labelValue(/languages(?: known)?\s*:\s*(.+)/i), areasOfInterest: labelValue(/interests?\s*:\s*(.+)/i), otherInformation: extra || ND },
+      additionalInformation: { languagesKnown: labelValue(/languages/i), areasOfInterest: labelValue(/interest/i), otherInformation: [extra, ...papers.map(x => x.text)].join(" ").trim() || ND },
       sections: sec
     };
   }
