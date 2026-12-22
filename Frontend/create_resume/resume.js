@@ -874,16 +874,678 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         `;
     }
+// ==========================================
+// TEMPLATE 1 - SPECIFIC DATA HANDLING
+// ==========================================
 
+// 1. PERSONAL DETAILS
+function populateTemplate1Personal(doc) {
+
+    const name = value(resumeData, ["fullName", "name"]);
+
+    doc.querySelectorAll(".identity h1, .full-name")
+        .forEach(el => text(el, name));
+
+    // Remove sample job title when user has not entered one.
+    const role = doc.querySelector(".role");
+
+    const userRole = value(resumeData, [
+        "jobTitle", "professionalTitle", "designation", "headline"
+    ]);
+
+    if (role) {
+        if (userRole) text(role, userRole);
+        else role.remove();
+    }
+
+    // Contact details in Template 1 HTML order.
+    const contacts = [
+        value(resumeData, ["email"]),
+        value(resumeData, ["phone"]),
+        value(resumeData, ["location", "address"]),
+        value(resumeData, ["linkedin", "linkedinProfile"]),
+        value(resumeData, ["github", "githubProfile"]),
+        value(resumeData, ["portfolio", "portfolioWebsite"]),
+        value(resumeData, ["blog", "personalBlog"])
+    ];
+
+    const list = doc.querySelector(".contact-list");
+
+    if (list) {
+        const items = Array.from(list.querySelectorAll(":scope > li"));
+
+        items.forEach((item, index) => {
+            const content = contacts[index];
+
+            if (!content || !String(content).trim()) {
+                item.remove();
+            } else {
+                const span = item.querySelector("span");
+                if (span) text(span, content);
+            }
+        });
+    }
+
+    // Profile photograph
+    const photo = doc.querySelector(".profile-photo");
+    const frame = doc.querySelector(".photo-frame");
+    const fallback = doc.querySelector(".photo-fallback");
+
+    const savedPhoto = value(resumeData, [
+        "profilePhoto", "photo", "profileImage"
+    ]);
+
+    if (photo && savedPhoto) {
+        photo.src = savedPhoto;
+        photo.hidden = false;
+
+        if (fallback) fallback.hidden = true;
+        if (frame) frame.hidden = false;
+
+    } else {
+        if (photo) photo.hidden = true;
+        if (fallback) fallback.hidden = true;
+        if (frame) frame.hidden = true;
+    }
+
+    // Keep ID-based contact fields supported if present.
+    setById(doc, "resumeName", name);
+    setById(doc, "resumeEmail", contacts[0]);
+    setById(doc, "resumePhone", contacts[1]);
+    setById(doc, "resumeAddress", contacts[2]);
+    setById(doc, "resumeLocation", contacts[2]);
+    setById(doc, "resumeLinkedin", contacts[3]);
+    setById(doc, "resumeGithub", contacts[4]);
+    setById(doc, "resumePortfolio", contacts[5]);
+    setById(doc, "resumeBlog", contacts[6]);
+}
+
+
+// 2. EDUCATION
+function populateTemplate1Education(doc) {
+
+    const section = doc.querySelector("#education");
+    if (!section) return;
+
+    const entries = getEntries("education");
+    const list = section.querySelector(".detail-list");
+    if (!list) return;
+
+    const original = list.querySelector(":scope > li");
+    if (!original) return;
+
+    original.remove();
+
+    entries.forEach(item => {
+
+        const clone = original.cloneNode(true);
+
+        // Find values even when the form uses slightly different field names.
+        function findField(patterns) {
+            const key = Object.keys(item).find(key =>
+                patterns.some(pattern => pattern.test(key))
+            );
+            return key ? item[key] : "";
+        }
+
+        const level = findField([
+            /education.*level/i,
+            /^level$/i,
+            /qualification.*level/i,
+            /education.*type/i
+        ]);
+
+        const degree = value(item, [
+            "degree", "qualification", "title", "course"
+        ]);
+
+        let educationTitle = degree || level;
+
+        if (level) {
+            const normalized = String(level).trim().toLowerCase();
+
+            let displayLevel = level;
+
+            if (/undergraduate|bachelor|ug/.test(normalized)) {
+                displayLevel = "Undergraduate";
+            } else if (/12th|higher secondary|senior secondary/.test(normalized)) {
+                displayLevel = "Higher Secondary Education";
+            } else if (/10th|secondary|sslc/.test(normalized)) {
+                displayLevel = "Secondary Education";
+            }
+
+            if (degree && !degree.toLowerCase().includes(displayLevel.toLowerCase())) {
+                educationTitle = displayLevel + " - " + degree;
+            } else {
+                educationTitle = displayLevel;
+            }
+        }
+
+        const institution = value(item, [
+            "institution", "institutionName",
+            "college", "school", "schoolName"
+        ]);
+
+        const university = value(item, [
+            "university", "board", "boardUniversity"
+        ]);
+
+        const specialization = value(item, [
+            "specialization", "fieldOfStudy", "major"
+        ]);
+
+        const start = value(item, [
+            "startYear", "startDate", "fromYear"
+        ]);
+
+        const end = value(item, [
+            "endYear", "completionYear", "endDate", "toYear"
+        ]);
+
+        const period = formatPeriod(item) ||
+            [start, end].filter(Boolean).join(" - ");
+
+        const cgpa = value(item, [
+            "cgpa", "CGPA", "gpa", "grade"
+        ]);
+
+        const percentage = value(item, [
+            "percentage", "percent", "marks"
+        ]);
+
+        const score = cgpa
+            ? "CGPA: " + cgpa
+            : percentage
+                ? "Percentage: " + percentage
+                : value(item, ["score", "result"]);
+
+        text(clone.querySelector("strong"), educationTitle);
+
+        const spans = Array.from(
+            clone.querySelectorAll(":scope > span")
+        );
+
+        const details = [
+            institution,
+            university ? "Board / University: " + university : "",
+            specialization ? "Specialization: " + specialization : "",
+            period,
+            score
+        ];
+
+        spans.forEach((span, index) => {
+            if (details[index]) {
+                text(span, details[index]);
+            } else {
+                span.remove();
+            }
+        });
+
+        list.appendChild(clone);
+    });
+}
+
+// 3. PROJECTS
+function populateTemplate1Projects(doc) {
+
+    const section = doc.querySelector("#projects");
+    if (!section) return;
+
+    const entries = getEntries("projects");
+    const list = section.querySelector(".detail-list");
+    if (!list) return;
+
+    const original = list.querySelector(":scope > li");
+    if (!original) return;
+
+    original.remove();
+
+    entries.forEach(item => {
+
+        const clone = original.cloneNode(true);
+
+        const projectName = value(item, [
+            "projectName", "title", "name"
+        ]);
+
+        const projectType = value(item, [
+            "type", "projectType", "projectCategory"
+        ]);
+
+        const titleElement = clone.querySelector("strong");
+
+        if (titleElement) {
+            titleElement.textContent = projectType
+                ? projectName + " (" + projectType + ")"
+                : projectName;
+        }
+
+        const findValue = (patterns) => {
+            const key = Object.keys(item).find(k =>
+                patterns.some(pattern =>
+                    pattern.test(k.replace(/\[\]$/, ""))
+                )
+            );
+            return key ? clean(item[key]) : "";
+        };
+
+        const details = {
+            "Technologies Used": findValue([
+                /^technologies?$/i,
+                /^technologies?Used$/i,
+                /^tools?$/i,
+                /^tools?Used$/i,
+                /^techStack$/i,
+                /^projectTechnologies$/i,
+                /^technologyStack$/i
+            ]),
+            "Project URL": value(item, [
+                "projectUrl", "url", "githubUrl"
+            ]),
+            "Description": value(item, [
+                "description", "projectDescription"
+            ]),
+            "Role / Individual Contribution": value(item, [
+                "role", "yourRole",
+                "individualContribution", "contribution"
+            ]),
+            "Outcome / Results": value(item, [
+                "outcome", "result", "results"
+            ])
+        };
+
+        const spans = Array.from(
+            clone.querySelectorAll(":scope > span")
+        );
+
+        spans.forEach(span => {
+            const labelElement = span.querySelector("b, strong");
+            if (!labelElement) return;
+
+            const label = labelElement.textContent
+                .replace(":", "")
+                .trim();
+
+            const content = details[label];
+
+            if (content) {
+                span.replaceChildren(
+                    labelElement,
+                    doc.createTextNode(" " + content)
+                );
+            } else {
+                span.remove();
+            }
+        });
+
+        const note = clone.querySelector(".inline-note");
+        if (note) note.remove();
+
+        list.appendChild(clone);
+    });
+}
+
+// 4. POSITIONS OF RESPONSIBILITY
+function populateTemplate1Responsibilities(doc) {
+
+    const section = doc.querySelector("#positions-of-responsibility");
+    if (!section) return;
+
+    const entries = getEntries("responsibilities");
+    const list = section.querySelector(".detail-list");
+
+    if (!list) return;
+
+    const original = list.querySelector(":scope > li");
+    if (!original) return;
+
+    original.remove();
+
+    entries.forEach(item => {
+
+        const clone = original.cloneNode(true);
+        const fields = Object.entries(item);
+
+        function normalize(key) {
+            return key.toLowerCase().replace(/[^a-z0-9]/g, "");
+        }
+
+        function getValue(patterns) {
+
+            const found = fields.find(([key, val]) => {
+                const name = normalize(key);
+
+                return patterns.some(pattern => pattern.test(name)) &&
+                    String(val ?? "").trim() !== "";
+            });
+
+            return found ? clean(found[1]) : "";
+        }
+
+        // POSITION / DESIGNATION
+        const position = getValue([
+            /^designation$/,
+            /^position$/,
+            /^positiontitle$/,
+            /^title$/,
+            /^role$/
+        ]);
+
+        // CLUB / ORGANIZATION
+        const organization = getValue([
+            /organization/,
+            /institution/,
+            /company/,
+            /club/
+        ]);
+
+        // Convert numeric date values into Month Year
+        function formatDate(value) {
+
+            if (!value) return "";
+
+            const date = String(value).trim();
+
+            const months = [
+                "January", "February", "March",
+                "April", "May", "June",
+                "July", "August", "September",
+                "October", "November", "December"
+            ];
+
+            let match = date.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?$/);
+
+            if (match) {
+                const monthNumber = Number(match[2]);
+
+                if (monthNumber >= 1 && monthNumber <= 12) {
+                    return months[monthNumber - 1] + " " + match[1];
+                }
+            }
+
+            match = date.match(/^(\d{1,2})[\/-](\d{4})$/);
+
+            if (match) {
+                const monthNumber = Number(match[1]);
+
+                if (monthNumber >= 1 && monthNumber <= 12) {
+                    return months[monthNumber - 1] + " " + match[2];
+                }
+            }
+
+            return date;
+        }
+
+        // Read start and end dates
+        function getDate(side) {
+
+            const sidePattern = side === "start"
+                ? /(start|from)/
+                : /(end|to)/;
+
+            const matchingFields = fields.filter(([key, val]) => {
+
+                const name = normalize(key);
+
+                return sidePattern.test(name) &&
+                    String(val ?? "").trim() !== "";
+            });
+
+            // Separate month and year fields
+            const monthField = matchingFields.find(([key]) =>
+                /month/.test(normalize(key))
+            );
+
+            const yearField = matchingFields.find(([key]) =>
+                /year/.test(normalize(key))
+            );
+
+            if (monthField || yearField) {
+
+                const month = monthField
+                    ? formatDate(clean(monthField[1]))
+                    : "";
+
+                const year = yearField
+                    ? clean(yearField[1])
+                    : "";
+
+                return [month, year].filter(Boolean).join(" ");
+            }
+
+            // Combined date field
+            const dateField = matchingFields.find(([key]) =>
+                /(date|start|end|from|to)/.test(normalize(key))
+            );
+
+            return dateField
+                ? formatDate(clean(dateField[1]))
+                : "";
+        }
+
+        const startDate = getDate("start");
+        const endDate = getDate("end");
+
+        const period = [
+            startDate,
+            endDate
+        ].filter(Boolean).join(" - ");
+
+        // UPDATE POSITION
+        const titleElement = clone.querySelector("strong");
+
+        if (titleElement) {
+            titleElement.textContent = position;
+        }
+
+        // UPDATE ORGANIZATION AND DATE
+        const spans = Array.from(
+            clone.querySelectorAll(":scope > span")
+        );
+
+        if (spans[0]) {
+            if (organization) {
+                spans[0].textContent = organization;
+            } else {
+                spans[0].remove();
+            }
+        }
+
+        if (spans[1]) {
+            if (period) {
+                spans[1].textContent = period;
+            } else {
+                spans[1].remove();
+            }
+        }
+
+        // GET CONTRIBUTION / RESPONSIBILITY DESCRIPTION
+        const descriptionField = fields.find(([key, val]) => {
+
+            const name = normalize(key);
+
+            // Exclude date fields
+            if (/(start|end|from|to|date|month|year)/.test(name)) {
+                return false;
+            }
+
+            return (
+                name === "responsibility" ||
+                name === "responsibilities" ||
+                name === "contribution" ||
+                name === "individualcontribution" ||
+                name === "responsibilitydescription" ||
+                name === "responsibilitiesdescription" ||
+                name === "description" ||
+                name === "details"
+            ) && String(val ?? "").trim() !== "";
+        });
+
+        const description = descriptionField
+            ? clean(descriptionField[1])
+            : "";
+
+        // DISPLAY DESCRIPTION
+        const nestedList = clone.querySelector("ul");
+
+        if (nestedList) {
+
+            nestedList.replaceChildren();
+
+            if (description) {
+
+                const lines = description
+                    .split(/\r?\n/)
+                    .map(line => line.trim())
+                    .filter(Boolean);
+
+                lines.forEach(line => {
+
+                    const li = doc.createElement("li");
+                    li.textContent = line;
+
+                    nestedList.appendChild(li);
+                });
+
+            } else {
+                nestedList.remove();
+            }
+        }
+
+        list.appendChild(clone);
+    });
+}
+// 5. OPEN-SOURCE CONTRIBUTIONS
+function populateTemplate1OpenSource(doc) {
+
+    const headings = Array.from(
+        doc.querySelectorAll("h2, h3, h4")
+    );
+
+    const heading = headings.find(el =>
+        /open-source projects|open-source contributions/i
+            .test(el.textContent)
+    );
+
+    if (!heading) return;
+
+    const list = heading.nextElementSibling;
+
+    if (!list || list.tagName !== "UL") return;
+
+    const entries = getEntries("openSource", [
+        "openSourceContributions",
+        "openSourceProjects"
+    ]);
+
+    const original = list.querySelector(":scope > li");
+    if (!original) return;
+
+    original.remove();
+
+    if (!entries.length) {
+        heading.remove();
+        list.remove();
+        return;
+    }
+
+    entries.forEach(item => {
+
+        const clone = original.cloneNode(true);
+
+        text(
+            clone.querySelector("strong"),
+            value(item, [
+                "title", "name", "repository", "projectName"
+            ])
+        );
+
+        const details = {
+            "Organization": value(item, ["organization"]),
+            "Project URL": value(item, ["repositoryUrl", "url"]),
+            "Contribution Type": value(item, ["contributionType"]),
+            "Technologies Used": clean(value(item, [
+                "technologies", "technologiesUsed"
+            ])),
+            "Description": value(item, [
+                "description", "contribution"
+            ]),
+            "Outcome / Impact": value(item, ["outcome", "impact"])
+        };
+
+        const spans = Array.from(
+            clone.querySelectorAll(":scope > span")
+        );
+
+        spans.forEach(span => {
+
+            const labelElement = span.querySelector("b, strong");
+            if (!labelElement) return;
+
+            const label = labelElement.textContent
+                .replace(":", "")
+                .trim();
+
+            const content = details[label];
+
+            if (!content) {
+                span.remove();
+            } else {
+                span.replaceChildren(
+                    labelElement,
+                    doc.createTextNode(" " + content)
+                );
+            }
+        });
+
+        list.appendChild(clone);
+    });
+}
     // 17. POPULATE TEMPLATE
-    function populateTemplateDocument(doc) {
+   function populateTemplateDocument(doc) {
 
-        removeGuides(doc);
+    removeGuides(doc);
 
+    // Common sections used by all templates
+    populateSummary(doc);
+    populateSkills(doc);
+
+    if (Number(selectedTemplate) === 1) {
+
+        // Template 1 specific handling
+        populateTemplate1Personal(doc);
+        populateTemplate1Education(doc);
+        populateTemplate1Projects(doc);
+        populateTemplate1Responsibilities(doc);
+        populateTemplate1OpenSource(doc);
+
+        // Existing common handling
+        populateEntries(
+            doc,
+            "#experience",
+            getEntries("experience"),
+            "experience"
+        );
+
+        populateSimpleEntries(
+            doc,
+            "#certifications",
+            getEntries("certifications"),
+            ["certificationName", "title", "name"]
+        );
+
+        populateSimpleEntries(
+            doc,
+            "#achievements",
+            getEntries("achievements"),
+            ["achievement", "award", "title", "name"]
+        );
+
+    } else {
+
+        // Preserve the original handling for Templates 2–6
         populatePersonal(doc);
-        populateSummary(doc);
         populateEducation(doc);
-        populateSkills(doc);
         populateProjects(doc);
 
         populateEntries(
@@ -915,13 +1577,15 @@ document.addEventListener("DOMContentLoaded", function () {
             getEntries("achievements"),
             ["achievement", "award", "title", "name"]
         );
-
-        populateAdditional(doc);
-
-        applyHeadingColour(doc);
-
-        removeEmptyFields(doc);
     }
+
+    // Common additional information
+    populateAdditional(doc);
+
+    applyHeadingColour(doc);
+
+    removeEmptyFields(doc);
+}
 
     // 18. LOAD TEMPLATE
     function loadTemplateIntoFrame(frame) {
@@ -1155,87 +1819,78 @@ document.addEventListener("DOMContentLoaded", function () {
         );
     }
 
-    // 24. PDF DOWNLOAD
-    if (downloadButton) {
+   
+// 24. PDF DOWNLOAD - NATIVE BROWSER PRINT
 
-        downloadButton.type = "button";
+if (downloadButton) {
 
-        downloadButton.addEventListener(
-            "click",
-            async function (event) {
+    downloadButton.type = "button";
 
-                event.preventDefault();
+    downloadButton.addEventListener("click", async function (event) {
 
-                const doc = finalFrame?.contentDocument;
+        event.preventDefault();
 
-                if (!doc || !doc.body) {
-                    alert(
-                        "Please confirm your resume before downloading."
-                    );
-                    return;
-                }
+        const doc = finalFrame?.contentDocument;
+        const printWindow = finalFrame?.contentWindow;
 
-                if (typeof html2pdf === "undefined") {
-                    alert(
-                        "PDF download library could not be loaded."
-                    );
-                    return;
-                }
+        if (!doc || !doc.body || !printWindow) {
+            alert("Please confirm your resume before downloading.");
+            return;
+        }
 
-                const resumeElement = doc.querySelector(".resume");
+        const resumeElement = doc.querySelector(".resume");
 
-                if (!resumeElement) {
-                    alert(
-                        "The resume content could not be found."
-                    );
-                    return;
-                }
+        if (!resumeElement) {
+            alert("Resume content could not be found.");
+            return;
+        }
 
-                try {
+        try {
 
-                    await html2pdf()
-                        .set({
-                            margin: 0,
-                            filename: "CareerFit_Resume.pdf",
+            showProcessing();
 
-                            image: {
-                                type: "jpeg",
-                                quality: 0.98
-                            },
-
-                            html2canvas: {
-                                scale: 2,
-                                useCORS: true,
-                                logging: false
-                            },
-
-                            jsPDF: {
-                                unit: "mm",
-                                format: "a4",
-                                orientation: "portrait"
-                            },
-
-                            pagebreak: {
-                                mode: ["css", "legacy"]
-                            }
-                        })
-                        .from(resumeElement)
-                        .save();
-
-                } catch (error) {
-
-                    console.error(
-                        "PDF download error:",
-                        error
-                    );
-
-                    alert(
-                        "Unable to download the resume. Please try again."
-                    );
-                }
+            if (doc.fonts && doc.fonts.ready) {
+                await doc.fonts.ready;
             }
-        );
-    }
+
+            const images = Array.from(
+                resumeElement.querySelectorAll("img")
+            );
+
+            await Promise.all(images.map(img => {
+
+                if (img.complete) {
+                    return Promise.resolve();
+                }
+
+                return new Promise(resolve => {
+                    img.onload = resolve;
+                    img.onerror = resolve;
+                });
+
+            }));
+
+            // Give the original resume time to finish rendering.
+            await new Promise(resolve => setTimeout(resolve, 300));
+
+            hideProcessing();
+
+            // Print the original iframe document.
+            printWindow.focus();
+            printWindow.print();
+
+        } catch (error) {
+
+            console.error("PDF printing error:", error);
+
+            hideProcessing();
+
+            alert("Unable to open the PDF printing window.");
+
+        }
+
+    });
+}
 
     // 25. INITIAL SCREEN
     showSection(templateSection);
