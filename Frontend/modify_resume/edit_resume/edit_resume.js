@@ -49,7 +49,8 @@ const sections = {
       ["Databases"],
       ["Frameworks & Libraries"],
       ["Tools & Platforms"],
-      ["Soft Skills"]
+      ["Soft Skills"],
+      ["Other Skills / Strengths"]
     ]
   },
 
