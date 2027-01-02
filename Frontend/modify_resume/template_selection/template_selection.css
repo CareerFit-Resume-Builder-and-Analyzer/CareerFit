@@ -506,3 +506,48 @@ body {
   outline: 3px solid #9a79ed;
   outline-offset: 3px;
 }
+
+/* Notice bar (resume data missing / templates unavailable) and unavailable template cards */
+.page-notice {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1.5px solid #f0d9a8;
+  border-radius: 11px;
+  background: #fff8e8;
+  color: #7a4d00;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.page-notice[hidden] {
+  display: none;
+}
+
+.page-notice a {
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.template-card.unavailable {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.template-card.unavailable .template-preview::after {
+  content: "Template unavailable";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #ffffffd9;
+  color: #5b528e;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.next-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
