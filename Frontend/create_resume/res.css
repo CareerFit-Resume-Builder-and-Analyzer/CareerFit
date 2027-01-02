@@ -664,3 +664,126 @@ button {
 #backToDetails:hover {
     background: #5134b4;
 }
+
+/* Refined heading-colour selection cards */
+#colorSection .color-grid {
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin: 0 auto 30px;
+    max-width: 850px;
+}
+#colorSection .color-option {
+    min-height: 66px;
+    border: 1px solid #eadff5;
+    border-radius: 14px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 5px 16px rgba(64,35,91,.06);
+    color: #40334c;
+    font-weight: 600;
+    text-align: left;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    position: relative;
+}
+#colorSection .color-option:hover {
+    transform: translateY(-3px);
+    border-color: #b99bdc;
+    box-shadow: 0 10px 22px rgba(83,25,170,.12);
+}
+#colorSection .color-option.active {
+    outline: 2px solid #7138C5;
+    outline-offset: 2px;
+    background: #fbf7ff;
+    transform: translateY(-2px);
+}
+#colorSection .color-dot {
+    width: 27px; height: 27px; flex: 0 0 27px;
+    border-radius: 50%; border: 2px solid rgba(45,30,55,.12);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.25);
+}
+@media (max-width: 650px) {
+    #colorSection { padding: 30px 16px; }
+    #colorSection .color-grid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 11px; }
+    #colorSection .color-option { padding: 11px; font-size: 13px; }
+}
+.remove-photo-button { margin: 8px 0; padding: 8px 14px; border: 1px solid #cdb6e9; border-radius: 7px; background: #fff; color: #7138C5; font-weight: 600; cursor: pointer; }
+
+
+/* =========================================
+   CREATIVE HEADING COLOUR STUDIO
+   Replaces the old plain rectangular swatches
+========================================= */
+#colorSection {
+    max-width: 1120px;
+    padding: 42px clamp(18px, 4vw, 48px) 38px;
+    background:
+      radial-gradient(circle at 8% 8%, rgba(245,190,220,.32), transparent 25%),
+      radial-gradient(circle at 92% 12%, rgba(190,170,245,.28), transparent 27%),
+      linear-gradient(145deg, #fff 0%, #fbf7ff 52%, #fff8fb 100%);
+    border: 1px solid #eadcf5;
+    border-radius: 30px;
+    box-shadow: 0 22px 60px rgba(68, 35, 104, .12);
+}
+#colorSection::before { height: 6px; left: 0; width: 100%; border-radius: 0; }
+#colorSection h1 { text-align:center; font-size:clamp(25px,3vw,35px); letter-spacing:-1px; }
+#colorSection > p { text-align:center; margin:0 auto 28px; max-width:520px; line-height:1.6; }
+#colorSection .color-grid {
+    max-width: 980px;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+    margin: 28px auto 34px;
+}
+#colorSection .color-option {
+    min-height: 112px;
+    padding: 17px 17px 15px;
+    display:grid;
+    grid-template-columns: 52px 1fr;
+    grid-template-rows: auto auto;
+    column-gap:14px;
+    row-gap:5px;
+    align-items:center;
+    border:1px solid #e8e0ef;
+    border-radius:19px;
+    background:rgba(255,255,255,.88);
+    box-shadow:0 7px 18px rgba(55,32,76,.055);
+    text-align:left;
+    position:relative;
+    overflow:hidden;
+}
+#colorSection .color-option::before {
+    content:""; position:absolute; inset:0 auto 0 0; width:4px;
+    background:var(--swatch, #8b5cf6); opacity:.8;
+}
+#colorSection .color-option:hover { transform:translateY(-5px); border-color:#c8b2df; box-shadow:0 14px 28px rgba(55,32,76,.12); }
+#colorSection .color-dot {
+    grid-column:1; grid-row:1 / span 2;
+    width:48px; height:48px; min-width:48px; border:0; border-radius:15px;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.08), 0 5px 12px rgba(0,0,0,.14);
+    position:relative;
+}
+#colorSection .color-dot::after { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(135deg,rgba(255,255,255,.3),transparent 55%,rgba(0,0,0,.12)); }
+#colorSection .color-name { grid-column:2; grid-row:1; font-size:14px; font-weight:750; color:#342541; }
+#colorSection .color-hex { grid-column:2; grid-row:2; font-size:11px; letter-spacing:.8px; color:#93879d; font-weight:650; }
+#colorSection .color-option.active {
+    transform:translateY(-3px);
+    border:2px solid #7440a9;
+    background:linear-gradient(145deg,#fff,#f8f0ff);
+    box-shadow:0 0 0 4px rgba(116,64,169,.10), 0 13px 26px rgba(75,42,110,.13);
+}
+#colorSection .color-option.active::after {
+    content:"✓"; position:absolute; top:10px; right:12px;
+    width:23px; height:23px; display:grid; place-items:center;
+    border-radius:50%; background:#7440a9; color:#fff; font-size:13px; font-weight:800;
+}
+#colorSection .color-option.active .color-dot { transform:none; box-shadow:0 0 0 3px #eadcf8, 0 5px 12px rgba(0,0,0,.14); }
+#colorSection .main-button, #colorSection .back-button { border-radius:14px; padding:14px 25px; }
+@media (max-width:560px) {
+  #colorSection { width:96%; padding:30px 14px; }
+  #colorSection .color-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  #colorSection .color-option { min-height:94px; padding:12px 10px; grid-template-columns:38px 1fr; column-gap:9px; }
+  #colorSection .color-dot { width:36px; height:36px; min-width:36px; border-radius:12px; }
+  #colorSection .color-name { font-size:12px; }
+  #colorSection .color-hex { font-size:9px; }
+}

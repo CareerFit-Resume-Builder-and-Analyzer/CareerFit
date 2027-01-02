@@ -116,7 +116,8 @@ document.addEventListener("DOMContentLoaded", function () {
         databases: [],
         frameworks: [],
         tools: [],
-        soft: []
+        soft: [],
+        other: []
     };
 
     const selectedSkillsContainer =
@@ -219,7 +220,8 @@ document.addEventListener("DOMContentLoaded", function () {
         { category: "databases", input: "databaseSkill", button: "addDatabaseSkill" },
         { category: "frameworks", input: "frameworkSkill", button: "addFrameworkSkill" },
         { category: "tools", input: "toolsSkill", button: "addToolsSkill" },
-        { category: "soft", input: "softSkill", button: "addSoftSkill" }
+        { category: "soft", input: "softSkill", button: "addSoftSkill" },
+        { category: "other", input: "otherSkill", button: "addOtherSkill" }
     ];
 
 
@@ -456,7 +458,8 @@ document.addEventListener("DOMContentLoaded", function () {
             tools: [...skillCategories.tools],
             soft: [...skillCategories.soft]
         };
-
+        data.otherSkills = [...skillCategories.other];
+        data.skillsByCategory.other = [...skillCategories.other];
         data.skills = Object.values(skillCategories).flat();
 
         return data;
@@ -918,53 +921,86 @@ function restoreResumeData() {
 
 
     // =========================================
-    // 12. DISPLAY UPLOADED PROFILE PHOTO
-    // =========================================
-
-    const profilePhoto =
-        document.getElementById("profilePhoto");
-
-    const photoPreview =
-        document.getElementById("photoPreview");
+    // 12. DISPLAY / VALIDATE / REMOVE PROFILE PHOTO
+    // The button is placed OUTSIDE the wrapping label to prevent the file picker
+    // from opening when the user clicks Remove Photo.
+    const profilePhoto = document.getElementById("profilePhoto");
+    const photoPreview = document.getElementById("photoPreview");
 
     if (profilePhoto && photoPreview) {
+        const photoLabel = profilePhoto.closest("label") || profilePhoto.parentElement;
+        let caution = document.getElementById("profilePhotoCaution");
+        if (!caution) {
+            caution = document.createElement("small");
+            caution.id = "profilePhotoCaution";
+            caution.textContent = "Supported formats: JPG, JPEG and PNG. Maximum file size: 2 MB.";
+            caution.style.cssText = "display:block; margin-top:6px;";
+            profilePhoto.insertAdjacentElement("afterend", caution);
+        }
 
-        profilePhoto.addEventListener("change", function () {
+        let removePhotoButton = document.getElementById("removeProfilePhotoButton");
+        if (!removePhotoButton) {
+            removePhotoButton = document.createElement("button");
+            removePhotoButton.id = "removeProfilePhotoButton";
+            removePhotoButton.type = "button";
+            removePhotoButton.textContent = "Remove Photo";
+            removePhotoButton.className = "remove-photo-button";
+            removePhotoButton.style.cssText = "display:none; margin:10px 0 0; padding:9px 16px; border:1px solid #b42318; border-radius:8px; background:#fff; color:#b42318; font-weight:600; cursor:pointer;";
+            if (photoLabel) photoLabel.insertAdjacentElement("afterend", removePhotoButton);
+            else photoPreview.insertAdjacentElement("afterend", removePhotoButton);
+        }
 
-            const file = this.files[0];
+        function showRemovePhotoButton(show) {
+            removePhotoButton.style.display = show ? "inline-flex" : "none";
+        }
 
-            if (!file) return;
-
-            if (!file.type.startsWith("image/")) {
-
-                alert("Please select a valid image file.");
-
-                this.value = "";
-
-                photoPreview.src = "";
-
-                photoPreview.style.display = "none";
-
-                return;
-
+        function clearPhoto() {
+            profilePhoto.value = "";
+            photoPreview.removeAttribute("src");
+            photoPreview.style.display = "none";
+            photoPreview.hidden = true;
+            showRemovePhotoButton(false);
+            try {
+                const saved = JSON.parse(sessionStorage.getItem("careerFitResumeData") || "{}");
+                delete saved.profilePhoto;
+                sessionStorage.setItem("careerFitResumeData", JSON.stringify(saved));
+            } catch (error) {
+                console.error("Could not update saved profile photo:", error);
             }
+        }
 
-            const reader = new FileReader();
-
-            reader.onload = function (event) {
-
-                photoPreview.src = event.target.result;
-
-                photoPreview.style.display = "block";
-
-                photoPreview.hidden = false;
-
-            };
-
-            reader.readAsDataURL(file);
-
+        removePhotoButton.addEventListener("click", function (event) {
+            event.preventDefault();
+            event.stopPropagation();
+            clearPhoto();
         });
 
+        profilePhoto.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const validType = ["image/jpeg", "image/png"].includes(file.type);
+            if (!validType || file.size > 2 * 1024 * 1024) {
+                alert("Please choose a JPG, JPEG or PNG image under 2 MB.");
+                clearPhoto();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                photoPreview.src = event.target.result;
+                photoPreview.style.display = "block";
+                photoPreview.hidden = false;
+                showRemovePhotoButton(true);
+            };
+            reader.onerror = function () {
+                alert("The selected photo could not be read. Please choose another image.");
+                clearPhoto();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Show the remove control for a photo restored from saved resume data.
+        showRemovePhotoButton(Boolean(photoPreview.getAttribute("src") && !photoPreview.hidden));
     }
+
 restoreResumeData();
 });

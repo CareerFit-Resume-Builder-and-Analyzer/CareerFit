@@ -39,6 +39,142 @@ document.addEventListener("DOMContentLoaded", function () {
 
     const colorTemplates = [1, 2, 3];
 
+    // Normalize the exact field names saved by create_resume.js.
+    // The form keeps its existing names; this layer gives every template
+    // one consistent set of values to render.
+    function normalizeEntries(items, mapper) {
+        return (Array.isArray(items) ? items : [])
+            .map(item => mapper(item || {}))
+            .filter(item => Object.values(item).some(v => String(v ?? "").trim() !== ""));
+    }
+
+    function joinPeriod(start, end) {
+        return [start, end].filter(Boolean).join(" – ");
+    }
+
+    // Convert values from HTML month inputs (YYYY-MM) into readable resume dates.
+    function formatMonthYear(value) {
+        if (value === undefined || value === null) return "";
+        const raw = String(value).trim();
+        if (!raw) return "";
+        const match = raw.match(/^(\d{4})-(\d{1,2})$/);
+        if (!match) return raw;
+        const year = Number(match[1]);
+        const month = Number(match[2]);
+        if (month < 1 || month > 12) return raw;
+        return new Date(year, month - 1, 1).toLocaleString("en", { month: "long", year: "numeric" });
+    }
+
+    function formatDateRange(value) {
+        if (value === undefined || value === null) return "";
+        return String(value).split(/\s+[–—-]\s+/).map(part => formatMonthYear(part)).join(" – ");
+    }
+
+    function firstFilled(item, keys) {
+        for (const key of keys) {
+            const candidate = item && item[key];
+            if (candidate !== undefined && candidate !== null && String(candidate).trim() !== "") return candidate;
+        }
+        return "";
+    }
+
+    function educationDuration(item) {
+        const direct = firstFilled(item, ["duration", "period", "educationPeriod"]);
+        if (direct) return formatDateRange(direct);
+        const start = firstFilled(item, ["educationStartDate", "startDate", "educationStart", "startMonth", "startYear"]);
+        const end = firstFilled(item, ["educationEndDate", "endDate", "educationEnd", "endMonth", "endYear"]);
+        return formatDateRange(joinPeriod(start, end));
+    }
+
+    function educationCategory(item) {
+        const level = normalizedText(item && (item.educationLevel || item.level || item.qualificationLevel || item.educationType));
+        const degree = normalizedText(item && (item.degree || item.qualification || item.course || item.title));
+        const source = (level + " " + degree).toLowerCase().replace(/[._-]/g, " ").replace(/\s+/g, " ").trim();
+        if (/postgraduate|post graduate|\bpg\b|master|m ?tech|mtech|m ?sc|mba|mca|ph ?d/.test(source)) return "Postgraduate";
+        if (/undergraduate|under graduate|\bug\b|bachelor|b ?tech|btech|b ?sc|bca|bba|degree/.test(source)) return "Undergraduate";
+        if (/higher secondary|senior secondary|12th|class 12|plus two|plus 2/.test(source)) return "Higher Secondary";
+        if (/secondary|10th|class 10|sslc/.test(source)) return "Secondary";
+        return level || degree;
+    }
+
+    function educationDegree(item) {
+        const category = educationCategory(item);
+        if (category !== "Undergraduate" && category !== "Postgraduate") return "";
+        return normalizedText(item && (item.degree || item.qualification || item.course || item.title));
+    }
+
+    resumeData.education = normalizeEntries(resumeData.education, item => ({
+        ...item,
+        degree: educationDegree(item),
+        educationLevel: educationCategory(item),
+        institution: item.institution || "",
+        university: item.board || item.university || "",
+        specialization: item.specialization || "",
+        period: educationDuration(item),
+        score: item.grade || item.cgpa || item.percentage || item.score || ""
+    }));
+
+    resumeData.projects = normalizeEntries(resumeData.projects, item => ({
+        ...item,
+        title: item.projectName || item.title || item.name || "",
+        type: item.projectType || item.type || "",
+        technologies: item.projectTechnologies || item.technologies || item.technologiesUsed || "",
+        url: item.projectURL || item.projectUrl || item.url || "",
+        description: item.projectDescription || item.description || "",
+        role: item.projectRole || item.role || item.yourRole || "",
+        outcome: item.projectOutcome || item.outcome || item.result || ""
+    }));
+
+    resumeData.openSource = normalizeEntries(
+        resumeData.openSource || resumeData.openSourceContributions || resumeData.openSourceProjects,
+        item => ({
+            ...item,
+            title: item.openSourceName || item.title || item.name || item.repository || "",
+            organization: item.openSourceOrganization || item.organization || "",
+            url: item.openSourceURL || item.repositoryUrl || item.url || "",
+            contributionType: item.contributionType || "",
+            technologies: item.openSourceTechnologies || item.technologies || item.technologiesUsed || "",
+            description: item.openSourceDescription || item.description || item.contribution || "",
+            outcome: item.openSourceOutcome || item.outcome || item.impact || ""
+        })
+    );
+
+    resumeData.experience = normalizeEntries(resumeData.experience, item => ({
+        ...item,
+        title: item.jobTitle || item.title || item.role || "",
+        company: item.company || item.organization || "",
+        employmentType: item.employmentType || item.type || "",
+        period: formatDateRange(item.period || joinPeriod(item.experienceStart, item.experienceEnd)),
+        description: item.experienceDescription || item.description || item.responsibilities || ""
+    }));
+
+    resumeData.responsibilities = normalizeEntries(
+        resumeData.responsibilities || resumeData.responsibility,
+        item => ({
+            ...item,
+            title: item.designation || item.position || item.title || item.role || "",
+            organization: item.clubOrganization || item.organization || item.company || "",
+            period: formatDateRange(item.period || joinPeriod(item.responsibilityStart, item.responsibilityEnd)),
+            description: item.responsibilityDescription || item.description || item.responsibilities || ""
+        })
+    );
+
+    resumeData.certifications = normalizeEntries(resumeData.certifications, item => ({
+        ...item,
+        title: item.certificationName || item.title || item.name || "",
+        organization: item.certificationOrganization || item.issuingOrganization || item.organization || "",
+        date: item.certificationDate || item.date || item.year || "",
+        url: item.certificationURL || item.credentialUrl || item.url || ""
+    }));
+
+    resumeData.achievements = normalizeEntries(resumeData.achievements, item => ({
+        ...item,
+        title: item.achievementName || item.achievement || item.award || item.title || item.name || "",
+        organization: item.awardingBody || item.organization || "",
+        date: item.achievementDate || item.date || item.year || "",
+        description: item.achievementDescription || item.description || ""
+    }));
+
     // 3. NAVIGATION
     function showSection(section) {
         [
@@ -109,9 +245,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     function formatPeriod(item) {
-        return value(item, [
+        return formatDateRange(value(item, [
             "period", "duration", "employmentPeriod", "date", "year"
-        ]);
+        ]));
     }
 
     function getEntries(key, aliases = []) {
@@ -342,9 +478,8 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const clone = template.cloneNode(true);
 
-            const degree = value(item, [
-                "degree", "qualification", "title", "course"
-            ]);
+            const category = educationCategory(item);
+            const degree = educationDegree(item);
 
             const institution = value(item, [
                 "institution", "college", "school"
@@ -363,13 +498,22 @@ document.addEventListener("DOMContentLoaded", function () {
                 "cgpa", "percentage", "score", "result"
             ]);
 
-            setHeading(clone.querySelector("h3, strong"), degree);
+            setHeading(clone.querySelector("h3, strong"), category);
 
             const paragraphs = clone.querySelectorAll("p");
 
             if (paragraphs[0]) text(paragraphs[0], institution);
             if (paragraphs[1]) text(paragraphs[1], university);
             if (paragraphs[2]) text(paragraphs[2], specialization);
+            if (degree) {
+                const degreeLine = doc.createElement("p");
+                const label = doc.createElement("strong");
+                label.textContent = "Degree: ";
+                degreeLine.append(label, doc.createTextNode(degree));
+                const anchor = clone.querySelector("p");
+                if (anchor) anchor.insertAdjacentElement("beforebegin", degreeLine);
+                else clone.appendChild(degreeLine);
+            }
 
             text(
                 clone.querySelector(".date, .period, .muted"),
@@ -977,110 +1121,54 @@ function populateTemplate1Education(doc) {
     original.remove();
 
     entries.forEach(item => {
-
         const clone = original.cloneNode(true);
-
-        // Find values even when the form uses slightly different field names.
-        function findField(patterns) {
-            const key = Object.keys(item).find(key =>
-                patterns.some(pattern => pattern.test(key))
-            );
-            return key ? item[key] : "";
-        }
-
-        const level = findField([
-            /education.*level/i,
-            /^level$/i,
-            /qualification.*level/i,
-            /education.*type/i
+        const level = value(item, [
+            "educationLevel", "level", "qualificationLevel", "educationType"
         ]);
-
-        const degree = value(item, [
-            "degree", "qualification", "title", "course"
-        ]);
-
-        let educationTitle = degree || level;
-
-        if (level) {
-            const normalized = String(level).trim().toLowerCase();
-
-            let displayLevel = level;
-
-            if (/undergraduate|bachelor|ug/.test(normalized)) {
-                displayLevel = "Undergraduate";
-            } else if (/12th|higher secondary|senior secondary/.test(normalized)) {
-                displayLevel = "Higher Secondary Education";
-            } else if (/10th|secondary|sslc/.test(normalized)) {
-                displayLevel = "Secondary Education";
-            }
-
-            if (degree && !degree.toLowerCase().includes(displayLevel.toLowerCase())) {
-                educationTitle = displayLevel + " - " + degree;
-            } else {
-                educationTitle = displayLevel;
-            }
-        }
+        const category = educationCategory(item) || level;
+        const degree = educationDegree(item);
 
         const institution = value(item, [
-            "institution", "institutionName",
-            "college", "school", "schoolName"
+            "institution", "institutionName", "college", "school", "schoolName"
         ]);
-
         const university = value(item, [
             "university", "board", "boardUniversity"
         ]);
-
         const specialization = value(item, [
             "specialization", "fieldOfStudy", "major"
         ]);
-
-        const start = value(item, [
-            "startYear", "startDate", "fromYear"
-        ]);
-
-        const end = value(item, [
-            "endYear", "completionYear", "endDate", "toYear"
-        ]);
-
-        const period = formatPeriod(item) ||
-            [start, end].filter(Boolean).join(" - ");
-
-        const cgpa = value(item, [
-            "cgpa", "CGPA", "gpa", "grade"
-        ]);
-
-        const percentage = value(item, [
-            "percentage", "percent", "marks"
-        ]);
-
+        const start = value(item, ["startYear", "startDate", "fromYear"]);
+        const end = value(item, ["endYear", "completionYear", "endDate", "toYear"]);
+        const period = formatPeriod(item) || [start, end].filter(Boolean).join(" - ");
+        const cgpa = value(item, ["cgpa", "CGPA", "gpa", "grade"]);
+        const percentage = value(item, ["percentage", "percent", "marks"]);
         const score = cgpa
             ? "CGPA: " + cgpa
             : percentage
                 ? "Percentage: " + percentage
                 : value(item, ["score", "result"]);
 
-        text(clone.querySelector("strong"), educationTitle);
-
-        const spans = Array.from(
-            clone.querySelectorAll(":scope > span")
-        );
-
+        // The category is the heading. Degree is a separate detail only for UG/PG.
+        text(clone.querySelector("strong"), category);
+        const spans = Array.from(clone.querySelectorAll(":scope > span"));
         const details = [
+            degree ? "Degree: " + degree : "",
             institution,
             university ? "Board / University: " + university : "",
             specialization ? "Specialization: " + specialization : "",
-            period,
+            period ? "Duration: " + period : "",
             score
-        ];
+        ].filter(Boolean);
 
+        while (spans.length < details.length) {
+            const span = doc.createElement("span");
+            clone.appendChild(span);
+            spans.push(span);
+        }
         spans.forEach((span, index) => {
-            if (details[index]) {
-                text(span, details[index]);
-            } else {
-                span.remove();
-            }
+            if (details[index]) text(span, details[index]);
+            else span.remove();
         });
-
         list.appendChild(clone);
     });
 }
@@ -1501,91 +1589,567 @@ function populateTemplate1OpenSource(doc) {
         list.appendChild(clone);
     });
 }
-    // 17. POPULATE TEMPLATE
-   function populateTemplateDocument(doc) {
+    // 17. POPULATE EVERY TEMPLATE FROM THE SAME NORMALIZED DATA
+    // Each template keeps its own HTML/CSS layout. This renderer fills the
+    // existing section and entry structures instead of assuming all templates
+    // use the same IDs or field names.
 
-    removeGuides(doc);
-
-    // Common sections used by all templates
-    populateSummary(doc);
-    populateSkills(doc);
-
-    if (Number(selectedTemplate) === 1) {
-
-        // Template 1 specific handling
-        populateTemplate1Personal(doc);
-        populateTemplate1Education(doc);
-        populateTemplate1Projects(doc);
-        populateTemplate1Responsibilities(doc);
-        populateTemplate1OpenSource(doc);
-
-        // Existing common handling
-        populateEntries(
-            doc,
-            "#experience",
-            getEntries("experience"),
-            "experience"
-        );
-
-        populateSimpleEntries(
-            doc,
-            "#certifications",
-            getEntries("certifications"),
-            ["certificationName", "title", "name"]
-        );
-
-        populateSimpleEntries(
-            doc,
-            "#achievements",
-            getEntries("achievements"),
-            ["achievement", "award", "title", "name"]
-        );
-
-    } else {
-
-        // Preserve the original handling for Templates 2–6
-        populatePersonal(doc);
-        populateEducation(doc);
-        populateProjects(doc);
-
-        populateEntries(
-            doc,
-            "#experience",
-            getEntries("experience"),
-            "experience"
-        );
-
-        populateEntries(
-            doc,
-            "#positions-of-responsibility",
-            getEntries("responsibilities", ["responsibility"]),
-            "responsibility"
-        );
-
-        populateOpenSource(doc);
-
-        populateSimpleEntries(
-            doc,
-            "#certifications",
-            getEntries("certifications"),
-            ["certificationName", "title", "name"]
-        );
-
-        populateSimpleEntries(
-            doc,
-            "#achievements",
-            getEntries("achievements"),
-            ["achievement", "award", "title", "name"]
-        );
+    function normalizedText(value) {
+        if (Array.isArray(value)) return value.filter(Boolean).join(", ");
+        return value == null ? "" : String(value).trim();
     }
 
-    // Common additional information
-    populateAdditional(doc);
+    function findSection(doc, ids, headingPattern) {
+        for (const id of ids || []) {
+            const found = doc.getElementById(id);
+            if (found) return found;
+        }
+        const headings = Array.from(doc.querySelectorAll("h2, h3, h4"));
+        const heading = headings.find(item => headingPattern.test(
+            item.textContent.replace(/\s+/g, " ").trim()
+        ));
+        if (!heading) return null;
+        return heading.closest("section") || heading.parentElement;
+    }
 
-    applyHeadingColour(doc);
+    function sectionHeading(section) {
+        return section ? section.querySelector(":scope > h2, :scope > h3, :scope > h4") : null;
+    }
 
-    removeEmptyFields(doc);
-}
+    function createTextLine(doc, label, content, className) {
+        if (!content) return null;
+        const p = doc.createElement("p");
+        if (className) p.className = className;
+        if (label) {
+            const strong = doc.createElement("strong");
+            strong.textContent = label + ": ";
+            p.appendChild(strong);
+        }
+        p.appendChild(doc.createTextNode(content));
+        return p;
+    }
+
+    function directEntryNodes(section) {
+        if (!section) return [];
+        const nodes = [];
+        for (const child of Array.from(section.children)) {
+            // In Templates 1 and 4, the Open-Source heading is a subsection
+            // inside the Projects section, so stop before collecting project rows.
+            // In Templates 2, 3, 5 and 6, however, that heading belongs to the
+            // Open-Source container itself; skip the heading and keep its entry
+            // prototype so the template's original article styling is preserved.
+            if (/^H[2-4]$/.test(child.tagName) && /open.source/i.test(child.textContent)) {
+                if (sectionHeading(section) === child) continue;
+                break;
+            }
+            if (child.matches("article, li")) nodes.push(child);
+            if (child.matches("ul, ol")) {
+                Array.from(child.children).forEach(item => {
+                    if (item.matches("li")) nodes.push(item);
+                });
+            }
+        }
+        return nodes;
+    }
+
+    function makeRecord(doc, prototype, title, lines, typeLabel) {
+        const node = prototype ? prototype.cloneNode(false) : doc.createElement("article");
+        node.replaceChildren();
+
+        const isListItem = node.tagName === "LI";
+        const heading = doc.createElement(isListItem ? "strong" : "h3");
+        heading.textContent = title || "";
+        if (title) node.appendChild(heading);
+
+        if (typeLabel) {
+            const tag = doc.createElement("span");
+            tag.className = "project-type tag pill";
+            tag.textContent = typeLabel;
+            if (title) heading.appendChild(doc.createTextNode(" "));
+            if (title) heading.appendChild(tag);
+            else node.appendChild(tag);
+        }
+
+        lines.forEach(line => {
+            const content = normalizedText(line.value);
+            if (!content) return;
+            if (isListItem) {
+                const span = doc.createElement("span");
+                if (line.label) {
+                    const b = doc.createElement("b");
+                    b.textContent = line.label + ": ";
+                    span.appendChild(b);
+                }
+                span.appendChild(doc.createTextNode(content));
+                node.appendChild(span);
+            } else {
+                const p = createTextLine(doc, line.label, content, line.className);
+                if (p) node.appendChild(p);
+            }
+        });
+        return node;
+    }
+
+    function renderRecords(section, entries, builder) {
+        if (!section) return false;
+        const heading = sectionHeading(section);
+        const prototypes = directEntryNodes(section);
+        const prototype = prototypes[0] || null;
+        const parent = prototype ? prototype.parentElement : section;
+
+        prototypes.forEach(node => node.remove());
+        if (!entries.length) {
+            // Keep a parent section when it contains a nested subsection with data.
+            const nestedHasContent = Array.from(section.querySelectorAll("article, li"))
+                .some(node => node.closest("section") !== section && node.textContent.trim());
+            const hasOpenSourceSubsection = /projects/i.test(sectionHeading(section)?.textContent || "") &&
+                (resumeData.openSource || []).length > 0 &&
+                Array.from(section.querySelectorAll("h3, h4")).some(h => /open.source/i.test(h.textContent));
+            if (!nestedHasContent && !hasOpenSourceSubsection) section.style.display = "none";
+            return true;
+        }
+        section.style.display = "";
+        entries.forEach(entry => parent.appendChild(builder(entry, prototype)));
+        return true;
+    }
+
+    function renderNestedOpenSource(doc) {
+        const entries = resumeData.openSource || [];
+        const byId = doc.getElementById("open-source-contributions");
+        if (byId) {
+            renderRecords(byId, entries, (item, prototype) => makeRecord(doc, prototype,
+                item.title, [
+                    { label: "Organization", value: item.organization },
+                    { label: "Repository", value: item.url },
+                    { label: "Contribution Type", value: item.contributionType },
+                    { label: "Technologies Used", value: item.technologies },
+                    { label: "Contribution", value: item.description },
+                    { label: "Outcome / Impact", value: item.outcome }
+                ], item.contributionType));
+            return;
+        }
+
+        // Templates 5 and 6 have a dedicated top-level Open-Source section.
+        const topLevel = Array.from(doc.querySelectorAll("section")).find(sec =>
+            /^open.source projects & contributions$/i.test(sectionHeading(sec)?.textContent.replace(/\s+/g, " ").trim() || "")
+        );
+        if (topLevel) {
+            renderRecords(topLevel, entries, (item, prototype) => makeRecord(doc, prototype, item.title, [
+                { label: "Organization", value: item.organization },
+                { label: "Repository", value: item.url },
+                { label: "Contribution Type", value: item.contributionType },
+                { label: "Technologies Used", value: item.technologies },
+                { label: "Description", value: item.description },
+                { label: "Outcome / Impact", value: item.outcome }
+            ], item.contributionType));
+            return;
+        }
+
+        // Templates 1 and 4 place open-source items under a subsection heading.
+        const heading = Array.from(doc.querySelectorAll("h3, h4")).find(h =>
+            /open.source/i.test(h.textContent)
+        );
+        if (!heading) return;
+        let sibling = heading.nextElementSibling;
+        const oldNodes = [];
+        while (sibling && !/^H[1-4]$/.test(sibling.tagName)) {
+            if (sibling.matches("ul, ol, article, .entry")) oldNodes.push(sibling);
+            sibling = sibling.nextElementSibling;
+        }
+        const list = oldNodes.find(node => node.matches("ul, ol"));
+        const article = oldNodes.find(node => node.matches("article, .entry"));
+        const prototype = list ? list.querySelector("li") : article;
+        oldNodes.forEach(node => node.remove());
+        if (!entries.length) {
+            heading.style.display = "none";
+            return;
+        }
+        heading.style.display = "";
+        if (list) {
+            const newList = list.cloneNode(false);
+            entries.forEach(item => newList.appendChild(makeRecord(doc, prototype, item.title, [
+                { label: "Organization", value: item.organization },
+                { label: "Project URL", value: item.url },
+                { label: "Contribution Type", value: item.contributionType },
+                { label: "Technologies Used", value: item.technologies },
+                { label: "Description", value: item.description },
+                { label: "Outcome / Impact", value: item.outcome }
+            ], item.contributionType)));
+            heading.insertAdjacentElement("afterend", newList);
+        } else {
+            let cursor = heading;
+            entries.forEach(item => {
+                const record = makeRecord(doc, prototype, item.title, [
+                    { label: "Organization", value: item.organization },
+                    { label: "Project URL", value: item.url },
+                    { label: "Contribution Type", value: item.contributionType },
+                    { label: "Technologies Used", value: item.technologies },
+                    { label: "Description", value: item.description },
+                    { label: "Outcome / Impact", value: item.outcome }
+                ], item.contributionType);
+                cursor.insertAdjacentElement("afterend", record);
+                cursor = record;
+            });
+        }
+    }
+
+    function renderPersonal(doc) {
+        const name = normalizedText(resumeData.fullName || resumeData.name);
+        doc.querySelectorAll("header h1, .full-name").forEach(el => {
+            if (name) el.textContent = name;
+        });
+        doc.querySelectorAll("header .role").forEach(el => el.remove());
+
+        const contacts = [
+            ["Email", resumeData.email], ["Phone", resumeData.phone],
+            ["Location", resumeData.location], ["LinkedIn", resumeData.linkedin],
+            ["GitHub", resumeData.github], ["Portfolio", resumeData.portfolio],
+            ["Blog", resumeData.blog]
+        ].filter(item => normalizedText(item[1]));
+
+        // Template 1 contact list.
+        const iconList = doc.querySelector(".contact-list");
+        if (iconList) {
+            const old = Array.from(iconList.children);
+            iconList.replaceChildren();
+            contacts.forEach((item, index) => {
+                const li = old[index] ? old[index].cloneNode(false) : doc.createElement("li");
+                const icon = old[index]?.querySelector("svg") || old[0]?.querySelector("svg");
+                if (icon) li.appendChild(icon.cloneNode(true));
+                const span = doc.createElement("span");
+                span.textContent = normalizedText(item[1]);
+                li.appendChild(span);
+                iconList.appendChild(li);
+            });
+        }
+
+        // Templates 2 and 3.
+        const contactLine = doc.querySelector(".contact-line");
+        if (contactLine) {
+            contactLine.replaceChildren();
+            [resumeData.email, resumeData.phone, resumeData.location].filter(Boolean).forEach(value => {
+                const span = doc.createElement("span");
+                span.textContent = normalizedText(value);
+                contactLine.appendChild(span);
+            });
+            if (!contactLine.children.length) contactLine.remove();
+        }
+        const profileLinks = Array.from(doc.querySelectorAll(".profile-link"));
+        const linkValues = [["LinkedIn", resumeData.linkedin], ["GitHub", resumeData.github], ["Portfolio", resumeData.portfolio], ["Blog", resumeData.blog]]
+            .filter(item => normalizedText(item[1]));
+        const profilePrototype = profileLinks[0] || null;
+        profileLinks.forEach(p => p.remove());
+        const headerTarget = doc.querySelector(".header-details") || doc.querySelector(".resume-header") || doc.querySelector("header");
+        if (profileLinks.length && headerTarget) linkValues.forEach(item => {
+            const p = profilePrototype ? profilePrototype.cloneNode(false) : doc.createElement("p");
+            p.className = "profile-link";
+            p.textContent = item[0] + ": " + normalizedText(item[1]);
+            headerTarget.appendChild(p);
+        });
+
+        // Template 4 labelled contact block.
+        const personal = doc.getElementById("personal-details");
+        if (personal) {
+            const map = { phone: resumeData.phone, email: resumeData.email, location: resumeData.location,
+                linkedin: resumeData.linkedin, github: resumeData.github, portfolio: resumeData.portfolio, blog: resumeData.blog };
+            personal.querySelectorAll("p").forEach(p => {
+                const label = p.textContent.split(":")[0].trim().toLowerCase();
+                const key = Object.keys(map).find(k => label.includes(k));
+                if (key && normalizedText(map[key])) p.textContent = label.replace(/^./, c => c.toUpperCase()) + ": " + normalizedText(map[key]);
+                else p.remove();
+            });
+        }
+
+        // Templates 5 and 6 use icon-bearing contact spans.
+        const contactSpans = Array.from(doc.querySelectorAll(".contacts > span, .contact-bar .contact-item"));
+        const contactValues = [resumeData.email, resumeData.phone, resumeData.location, resumeData.linkedin, resumeData.github, resumeData.portfolio || resumeData.blog];
+        contactSpans.forEach((container, index) => {
+            const val = contactValues[index];
+            if (!normalizedText(val)) { container.remove(); return; }
+            const svg = container.querySelector("svg");
+            container.replaceChildren();
+            if (svg) container.appendChild(svg);
+            const span = doc.createElement("span");
+            span.textContent = normalizedText(val);
+            container.appendChild(span);
+        });
+        // If both a portfolio and a blog were entered, keep both rather than
+        // silently dropping the second link from the six-slot contact bar.
+        if (normalizedText(resumeData.portfolio) && normalizedText(resumeData.blog) && contactSpans.length) {
+            const source = contactSpans[contactSpans.length - 1];
+            if (source.parentElement) {
+                const extra = source.cloneNode(true);
+                const valueNode = extra.querySelector("span");
+                if (valueNode) valueNode.textContent = normalizedText(resumeData.blog);
+                source.insertAdjacentElement("afterend", extra);
+            }
+        }
+
+        // Profile photo is used only in templates whose design includes a photo area.
+        const photo = normalizedText(resumeData.profilePhoto);
+        const photoImg = doc.querySelector("img.profile-photo, .photo img");
+        if (photoImg) {
+            if (photo) {
+                // Template 1's starter image (profile.jpg) can fail before the
+                // saved Data URL is applied. Its inline onerror then sets the
+                // hidden attribute, which display:block alone cannot override.
+                // Remove that stale handler and explicitly restore the image.
+                photoImg.removeAttribute("onerror");
+                photoImg.hidden = false;
+                photoImg.style.display = "block";
+                photoImg.src = photo;
+                const frame = photoImg.closest(".photo-frame, .photo");
+                if (frame) frame.hidden = false;
+                const fallback = frame?.querySelector(".photo-fallback");
+                if (fallback) fallback.hidden = true;
+                photoImg.onerror = function () {
+                    photoImg.hidden = true;
+                    if (fallback) fallback.hidden = false;
+                };
+            } else photoImg.closest(".photo-frame, .photo")?.remove();
+        } else if (photo && Number(selectedTemplate) === 3) {
+            const frame = doc.querySelector(".photo-frame");
+            if (frame) {
+                frame.replaceChildren();
+                const img = doc.createElement("img"); img.className = "profile-photo"; img.src = photo; img.alt = "Profile photograph";
+                frame.appendChild(img);
+            }
+        } else if (photo && Number(selectedTemplate) === 4) {
+            const frame = doc.querySelector(".photo-placeholder");
+            if (frame) {
+                frame.replaceChildren();
+                const img = doc.createElement("img"); img.src = photo; img.alt = "Profile photograph";
+                img.style.width = "100%"; img.style.height = "100%"; img.style.objectFit = "cover";
+                frame.appendChild(img);
+            }
+        } else if (!photo && Number(selectedTemplate) === 3) {
+            doc.querySelector(".photo-frame")?.remove();
+        } else if (!photo && Number(selectedTemplate) === 4) {
+            doc.querySelector(".photo-placeholder")?.remove();
+        }
+
+        // Template 4 must keep the uploaded portrait circular even if its
+        // original HTML/CSS defines a square photo container.
+        if (photo && Number(selectedTemplate) === 4) {
+            const image = doc.querySelector("#resumePhoto, img.profile-photo, .photo-placeholder img, .photo-frame img, .photo img");
+            const frame = image?.closest(".photo-placeholder, .photo-frame, .photo, [class*=photo]") ||
+                doc.querySelector(".photo-placeholder, .photo-frame, .photo, [class*=photo]");
+            [frame, image].filter(Boolean).forEach(element => {
+                element.style.borderRadius = "50%";
+                element.style.overflow = "hidden";
+                element.style.aspectRatio = "1 / 1";
+            });
+            if (image) {
+                image.style.width = "100%";
+                image.style.height = "100%";
+                image.style.objectFit = "cover";
+                image.style.display = "block";
+            }
+        }
+
+        // Template 5 has a second decorative ADD circle. Remove the complete
+        // placeholder element (not just its text) after a real image is set.
+        if (photo && Number(selectedTemplate) === 5) {
+            doc.querySelectorAll(".photo-placeholder, .add-photo, .photo-add, .add-image, .upload-photo, [aria-label*=add-photo i], [title*=add-photo i]").forEach(node => node.remove());
+            doc.querySelectorAll("button, a, span, div, p").forEach(node => {
+                if (node.children.length !== 0 || normalizedText(node.textContent).toUpperCase() !== "ADD") return;
+                const parent = node.parentElement;
+                const photoRelated = /photo|image|upload|avatar|profile/i.test(String(node.className || "") + " " + String(parent?.className || ""));
+                if (photoRelated) (parent || node).remove();
+            });
+        }
+    }
+
+    function renderSummary(doc) {
+        const summary = normalizedText(resumeData.summary || resumeData.professionalSummary);
+        const objective = normalizedText(resumeData.careerObjective || resumeData.objective);
+        const objectiveSection = findSection(doc, ["career-objective"], /career objective|professional summary/i);
+        const hasSeparateSummary = Array.from(doc.querySelectorAll("section, .section")).some(sec =>
+            /professional summary/i.test(sectionHeading(sec)?.textContent || "") && sec !== objectiveSection
+        );
+        if (objectiveSection) {
+            const target = objectiveSection.querySelector("p");
+            if (target) target.textContent = objective || (hasSeparateSummary ? "" : summary);
+            if (!objective && (hasSeparateSummary || !summary)) objectiveSection.style.display = "none";
+        }
+        const separateSummary = Array.from(doc.querySelectorAll("section, .section")).find(sec =>
+            /professional summary/i.test(sectionHeading(sec)?.textContent || "") && sec !== objectiveSection
+        );
+        if (separateSummary) {
+            const p = separateSummary.querySelector("p");
+            if (p && summary) p.textContent = summary;
+            else separateSummary.style.display = "none";
+        }
+    }
+
+    function renderSkills(doc) {
+        const section = findSection(doc, ["skills"], /^skills$|technical skills/i);
+        if (!section) return;
+        const names = {
+            programming: "Programming Languages", web: "Web Technologies", databases: "Databases",
+            frameworks: "Frameworks & Libraries", tools: "Tools & Platforms", soft: "Soft Skills",
+            other: "Other Skills / Strengths"
+        };
+        const skills = resumeData.skillsByCategory || {};
+        const items = Object.keys(names).map(key => ({ name: names[key], values: normalizedText(skills[key]) }))
+            .filter(item => item.values);
+        const heading = sectionHeading(section);
+        const template = section.querySelector(".skill, .skill-line, li");
+        const templateClass = template?.className || "";
+        const templateIsSkill = template?.classList.contains("skill") || false;
+        const templateIsList = !!(template && template.tagName === "LI");
+        const templateParentIsList = !!(template && template.parentElement?.matches("ul, ol"));
+        const listPrototype = templateParentIsList ? template.parentElement.cloneNode(false) : null;
+        Array.from(section.children).forEach(child => { if (child !== heading) child.remove(); });
+        if (!items.length) { section.style.display = "none"; return; }
+        section.style.display = "";
+        const list = template?.parentElement?.matches("ul, ol") ? template.parentElement : null;
+        const useSkillDiv = template?.classList.contains("skill");
+        items.forEach(item => {
+            let node;
+            if (templateIsSkill) {
+                node = doc.createElement("div"); node.className = templateClass;
+                const strong = doc.createElement(template.querySelector("strong") ? "strong" : "h3");
+                strong.textContent = item.name;
+                const p = doc.createElement("p"); p.textContent = item.values;
+                node.append(strong, p);
+            } else if (templateIsList && templateParentIsList) {
+                node = doc.createElement("li");
+                const strong = doc.createElement("strong"); strong.textContent = item.name + ": ";
+                node.append(strong, doc.createTextNode(item.values));
+            } else {
+                node = doc.createElement("p");
+                if (templateClass) node.className = templateClass;
+                const strong = doc.createElement("strong"); strong.textContent = item.name + ": ";
+                node.append(strong, doc.createTextNode(item.values));
+            }
+            if (templateIsList && templateParentIsList) listPrototype.appendChild(node);
+            else section.appendChild(node);
+        });
+        if (listPrototype) section.appendChild(listPrototype);
+    }
+
+    function renderEducation(doc) {
+        const section = findSection(doc, ["education"], /^education$/i);
+        renderRecords(section, resumeData.education || [], (item, prototype) => makeRecord(doc, prototype,
+            educationCategory(item), [
+                { label: "Degree", value: educationDegree(item) },
+                { label: "Institution", value: item.institution },
+                { label: "Board / University", value: item.university },
+                { label: "Specialization", value: item.specialization },
+                { label: "Duration", value: formatDateRange(item.period), className: "period" },
+                { label: "CGPA / Percentage", value: item.score, className: "result" }
+            ]));
+    }
+
+    function renderProjects(doc) {
+        const section = findSection(doc, ["projects"], /projects|academic \/ personal projects/i);
+        renderRecords(section, resumeData.projects || [], (item, prototype) => makeRecord(doc, prototype,
+            item.title, [
+                { label: "Technologies Used", value: item.technologies, className: "meta" },
+                { label: "Project URL", value: item.url, className: "url" },
+                { label: "Description", value: item.description },
+                { label: "Role / Contribution", value: item.role },
+                { label: "Outcome / Results", value: item.outcome }
+            ], item.type));
+    }
+
+    function renderExperience(doc) {
+        const section = findSection(doc, ["experience"], /professional \/ internship experience|professional experience/i);
+        renderRecords(section, resumeData.experience || [], (item, prototype) => makeRecord(doc, prototype,
+            item.title, [
+                { label: "Organization", value: item.company },
+                { label: "Employment Type", value: item.employmentType },
+                { label: "Duration", value: formatDateRange(item.period), className: "period" },
+                { label: "Responsibilities / Description", value: item.description }
+            ], item.employmentType));
+    }
+
+    function renderResponsibilities(doc) {
+        let section = findSection(doc, ["positions-of-responsibility"], /positions of responsibility/i);
+        if (!section && Number(selectedTemplate) === 6 && (resumeData.responsibilities || []).length) {
+            const main = doc.querySelector(".main") || doc.querySelector(".columns") || doc.querySelector("main.resume");
+            if (main) {
+                section = doc.createElement("section"); section.className = "section card";
+                const h = doc.createElement("h2"); h.textContent = "Positions of Responsibility"; section.appendChild(h);
+                const experience = Array.from(main.querySelectorAll("section")).find(sec => /professional \/ internship experience/i.test(sectionHeading(sec)?.textContent || ""));
+                if (experience) experience.insertAdjacentElement("afterend", section); else main.appendChild(section);
+            }
+        }
+        renderRecords(section, resumeData.responsibilities || [], (item, prototype) => makeRecord(doc, prototype,
+            item.title, [
+                { label: "Organization", value: item.organization },
+                { label: "Duration", value: formatDateRange(item.period), className: "period" },
+                { label: "Responsibilities / Contributions", value: item.description }
+            ]));
+    }
+
+    function renderCertifications(doc) {
+        const section = findSection(doc, ["certifications"], /^certifications$/i);
+        renderRecords(section, resumeData.certifications || [], (item, prototype) => makeRecord(doc, prototype,
+            item.title, [
+                { label: "Issuing Organization", value: item.organization },
+                { label: "Date", value: formatDateRange(item.date), className: "period" },
+                { label: "Credential URL", value: item.url, className: "url" }
+            ]));
+    }
+
+    function renderAchievements(doc) {
+        const section = findSection(doc, ["achievements"], /achievements|awards/i);
+        renderRecords(section, resumeData.achievements || [], (item, prototype) => makeRecord(doc, prototype,
+            item.title, [
+                { label: "Awarding Body", value: item.organization },
+                { label: "Date", value: formatDateRange(item.date), className: "period" },
+                { label: "Description", value: item.description }
+            ]));
+    }
+
+    function renderAdditional(doc) {
+        const section = findSection(doc, ["additional-information"], /additional information/i);
+        if (!section) return;
+        const heading = sectionHeading(section);
+        Array.from(section.children).forEach(child => { if (child !== heading) child.remove(); });
+        const rows = [
+            ["Languages Known", resumeData.languages],
+            ["Areas of Interest", resumeData.interests],
+            ["Other Relevant Information", resumeData.otherInformation]
+        ].filter(item => normalizedText(item[1]));
+        if (!rows.length) { section.style.display = "none"; return; }
+        section.style.display = "";
+        rows.forEach(([label, value]) => section.appendChild(createTextLine(doc, label, normalizedText(value))));
+    }
+
+    function normalizeTemplateLabels(doc) {
+        // Some template HTML files still contain the older label "Period".
+        // Change only standalone labels, not user-entered text or section titles.
+        doc.querySelectorAll("b, strong, span, label, p, div").forEach(element => {
+            if (element.children.length === 0) {
+                const current = normalizedText(element.textContent);
+                if (/^period\s*:?$/i.test(current)) element.textContent = current.replace(/^period/i, "Duration");
+            }
+        });
+    }
+
+    function populateTemplateDocument(doc) {
+        removeGuides(doc);
+        renderPersonal(doc);
+        renderSummary(doc);
+        renderEducation(doc);
+        renderSkills(doc);
+        renderProjects(doc);
+        renderNestedOpenSource(doc);
+        renderExperience(doc);
+        renderResponsibilities(doc);
+        renderCertifications(doc);
+        renderAchievements(doc);
+        renderAdditional(doc);
+        normalizeTemplateLabels(doc);
+        applyHeadingColour(doc);
+
+        // Remove any remaining instructional placeholder text, but never remove
+        // populated entries or headings just because a template uses a different layout.
+        doc.querySelectorAll(".helper-note, .guide, .writing-guide, .placeholder-text").forEach(el => el.remove());
+    }
 
     // 18. LOAD TEMPLATE
     function loadTemplateIntoFrame(frame) {
@@ -1659,11 +2223,8 @@ function populateTemplate1OpenSource(doc) {
     });
 
     // 20. COLOUR SELECTION
-    const correctedColors = {
-        burgundy: "#800020",
-        wine: "#5B2333",
-        "deep purple": "#4B0082"
-    };
+    // The HTML data-color value is the single source of truth for every swatch.
+    const correctedColors = {};
 
     colorButtons.forEach(button => {
 
@@ -1782,27 +2343,19 @@ function populateTemplate1OpenSource(doc) {
         );
     }
 
-    // 23. BACK BUTTONS
-    document.addEventListener("click", function (event) {
+    // 23. BACK NAVIGATION: each screen returns to its immediate predecessor.
+    const backToTemplatesButton = document.getElementById("backToTemplatesButton");
+    const backButton = document.getElementById("backButton");
+    const finalBackButton = document.getElementById("finalBackButton");
 
-        const button = event.target.closest(
-            "button, a, [role='button']"
-        );
-
-        if (!button) return;
-
-        const label = button.textContent.trim().toLowerCase();
-
-        if (
-            label === "back" ||
-            label === "back to template" ||
-            label === "back to templates"
-        ) {
-
-            event.preventDefault();
-
-            showSection(templateSection);
-        }
+    if (backToTemplatesButton) backToTemplatesButton.addEventListener("click", function () {
+        showSection(templateSection);
+    });
+    if (backButton) backButton.addEventListener("click", function () {
+        showSection(colorSection);
+    });
+    if (finalBackButton) finalBackButton.addEventListener("click", function () {
+        showSection(previewSection);
     });
 
     const backToDetails = document.getElementById(
