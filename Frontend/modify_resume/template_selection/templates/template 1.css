@@ -402,3 +402,57 @@ body {
     -webkit-print-color-adjust: exact;
   }
 }
+
+/* ==========================================
+   TEMPLATE 1 - FINAL LONG URL OVERFLOW FIX
+   ========================================== */
+
+/* Keep both columns within their grid boundaries */
+.content-grid {
+    min-width: 0;
+    width: 100%;
+}
+
+.column,
+.right-column {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+/* Prevent long content from expanding columns */
+.column *,
+.right-column * {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+}
+
+/* Handle long URLs and unbroken text */
+.detail-list span,
+.detail-list a,
+.detail-list strong,
+.detail-list li,
+.bullet-list li {
+    overflow-wrap: anywhere !important;
+    word-wrap: break-word !important;
+    word-break: break-word !important;
+    white-space: normal !important;
+}
+
+/* Specifically handle project and repository links */
+#projects a,
+#certifications a,
+#projects span,
+#certifications span {
+    overflow-wrap: anywhere !important;
+    word-break: break-all !important;
+    white-space: normal !important;
+}
+
+/* Ensure nested content stays inside its column */
+.detail-list,
+.bullet-list {
+    min-width: 0;
+    max-width: 100%;
+}
