@@ -512,15 +512,68 @@
     document.head.appendChild(s);
   });
 
+
+  // Best-effort extraction of an embedded portrait image from the first PDF page.
+  // Only portrait/square image objects are considered; decorative wide images are ignored.
+  async function extractProfilePhoto(page) {
+    try {
+      const ops = await page.getOperatorList();
+      const candidates = [];
+      const names = window.pdfjsLib.OPS || {};
+      for (let i = 0; i < ops.fnArray.length; i++) {
+        const fn = ops.fnArray[i];
+        if (fn !== names.paintImageXObject && fn !== names.paintJpegXObject && fn !== names.paintInlineImageXObject) continue;
+        const arg = ops.argsArray[i] && ops.argsArray[i][0];
+        if (!arg) continue;
+        let imageObject = null;
+        try {
+          imageObject = await new Promise(resolve => {
+            if (fn === names.paintInlineImageXObject) return resolve(arg);
+            page.objs.get(arg, resolve);
+          });
+        } catch (_) { continue; }
+        if (!imageObject) continue;
+        const width = Number(imageObject.width || imageObject.bitmap?.width || 0);
+        const height = Number(imageObject.height || imageObject.bitmap?.height || 0);
+        if (!width || !height || width < 45 || height < 55 || width / height > 1.25 || width / height < 0.45) continue;
+        candidates.push({ imageObject, width, height, area: width * height });
+      }
+      candidates.sort((a, b) => b.area - a.area);
+      const candidate = candidates[0];
+      if (!candidate) return "";
+      const canvas = document.createElement("canvas");
+      canvas.width = candidate.width; canvas.height = candidate.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return "";
+      const obj = candidate.imageObject;
+      if (obj.bitmap) {
+        ctx.drawImage(obj.bitmap, 0, 0, canvas.width, canvas.height);
+      } else if (obj.data && obj.data.length === canvas.width * canvas.height * 4) {
+        ctx.putImageData(new ImageData(new Uint8ClampedArray(obj.data), canvas.width, canvas.height), 0, 0);
+      } else if (obj.data && obj.data.length === canvas.width * canvas.height) {
+        const rgba = new Uint8ClampedArray(canvas.width * canvas.height * 4);
+        for (let i = 0; i < obj.data.length; i++) { const v = obj.data[i]; rgba[i * 4] = v; rgba[i * 4 + 1] = v; rgba[i * 4 + 2] = v; rgba[i * 4 + 3] = 255; }
+        ctx.putImageData(new ImageData(rgba, canvas.width, canvas.height), 0, 0);
+      } else return "";
+      return canvas.toDataURL("image/jpeg", 0.88);
+    } catch (error) {
+      console.warn("CareerFit: could not extract an embedded profile photo from the PDF.", error);
+      return "";
+    }
+  }
+
   async function readPages(file) {
     const lib = await loadPdfJs();
     const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
     const pages = [];
+    let profilePhoto = "";
     for (let n = 1; n <= pdf.numPages; n++) {
       const page = await pdf.getPage(n);
+      if (n === 1) profilePhoto = await extractProfilePhoto(page);
       const links = (await page.getAnnotations()).filter(a => a.url).map(a => ({ url: a.url, rect: a.rect, page: n - 1 }));
       pages.push({ items: (await page.getTextContent()).items, links });
     }
+    pages.profilePhoto = profilePhoto;
     return pages;
   }
 
@@ -541,7 +594,7 @@
     const span = e => [v(e.startDate), v(e.endDate)].filter(Boolean).join(" - ");
     const p = d.personalDetails, s = d.skills, a = d.additionalInformation;
     return {
-      personal: { full_name: p.fullName, email_address: p.email, phone_number: p.phone, location: p.location, portfolio: p.portfolio, blog: p.blog, linkedin_profile_optional: web(p.linkedin), github_profile_optional: web(p.github), portfolio_website_optional: web(p.portfolio), personal_blog_optional: web(p.blog) },
+      personal: { full_name: p.fullName, email_address: p.email, phone_number: p.phone, location: p.location, portfolio: p.portfolio, blog: p.blog, linkedin_profile_optional: web(p.linkedin), github_profile_optional: web(p.github), portfolio_website_optional: web(p.portfolio), personal_blog_optional: web(p.blog), profilePhoto: p.profilePhoto || null },
       summary: { professional_summary: d.summary },
       education: d.education.map(e => row({ degree_qualification: e.courseDegree, institution: e.institutionName, university_board: e.boardUniversity, specialization: e.specialization, start_year: e.startYear, completion_year: e.endYear, cgpa_percentage: e.cgpaPercentage })),
       skills: row({ programming_languages: s.programmingLanguages, web_technologies: s.webTechnologies, databases: s.databases, frameworks_libraries: s.frameworksLibraries, tools_platforms: s.toolsPlatforms, soft_skills: s.softSkills, other_skills_strengths: s.otherSkills }),
@@ -594,7 +647,9 @@
       const { file, fileName } = await getUpload();
       text("uploadedFileName", fileName);
       text("uploadedFileSize", `${(file.size / 1024).toFixed(1)} KB`);
-      const data = parse(await readPages(file));
+      const pages = await readPages(file);
+      const data = parse(pages);
+      if (pages.profilePhoto) data.personalDetails.profilePhoto = pages.profilePhoto;
       if (!data.sections || !Object.values(data.sections).some(x => x.length) && !data.email)
         throw new Error("No readable resume text found. Scanned PDFs need OCR.");
       Object.assign(data, { fileName, extractedAt: new Date().toISOString() });

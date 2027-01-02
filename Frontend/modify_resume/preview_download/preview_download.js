@@ -170,13 +170,12 @@
           contactList.appendChild(li);
         });
       }
+      const photoFrame = doc.querySelector(".photo-frame");
       const photoNode = doc.querySelector(".profile-photo");
-      if (photoNode) {
-        if (photo) { photoNode.src = photo; photoNode.hidden = false; }
-        else photoNode.hidden = true;
-      }
+      if (photoNode && photo) { photoNode.src = photo; photoNode.hidden = false; }
+      if (photoFrame) photoFrame.hidden = !photo;
       const fallback = doc.querySelector(".photo-fallback");
-      if (fallback) fallback.hidden = !!photo;
+      if (fallback) fallback.hidden = true;
     } else if (templateNumber === "2" || templateNumber === "3") {
       const contacts = doc.querySelectorAll(".contact-line span");
       [email, phone, location].forEach((value, index) => {
@@ -222,21 +221,34 @@
         values.forEach((value, index) => {
           let item = items[index];
           if (!item && value) {
-            item = doc.createElement("span");
+            item = doc.createElement("div");
+            item.className = "contact-item";
             contacts.appendChild(item);
           }
           if (item) {
-            Array.from(item.childNodes).forEach(node => { if (node.nodeType === 3) item.removeChild(node); });
-            if (value) item.appendChild(doc.createTextNode(value));
+            // Preserve the template icon, but replace the placeholder span completely.
+            let valueNode = item.querySelector("span");
+            if (!valueNode) {
+              valueNode = doc.createElement("span");
+              item.appendChild(valueNode);
+            }
+            valueNode.textContent = value || "";
             item.hidden = !value;
           }
         });
         contacts.hidden = !values.some(Boolean);
       }
-      const photoBox = doc.querySelector(".photo");
+      const photoBox = doc.querySelector(".photo") || doc.querySelector(".photo-frame") || doc.querySelector(".photo-placeholder");
       if (photoBox) {
-        if (photo) photoBox.innerHTML = '<img alt="Profile photograph" src="' + esc(photo) + '">';
-        else photoBox.hidden = true;
+        if (photo) {
+          let image = photoBox.querySelector("img");
+          if (!image) { photoBox.innerHTML = ""; image = doc.createElement("img"); photoBox.appendChild(image); }
+          image.alt = "Profile photograph";
+          image.src = photo;
+          photoBox.hidden = false;
+        } else {
+          photoBox.hidden = true;
+        }
       }
     }
   }
@@ -492,3 +504,4 @@
 
   loadTemplate();
 })();
+

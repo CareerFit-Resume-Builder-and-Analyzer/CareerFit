@@ -366,7 +366,8 @@
     const p = isObject(d.personalDetails) ? d.personalDetails : d;
     r.personalDetails = {
       fullName: pick(p, "fullName", "name"), email: pick(p, "email"), phone: pick(p, "phone"), location: pick(p, "location"),
-      linkedin: pick(p, "linkedin"), github: pick(p, "github"), portfolio: pick(p, "portfolio"), blog: pick(p, "blog"), profilePhoto: null
+      linkedin: pick(p, "linkedin"), github: pick(p, "github"), portfolio: pick(p, "portfolio"), blog: pick(p, "blog"),
+      profilePhoto: typeof p.profilePhoto === "string" && p.profilePhoto.startsWith("data:image/") ? p.profilePhoto : null
     };
     // Career Objective and Professional Summary are one field now. Page 3 provides one "summary".
     r.careerObjectiveSummary = uniqList([pick(d, "summary", "careerObjectiveSummary"), pick(d, "careerObjective", "objective"), pick(d, "professionalSummary")]).join("\n\n");
@@ -439,7 +440,8 @@
     r.personalDetails = {
       fullName: g(p, "full_name"), email: g(p, "email_address"), phone: g(p, "phone_number"), location: g(p, "location"),
       linkedin: g(p, "linkedin_profile_optional"), github: g(p, "github_profile_optional"),
-      portfolio: g(p, "portfolio_website_optional", "portfolio"), blog: g(p, "personal_blog_optional", "blog"), profilePhoto: null
+      portfolio: g(p, "portfolio_website_optional", "portfolio"), blog: g(p, "personal_blog_optional", "blog"),
+      profilePhoto: typeof p.profilePhoto === "string" && p.profilePhoto.startsWith("data:image/") ? p.profilePhoto : null
     };
     r.careerObjectiveSummary = g(f.summary, "professional_summary", "career_objective");
     r.education = toObjects(f.education).map(e => ({
