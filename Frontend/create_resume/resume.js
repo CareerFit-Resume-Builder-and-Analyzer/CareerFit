@@ -1612,6 +1612,43 @@ function populateTemplate1OpenSource(doc) {
         return heading.closest("section") || heading.parentElement;
     }
 
+
+    // Projects must never resolve to Open-Source merely because its heading
+    // contains the word "projects".
+    function findProjectsSection(doc) {
+        const byId = doc.getElementById("projects");
+        if (byId) {
+            const heading = sectionHeading(byId);
+            if (!heading || !/open[ -]?source/i.test(heading.textContent)) return byId;
+        }
+
+        const accepted = /^(projects|academic\s*\/\s*personal projects|academic and personal projects|academic\/personal projects)$/i;
+        const heading = Array.from(doc.querySelectorAll("h2, h3, h4")).find(item => {
+            const label = item.textContent.replace(/\\s+/g, " ").trim();
+            return accepted.test(label) && !/open[ -]?source/i.test(label);
+        });
+        return heading ? (heading.closest("section") || heading.parentElement) : null;
+    }
+
+    function openSourceRecordLines(item) {
+        const lines = [
+            { label: "Organization", value: item.organization },
+            { label: "Repository", value: item.url }
+        ];
+
+        // Template 6 retains its existing circular contribution-type badge.
+        if (Number(selectedTemplate) !== 6) {
+            lines.push({ label: "Contribution Type", value: item.contributionType });
+        }
+
+        lines.push(
+            { label: "Technologies Used", value: item.technologies },
+            { label: "Description", value: item.description },
+            { label: "Outcome / Impact", value: item.outcome }
+        );
+        return lines;
+    }
+
     function sectionHeading(section) {
         return section ? section.querySelector(":scope > h2, :scope > h3, :scope > h4") : null;
     }
@@ -1696,6 +1733,13 @@ function populateTemplate1OpenSource(doc) {
         const prototypes = directEntryNodes(section);
         const prototype = prototypes[0] || null;
         const parent = prototype ? prototype.parentElement : section;
+        // Keep generated Projects in the original Projects position. In
+        // Templates 2/3 the Open-Source container follows the project article;
+        // in Template 4 the Open-Source heading follows it. Appending to the
+        // section would place new project records after Open Source.
+        const insertionPoint = prototypes.length
+            ? prototypes[prototypes.length - 1].nextElementSibling
+            : null;
 
         prototypes.forEach(node => node.remove());
         if (!entries.length) {
@@ -1709,84 +1753,77 @@ function populateTemplate1OpenSource(doc) {
             return true;
         }
         section.style.display = "";
-        entries.forEach(entry => parent.appendChild(builder(entry, prototype)));
+        entries.forEach(entry => {
+            const record = builder(entry, prototype);
+            if (insertionPoint && insertionPoint.parentElement === parent) {
+                parent.insertBefore(record, insertionPoint);
+            } else {
+                parent.appendChild(record);
+            }
+        });
         return true;
     }
 
     function renderNestedOpenSource(doc) {
         const entries = resumeData.openSource || [];
+        const build = (item, prototype) => makeRecord(
+            doc,
+            prototype,
+            item.title,
+            openSourceRecordLines(item),
+            Number(selectedTemplate) === 6 ? item.contributionType : ""
+        );
+
+        // Templates with a dedicated Open-Source container (including Template 2/3).
         const byId = doc.getElementById("open-source-contributions");
         if (byId) {
-            renderRecords(byId, entries, (item, prototype) => makeRecord(doc, prototype,
-                item.title, [
-                    { label: "Organization", value: item.organization },
-                    { label: "Repository", value: item.url },
-                    { label: "Contribution Type", value: item.contributionType },
-                    { label: "Technologies Used", value: item.technologies },
-                    { label: "Contribution", value: item.description },
-                    { label: "Outcome / Impact", value: item.outcome }
-                ], item.contributionType));
+            renderRecords(byId, entries, build);
             return;
         }
 
-        // Templates 5 and 6 have a dedicated top-level Open-Source section.
         const topLevel = Array.from(doc.querySelectorAll("section")).find(sec =>
-            /^open.source projects & contributions$/i.test(sectionHeading(sec)?.textContent.replace(/\s+/g, " ").trim() || "")
+            /^open.source projects & contributions$/i.test(
+                sectionHeading(sec)?.textContent.replace(/\\s+/g, " ").trim() || ""
+            )
         );
         if (topLevel) {
-            renderRecords(topLevel, entries, (item, prototype) => makeRecord(doc, prototype, item.title, [
-                { label: "Organization", value: item.organization },
-                { label: "Repository", value: item.url },
-                { label: "Contribution Type", value: item.contributionType },
-                { label: "Technologies Used", value: item.technologies },
-                { label: "Description", value: item.description },
-                { label: "Outcome / Impact", value: item.outcome }
-            ], item.contributionType));
+            renderRecords(topLevel, entries, build);
             return;
         }
 
-        // Templates 1 and 4 place open-source items under a subsection heading.
+        // Templates 1 and 4 place Open-Source below a subsection heading
+        // inside the Projects section. Keep it separate from project records.
         const heading = Array.from(doc.querySelectorAll("h3, h4")).find(h =>
-            /open.source/i.test(h.textContent)
+            /open[ -]?source/i.test(h.textContent)
         );
         if (!heading) return;
+
         let sibling = heading.nextElementSibling;
         const oldNodes = [];
         while (sibling && !/^H[1-4]$/.test(sibling.tagName)) {
             if (sibling.matches("ul, ol, article, .entry")) oldNodes.push(sibling);
             sibling = sibling.nextElementSibling;
         }
+
         const list = oldNodes.find(node => node.matches("ul, ol"));
         const article = oldNodes.find(node => node.matches("article, .entry"));
         const prototype = list ? list.querySelector("li") : article;
         oldNodes.forEach(node => node.remove());
+
         if (!entries.length) {
             heading.style.display = "none";
             return;
         }
+
         heading.style.display = "";
         if (list) {
             const newList = list.cloneNode(false);
-            entries.forEach(item => newList.appendChild(makeRecord(doc, prototype, item.title, [
-                { label: "Organization", value: item.organization },
-                { label: "Project URL", value: item.url },
-                { label: "Contribution Type", value: item.contributionType },
-                { label: "Technologies Used", value: item.technologies },
-                { label: "Description", value: item.description },
-                { label: "Outcome / Impact", value: item.outcome }
-            ], item.contributionType)));
+            entries.forEach(item => newList.appendChild(build(item, prototype)));
             heading.insertAdjacentElement("afterend", newList);
         } else {
             let cursor = heading;
             entries.forEach(item => {
-                const record = makeRecord(doc, prototype, item.title, [
-                    { label: "Organization", value: item.organization },
-                    { label: "Project URL", value: item.url },
-                    { label: "Contribution Type", value: item.contributionType },
-                    { label: "Technologies Used", value: item.technologies },
-                    { label: "Description", value: item.description },
-                    { label: "Outcome / Impact", value: item.outcome }
-                ], item.contributionType);
+                const record = build(item, prototype);
                 cursor.insertAdjacentElement("afterend", record);
                 cursor = record;
             });
@@ -2043,15 +2080,16 @@ function populateTemplate1OpenSource(doc) {
     }
 
     function renderProjects(doc) {
-        const section = findSection(doc, ["projects"], /projects|academic \/ personal projects/i);
+        const section = findProjectsSection(doc);
         renderRecords(section, resumeData.projects || [], (item, prototype) => makeRecord(doc, prototype,
             item.title, [
+                { label: "Project Type", value: item.type },
                 { label: "Technologies Used", value: item.technologies, className: "meta" },
                 { label: "Project URL", value: item.url, className: "url" },
                 { label: "Description", value: item.description },
                 { label: "Role / Contribution", value: item.role },
                 { label: "Outcome / Results", value: item.outcome }
-            ], item.type));
+            ]));
     }
 
     function renderExperience(doc) {
